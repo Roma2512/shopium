@@ -17,8 +17,11 @@
             {% block menu %}{% endblock %}
 
             <div class="actions">
-                <a href="/auth/login" class="login" type="button">Войти</a>
-                <div class="avatar" title="Профиль"></div>
+                {% if not user %}
+                    <a href="/auth/login" class="login" type="button">Войти</a>
+                {% else %}
+                    <div class="avatar" title="Профиль"></div>
+                {% endif %}
             </div>
         </header>
         {% endif %}

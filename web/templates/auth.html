@@ -199,6 +199,15 @@
     const loginBtn     = document.getElementById("loginBtn");
     const registerBtn  = document.getElementById("registerBtn");
 
+    // --- Запись токена в cookie ---
+    function setTokenCookie(token, days = 30) {
+        const maxAge = days * 24 * 60 * 60;
+        document.cookie =
+            "token=" + encodeURIComponent(token) +
+            "; path=/; max-age=" + maxAge +
+            "; samesite=Lax";
+    }
+
     function showError(msg) {
         okBox.classList.remove("active");
         errBox.textContent = msg;
@@ -263,6 +272,7 @@
             const res = await fetch("/api", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
                 body: JSON.stringify({
                     mode: "login",
                     api: API_KEY,
@@ -273,9 +283,10 @@
             const data = await res.json();
 
             if (!data || data.ok !== true) {
-                showError(data && data.error ? data.error : "Неверный email или пароль");
+                showError("Неверный email или пароль");
                 return;
             }
+            if (data.token) setTokenCookie(data.token);
             window.location.href = "/";
         } catch (err) {
             console.error(err);
@@ -306,8 +317,9 @@
             const res = await fetch("/api", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
+                credentials: "same-origin",
                 body: JSON.stringify({
-                    mode: "register",
+                    mode: "registration",
                     api: API_KEY,
                     username: username,
                     email: email,
@@ -317,9 +329,15 @@
             const data = await res.json();
 
             if (!data || data.ok !== true) {
-                showError(data && data.error ? data.error : "Не удалось зарегистрироваться");
+                const map = {
+                    1: "Заполните все поля",
+                    2: "Имя пользователя уже занято",
+                    3: "Не удалось создать аккаунт"
+                };
+                showError(map[data && data.err] || "Не удалось зарегистрироваться");
                 return;
             }
+            if (data.token) setTokenCookie(data.token);
             showOk("Аккаунт создан. Входим…");
             setTimeout(() => { window.location.href = "/"; }, 800);
         } catch (err) {

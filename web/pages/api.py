@@ -13,7 +13,8 @@ class ApiPages:
     def apiPage(self):
         if request.method != 'POST': return jsonify({"ok": True})
 
-        try:
+        #try:
+        if True:
             data = request.get_json(silent=True) or {}
             if not isinstance(data, dict):
                 return jsonify({"ok": False})
@@ -48,6 +49,7 @@ class ApiPages:
                     identifier = data.get("identifier" or "").strip()
                     password = data.get("password", "")
                     user = get_user_by_identifier(identifier)
+                    print(user)
                     if user and verify_password(password, user.password):
                         return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                     else:
@@ -82,5 +84,5 @@ class ApiPages:
                     return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                 case _:
                     return jsonify({"ok": False})
-        except:
-            return jsonify({"ok": False})
+        #except:
+        #    return jsonify({"ok": False})

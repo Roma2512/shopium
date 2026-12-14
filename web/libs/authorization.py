@@ -6,8 +6,8 @@ class Authorization:
         self.tokens = {}
 
     def add_token(self, user_id):
-        token = uuid.uuid4().hex
-        self.tokens[token] = {
+        token_key = uuid.uuid4().hex
+        self.tokens[token_key] = {
             "user_id": user_id,
             "time": datetime.now()
         }
@@ -15,9 +15,10 @@ class Authorization:
             last = self.tokens[token].get("time")
             if last is None or datetime.now() - last > timedelta(days=7):
                 del self.tokens[token]
-        return token
+        return token_key
 
     def auth_user(self, token):
+        print(self.tokens)
         token = self.tokens.get(token)
         if not token: return False
 
@@ -26,7 +27,7 @@ class Authorization:
             del self.tokens[token]
             return False
 
-        user_id = token.get(token["user_id"])
+        user_id = token.get("user_id")
         if not user_id:
             del self.tokens[token]
             return False

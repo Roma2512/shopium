@@ -6,7 +6,7 @@ class AuthPages:
         self.auth = auth
 
         self.app.add_url_rule("/auth/<mode>", view_func=self.authPage)
-        self.app.add_url_rule("/auth", view_func=lambda: redirect("/auth/login"))
+        self.app.add_url_rule("/auth", view_func=self.authPage)
 
-    def authPage(self, mode):
+    def authPage(self, mode = "login"):
         return render_template("auth.html", mode=mode)
