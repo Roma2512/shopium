@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Views.Seller.SellerDashboardPage"
+    x:DataType="vm:SellerDashboardViewModel" Title="{loc:Translate TabOverview}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="12">
+                <Border Style="{StaticResource Card}" IsVisible="{Binding IsInactive}">
+                    <Label Text="{Binding StatusMessage}" />
+                </Border>
+                <Label Text="{Binding Store.Name}" Style="{StaticResource Title}" />
+                <Label Text="{Binding Store.Description}" Style="{StaticResource Secondary}" />
+                <Label Text="{Binding Store.Address}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <c:LoadingView IsVisible="{Binding IsBusy}" />
+        <c:ErrorView IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>

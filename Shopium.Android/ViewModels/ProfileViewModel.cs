@@ -1,0 +1,16 @@
+using CommunityToolkit.Mvvm.Input;
+using Shopium.Services;
+
+namespace Shopium.ViewModels;
+
+public partial class ProfileViewModel(SessionService session, INavigator navigator) : BaseViewModel
+{
+    public string Username => session.CurrentUser?.Username ?? "";
+
+    [RelayCommand]
+    private void Logout()
+    {
+        session.Logout();
+        navigator.ShowAuth();
+    }
+}

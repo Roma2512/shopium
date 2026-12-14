@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Views.Shared.StatesDemoPage"
+    Title="{loc:Translate StatesDemo}">
+    <Grid RowDefinitions="Auto,*" Padding="16">
+        <VerticalStackLayout Spacing="8">
+            <Button Text="{loc:Translate ShowLoading}" Clicked="OnShowLoading" />
+            <Button Text="{loc:Translate ShowError}" Clicked="OnShowError" />
+            <Button Text="{loc:Translate ShowEmpty}" Clicked="OnShowEmpty" />
+        </VerticalStackLayout>
+        <c:LoadingView x:Name="Loading" Grid.Row="1" IsVisible="False" />
+        <c:ErrorView x:Name="Error" Grid.Row="1" IsVisible="False" Message="{loc:Translate ErrorNetwork}" />
+        <c:EmptyStateView x:Name="Empty" Grid.Row="1" IsVisible="False" />
+    </Grid>
+</ContentPage>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Controls.ProductCard"
+    x:DataType="m:Product">
+    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+        <VerticalStackLayout Spacing="6">
+            <Label Text="{Binding Name}" Style="{StaticResource Subtitle}" />
+            <Label Text="{Binding Description}" Style="{StaticResource Secondary}"
+                   MaxLines="2" LineBreakMode="TailTruncation" />
+            <Label Text="{Binding Price, StringFormat='{0:N2} €'}" Style="{StaticResource Subtitle}" />
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="2">
+                <Label Text="{loc:Translate Store}" Style="{StaticResource Secondary}" />
+                <Label Grid.Column="1" Text="{Binding StoreName}" />
+                <Label Grid.Row="1" Text="{loc:Translate Seller}" Style="{StaticResource Secondary}" />
+                <Label Grid.Row="1" Grid.Column="1" Text="{Binding SellerName}" />
+                <Label Grid.Row="2" Text="{loc:Translate InStock}" Style="{StaticResource Secondary}" />
+                <Label Grid.Row="2" Grid.Column="1" Text="{Binding Stock}" />
+            </Grid>
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Views.Auth.WelcomePage"
+    x:DataType="vm:WelcomeViewModel" NavigationPage.HasNavigationBar="False">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16">
+            <Label Text="{loc:Translate AppName}" Style="{StaticResource Title}" Margin="0,48,0,0" />
+            <Label Text="{loc:Translate WelcomeText}" Style="{StaticResource Secondary}" Margin="0,0,0,24" />
+            <Button Text="{loc:Translate Login}" Command="{Binding LoginCommand}" />
+            <Button Text="{loc:Translate RegisterCustomer}" Command="{Binding RegisterCustomerCommand}"
+                    Style="{StaticResource SecondaryButton}" />
+            <Button Text="{loc:Translate RegisterSeller}" Command="{Binding RegisterSellerCommand}"
+                    Style="{StaticResource SecondaryButton}" />
+            <c:LanguagePicker Margin="0,24,0,0" />
+            <Button Text="{loc:Translate StatesDemo}" Command="{Binding ShowStatesCommand}"
+                    Style="{StaticResource SecondaryButton}" IsVisible="{Binding IsDebug}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Views.Customer.CategoryPage"
+    x:DataType="vm:CategoryViewModel" Title="{loc:Translate Category}">
+    <Grid Padding="16">
+        <CollectionView ItemsSource="{Binding Categories}" SelectionMode="Single"
+                        SelectedItem="{Binding SelectedCategory}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:Category">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+                        <Label Text="{Binding Name}" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <c:LoadingView IsVisible="{Binding IsBusy}" />
+        <c:ErrorView IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>
