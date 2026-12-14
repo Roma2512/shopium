@@ -40,11 +40,19 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    print(data.get("prompt", ""), data.get("status", ""))
                     for product in search_products(data.get("prompt", ""), data.get("status", ""), limit, offset):
                         products.append(self._to_json(product))
 
                     return {"ok": True, "products": products}
+
+                case "add_cart":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return {"ok": False}
+                    cart = get_or_create_cart(user.id)
+                    product = get_product(data.get("pid"))
+                    if not product: return {"ok": False}
+                    for pr in cart.items: pass #TODO Проверка на существующий элемент в корзине
+                    add_cart_item(user.id, product.id)
 
                 case "login":
                     identifier = data.get("identifier" or "").strip()

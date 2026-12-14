@@ -320,6 +320,13 @@
         margin-top: 2px;
     }
 
+    .suggestion-empty {
+        padding: 16px;
+        text-align: center;
+        color: var(--global-dark);
+        font-size: 14px;
+    }
+
     mark {
         background: rgba(29, 53, 87, 0.15);
         color: inherit;
@@ -330,6 +337,151 @@
     @media (max-width: 640px) {
         .menu-search-wrapper {
             width: min(400px, 60vw);
+        }
+    }
+
+    /* =========================================
+       ОТЗЫВЫ
+       ========================================= */
+    .reviews-section {
+        width: 100%;
+        margin: 0 auto 60px;
+        padding: 0 40px;
+        box-sizing: border-box;
+    }
+
+    .reviews-inner {
+        margin: 0 auto;
+    }
+
+    .reviews-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .reviews-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .reviews-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        color: var(--global-dark);
+    }
+
+    .reviews-summary-rating {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .reviews-summary-stars {
+        font-size: 15px;
+        letter-spacing: 2px;
+        color: rgba(16, 24, 40, 0.15);
+    }
+
+    .reviews-summary-stars .star.active,
+    .review-stars .star.active {
+        color: #f5a623;
+    }
+
+    .reviews-list {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .review-card {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.06);
+        border-radius: 14px;
+        padding: 18px 22px;
+    }
+
+    .review-card-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+    }
+
+    .review-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--global);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .review-meta {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .review-author {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .review-date {
+        font-size: 12px;
+        color: var(--global-dark);
+        margin-top: 2px;
+    }
+
+    .review-stars {
+        font-size: 16px;
+        letter-spacing: 2px;
+        color: rgba(16, 24, 40, 0.15);
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .review-comment {
+        font-size: 15px;
+        line-height: 1.6;
+        color: #344054;
+        white-space: pre-line;
+        margin-top: 4px;
+    }
+
+    .reviews-empty {
+        padding: 32px 20px;
+        text-align: center;
+        color: var(--global-dark);
+        background: #fff;
+        border: 1px dashed rgba(16, 24, 40, 0.12);
+        border-radius: 14px;
+        font-size: 15px;
+    }
+
+    @media (max-width: 900px) {
+        .reviews-section {
+            padding: 0 20px;
+        }
+
+        .reviews-title {
+            font-size: 20px;
         }
     }
 </style>
@@ -434,6 +586,91 @@
                 </div>
             </div>
         </div>
+
+        {# =============================
+           ОТЗЫВЫ
+           Берём напрямую через get_reviews/get_user,
+           которые доступны в Jinja-контексте (libs.py).
+           Если по какой-то причине функции недоступны —
+           секция просто не отрендерится.
+           ============================= #}
+        {% set reviews_raw = get_reviews(product_id=product.id, limit=50) if get_reviews is defined else [] %}
+
+        <div class="reviews-section">
+            <div class="reviews-inner">
+
+                <div class="reviews-header">
+                    <h2 class="reviews-title">Отзывы</h2>
+
+                    {% if reviews_raw and reviews_raw|length > 0 %}
+                        {% set total_rating = namespace(value=0) %}
+                        {% for r in reviews_raw %}
+                            {% set total_rating.value = total_rating.value + (r.rating or 0) %}
+                        {% endfor %}
+                        {% set avg = (total_rating.value / reviews_raw|length) %}
+                        {% set cnt = reviews_raw|length %}
+
+                        <div class="reviews-summary">
+                            <span class="reviews-summary-rating">{{ "%.1f"|format(avg) }}</span>
+                            <div>
+                                <div class="reviews-summary-stars">
+                                    {% for i in range(1, 6) %}
+                                        <span class="star {% if i <= avg %}active{% endif %}">★</span>
+                                    {% endfor %}
+                                </div>
+                                <div>
+                                    {%- if cnt % 10 == 1 and cnt % 100 != 11 -%}
+                                        {{ cnt }} отзыв
+                                    {%- elif cnt % 10 in [2, 3, 4] and cnt % 100 not in [12, 13, 14] -%}
+                                        {{ cnt }} отзыва
+                                    {%- else -%}
+                                        {{ cnt }} отзывов
+                                    {%- endif -%}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                {% if reviews_raw and reviews_raw|length > 0 %}
+                    <div class="reviews-list">
+                        {% for review in reviews_raw %}
+                            {% set author = get_user(review.uid) if get_user is defined else None %}
+                            {% set author_name = (author.username if author else None) or 'Аноним' %}
+
+                            <div class="review-card">
+                                <div class="review-card-header">
+                                    <div class="review-avatar">
+                                        {{ author_name[0]|upper }}
+                                    </div>
+                                    <div class="review-meta">
+                                        <div class="review-author">{{ author_name }}</div>
+                                        <div class="review-date">
+                                            {{ review.create.strftime('%d.%m.%Y') if review.create else '' }}
+                                        </div>
+                                    </div>
+                                    <div class="review-stars">
+                                        {% for i in range(1, 6) %}
+                                            <span class="star {% if i <= review.rating %}active{% endif %}">★</span>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                {% if review.comment %}
+                                    <div class="review-comment">{{ review.comment }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="reviews-empty">
+                        Отзывов пока нет. Будьте первым, кто оставит отзыв!
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
     {% else %}
         <div style="text-align: center; padding: 100px 20px; color: var(--global-dark);">
             <h2 style="font-size: 28px; margin-bottom: 12px; color: var(--primary);">Товар не найден</h2>
@@ -458,15 +695,10 @@
             let controller = null;
             let activeIndex = -1;
 
-            // --- helpers ---------------------------------------------------
-
             const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[c]));
 
-            // Экранируем и текст, и запрос, потом подсвечиваем.
-            // Так <mark> вставляется только нами, а пользовательский/серверный
-            // HTML не исполняется.
             const highlight = (text, query) => {
                 const safeText = escapeHtml(text);
                 if (!query) return safeText;
@@ -535,10 +767,7 @@
                 show();
             };
 
-            // --- fetch -----------------------------------------------------
-
             const runSearch = async (query) => {
-                // Отменяем предыдущий запрос — защита от гонки.
                 if (controller) controller.abort();
                 controller = new AbortController();
 
@@ -559,8 +788,7 @@
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
                     const data = await res.json();
-                    console.log(data)
-                    // Защищаемся от неожиданной формы ответа.
+
                     if (!data || !data.ok) {
                         hide();
                         return;
@@ -569,13 +797,11 @@
                     const products = Array.isArray(data.products) ? data.products : [];
                     renderProducts(products, query);
                 } catch (err) {
-                    if (err.name === 'AbortError') return; // отмена — норма
+                    if (err.name === 'AbortError') return;
                     console.error('Search autocomplete error:', err);
                     hide();
                 }
             };
-
-            // --- input -----------------------------------------------------
 
             searchInput.addEventListener('input', (e) => {
                 clearTimeout(debounceTimer);
@@ -591,21 +817,15 @@
                 debounceTimer = setTimeout(() => runSearch(q), 250);
             });
 
-            // --- click outside --------------------------------------------
-
             document.addEventListener('click', (e) => {
                 if (!wrapper.contains(e.target)) hide();
             });
-
-            // --- focus -----------------------------------------------------
 
             searchInput.addEventListener('focus', () => {
                 if (searchInput.value.trim().length >= 2 && suggestions.children.length) {
                     show();
                 }
             });
-
-            // --- keyboard --------------------------------------------------
 
             searchInput.addEventListener('keydown', (e) => {
                 const items = suggestions.querySelectorAll('.suggestion-item');
