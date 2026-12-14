@@ -1,37 +1,155 @@
 ﻿<UserControl x:Class="Shopium.WPF.Views.LoginPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Grid>
+    <UserControl.Resources>
+        <!-- Цвета -->
+        <SolidColorBrush x:Key="BgColor" Color="#F8F9FA"/>
+        <SolidColorBrush x:Key="CardColor" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="PrimaryColor" Color="#1D3557"/>
+        <SolidColorBrush x:Key="MutedColor" Color="#6C757D"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#DEE2E6"/>
+
+        <!-- Стиль для TextBox -->
+        <Style x:Key="ModernTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#212529"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource MutedColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для PasswordBox -->
+        <Style x:Key="ModernPasswordBox" TargetType="PasswordBox">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="#212529"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource MutedColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter Property="BorderBrush" Value="{StaticResource PrimaryColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Стиль для кнопки -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="Background" Value="{StaticResource PrimaryColor}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#264773"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#14253D"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource BgColor}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="1*"/>
-            <ColumnDefinition Width="2*"/>
+            <ColumnDefinition Width="380"/>
             <ColumnDefinition Width="1*"/>
         </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="3*"/>
-            <RowDefinition Height="7*"/>
-            <RowDefinition Height="1*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="3*"/>
         </Grid.RowDefinitions>
-        <Image Source="./Assets/logo.png" Width="138" Height="35" Margin="0,5,0,5" HorizontalAlignment="Center" Grid.Column="1" Grid.Row="0"/>
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Background="#eee" Grid.Column="1" Grid.Row="1">
-            <StackPanel Orientation="Horizontal" Margin="2">
-                <TextBlock Width="75"  Text="Username:" HorizontalAlignment="Right" FontSize="13" Height="24"/>
-                <TextBox Width="130" Name="LoginBox" FontSize="13" Height="24"/>
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" Margin="2">
-                <TextBlock Width="75" Text="Password:" HorizontalAlignment="Right" FontSize="13" Height="24"/>
-                <PasswordBox Width="130" Name="PassBox" FontSize="13" Height="24"/>
-            </StackPanel>
-            <Button Content="Login" Click="LoginButton_Click" Width="125" Height="23"/>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <TextBlock Text="New to Shopium? " HorizontalAlignment="Right"/>
-                <TextBlock Text="Create an account" HorizontalAlignment="Right"
-                           Foreground="Blue"
-                           TextDecorations="Underline"
-                           Cursor="Hand"
-                           MouseLeftButtonDown="RegisterButton_Click"/>
-            </StackPanel>
 
-        </StackPanel>
+        <!-- Тень-карточка -->
+        <Border Grid.Column="1" Grid.Row="1"
+                Background="{StaticResource CardColor}"
+                CornerRadius="12"
+                Padding="32"
+                SnapsToDevicePixels="True">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4"
+                                  Opacity="0.12" Color="#000000"/>
+            </Border.Effect>
+
+            <StackPanel>
+                <Image Source="/Assets/logo.png" Height="38" Margin="0,0,0,22" HorizontalAlignment="Center"/>
+
+                <TextBlock Text="Welcome back" FontSize="22" FontWeight="SemiBold" Foreground="{StaticResource PrimaryColor}" HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                <TextBlock Text="Sign in to continue" FontSize="13" Foreground="{StaticResource MutedColor}" HorizontalAlignment="Center" Margin="0,0,0,24"/>
+
+                <TextBlock Text="Username" FontSize="13" FontWeight="Medium" Foreground="{StaticResource MutedColor}" Margin="2,0,0,6"/>
+                <TextBox Name="LoginBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,16"/>
+
+                <TextBlock Text="Password" FontSize="13" FontWeight="Medium" Foreground="{StaticResource MutedColor}" Margin="2,0,0,6"/>
+                <PasswordBox Name="PassBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,20"/>
+
+                <Button Content="Login" Click="LoginButton_Click" Style="{StaticResource PrimaryButton}" Margin="0,0,0,16"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="New to Shopium? " FontSize="13" Foreground="{StaticResource MutedColor}"/>
+                    <TextBlock Text="Create an account" FontSize="13" FontWeight="Medium"
+                               Foreground="{StaticResource PrimaryColor}"
+                               TextDecorations="Underline" Cursor="Hand"
+                               MouseLeftButtonDown="RegisterButton_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>
