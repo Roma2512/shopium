@@ -25,7 +25,7 @@ namespace Shopium.WPF.Views
             InitializeComponent();
         }
 
-        private async Task LoginButton_ClickAsync(object sender, RoutedEventArgs e)
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             var result = await Api.PostAsync("login", new
             {
@@ -52,6 +52,5 @@ namespace Shopium.WPF.Views
                 mainWindow.HostPageControl.Content = new RegisterPage();
             }
         }
-
     }
 }

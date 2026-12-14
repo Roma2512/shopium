@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Windows;
 
 namespace Shopium.WPF;
 public static class Api
@@ -10,7 +11,7 @@ public static class Api
         BaseAddress = new Uri("http://localhost:5000/api")
     };
 
-    private const string ApiKey = "твой_api_ключ";
+    private const string ApiKey = "124";
 
     public static async Task<JsonElement> PostAsync(string mode, object extra = null)
     {
@@ -25,9 +26,21 @@ public static class Api
             foreach (var prop in extra.GetType().GetProperties())
                 data[prop.Name] = prop.GetValue(extra);
         }
+        
+        try
+        {
+            var resp = await _client.PostAsJsonAsync("", data);
+            var json = await resp.Content.ReadAsStringAsync();
+            return JsonSerializer.Deserialize<JsonElement>(json);
+        }
+        catch (Exception ex)
+        { 
+            MessageBox.Show(ex.Message, "Error Fetch");
+            return JsonSerializer.Deserialize<JsonElement>(0);
+        }
+        
 
-        var resp = await _client.PostAsJsonAsync("", data);
-        var json = await resp.Content.ReadAsStringAsync();
-        return JsonSerializer.Deserialize<JsonElement>(json);
+        
+        
     }
 }
