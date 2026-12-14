@@ -1,5 +1,5 @@
 from datetime import timedelta
-from database import *
+from .database import *
 
 class Authorization:
     def __init__(self):
