@@ -2,6 +2,7 @@ from sqlalchemy.ext.declarative import declarative_base
 from datetime import datetime, timezone
 from sqlalchemy.orm import relationship
 import sqlalchemy as db
+import uuid
 
 DataBase = declarative_base()
 
@@ -100,3 +101,15 @@ class Review(DataBase):
     rating = db.Column(db.Integer, nullable=False, default=5)
     comment = db.Column(db.String, nullable=False, default="")
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+# API -----------------------------------
+
+class ApiKey(DataBase):
+    __tablename__ = 'apis'
+    key = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4().hex))
+    uid = db.Column(db.Integer, nullable=False)
+    name = db.Column(db.String, nullable=False, default="")
+    permissions = db.Column(db.JSON, nullable=False, default=[])
+    requests = db.Column(db.Integer, nullable=False, default=0)
+    maxRequests = db.Column(db.Integer, nullable=False, default=0)
+    lastReset = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

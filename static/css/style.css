@@ -1,14 +1,11 @@
 :root {
-    --nav-white: #ffffff;
-    --nav-blue: #0057ff;
-    --nav-blue-d: #0047d1;
-    --nav-yellow: #ffd400;
-    --nav-ink: #101828;
-    --nav-line: rgba(16,24,40,.06);
+    --global: #F8F9FA;
+    --global-dark: #6C757D;
+    --primary: #1D3557;
 }
 
 body {
-    background-color: #fff;
+    background-color: var(--global);
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -21,8 +18,8 @@ body {
     align-items: center;
     justify-content: space-between;
     padding: 12px 28px;
-    background: var(--nav-white);
-    border-bottom: 1px solid var(--nav-line);
+    background: var(--global);
+    border-bottom: 1px solid rgba(16, 24, 40, .06);
     box-shadow: 0 2px 12px rgba(16, 24, 40, .04);
 }
 
@@ -46,16 +43,16 @@ body {
     display: flex;
     align-items: center;
     width: min(520px, 50vw);
-    background: #f4f6fa;
-    border: 1px solid var(--nav-line);
+    background: #fff;
+    border: 1px solid rgba(16, 24, 40, .08);
     border-radius: 10px;
     padding: 4px 6px 4px 14px;
     transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .search:focus-within {
     background: #fff;
-    border-color: var(--nav-blue);
-    box-shadow: 0 0 0 3px rgba(0, 87, 255, .12);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 53, 87, .12);
 }
 .search input {
     flex: 1;
@@ -64,11 +61,11 @@ body {
     outline: none;
     background: transparent;
     font-size: 14px;
-    color: var(--nav-ink);
+    color: var(--primary);
     padding: 8px 0;
 }
 .search input::placeholder {
-    color: #98a2b3;
+    color: var(--global-dark);
 }
 .search button {
     display: flex;
@@ -78,14 +75,14 @@ body {
     height: 34px;
     border: none;
     border-radius: 8px;
-    background: var(--nav-blue);
+    background: var(--primary);
     color: #fff;
     cursor: pointer;
     transition: background .15s;
     flex-shrink: 0;
 }
 .search button:hover {
-    background: var(--nav-blue-d);
+    background: #142943;
 }
 
 /* Правая часть */
@@ -100,33 +97,33 @@ body {
     padding: 9px 20px;
     border: none;
     border-radius: 10px;
-    background: var(--nav-blue);
+    background: var(--primary);
     color: #fff;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background .15s, transform .1s;
+    transition: background .15s;
 }
 .login:hover {
-    background: var(--nav-blue-d);
+    background: #142943;
 }
 .login:active {
-    background: var(--nav-blue);
+    background: var(--primary);
 }
 
 .avatar {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: linear-gradient(135deg, var(--nav-blue), var(--nav-yellow));
-    border: 2px solid var(--nav-white);
-    box-shadow: 0 0 0 1px var(--nav-line);
+    background: var(--global-dark);
+    border: 2px solid var(--global);
+    box-shadow: 0 0 0 1px rgba(16, 24, 40, .06);
     cursor: pointer;
     transition: box-shadow .15s;
     flex-shrink: 0;
 }
 .avatar:hover {
-    box-shadow: 0 0 0 3px rgba(0, 87, 255, .15);
+    box-shadow: 0 0 0 3px rgba(29, 53, 87, .15);
 }
 
 /* Адаптив */
