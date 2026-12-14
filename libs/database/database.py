@@ -790,3 +790,106 @@ def remove_review(review_id):
         return False
     finally:
         session.close()
+
+# =========================
+# API ключи
+# =========================
+
+def add_apikey(user_id, name, permissions, max_requests):
+    session = SESSION()
+    try:
+        apikey = ApiKey(uid=user_id, name=name, permissions=permissions, maxRequests=max_requests)
+        session.add(apikey)
+        session.commit()
+        return apikey
+    except Exception:
+        session.rollback()
+        return False
+    finally:
+        session.close()
+
+def get_apiKeys():
+    session = SESSION()
+    try:
+        return session.query(ApiKey).all()
+    finally:
+        session.close()
+
+def get_apikey(apikey):
+    session = SESSION()
+    try:
+        return session.query(ApiKey).filter(ApiKey.key == apikey).first()
+    finally:
+        session.close()
+
+def last_apikey():
+    session = SESSION()
+    try:
+        apikey = session.query(ApiKey).order_by(ApiKey.key.desc()).first()
+        return apikey
+    except:
+        return False
+    finally:
+        session.close()
+
+def reset_apikey(apikey):
+    session = SESSION()
+    try:
+        apikey = session.query(ApiKey).filter_by(key=apikey).first()
+        if not apikey: return False
+        apikey.requests = 0
+        apikey.lastReset = datetime.now(timezone.utc)
+        session.commit()
+        return True
+    except:
+        session.rollback()
+        return False
+    finally:
+        session.close()
+
+def add_request(apikey):
+    session = SESSION()
+    try:
+        apikey = session.query(ApiKey).filter_by(key=apikey).first()
+        if not apikey: return False
+        apikey.requests += 1
+        session.commit()
+        return True
+    except:
+        session.rollback()
+        return False
+    finally:
+        session.close()
+
+def update_apikey(apikey, user_id=None, name=None, permissions=None, max_requests=None, requests=None):
+    session = SESSION()
+    try:
+        apikey = session.query(ApiKey).filter_by(key=apikey).first()
+        if not apikey: return False
+        if user_id: apikey.uid = user_id
+        if name is not None: apikey.name = name
+        if permissions is not None: apikey.permissions = permissions
+        if requests is not None: apikey.requests = requests
+        if max_requests is not None: apikey.maxRequests = max_requests
+
+        session.commit()
+        return True
+    except:
+        session.rollback()
+        return False
+    finally:
+        session.close()
+
+def remove_apikey(apikey):
+    session = SESSION()
+    try:
+        apikey = session.query(ApiKey).filter(ApiKey.key == apikey).first()
+        if not apikey: return False
+        session.delete(apikey)
+        session.commit()
+        return apikey
+    except:
+        session.rollback()
+        return False
+    finally:
+        session.close()

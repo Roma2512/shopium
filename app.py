@@ -1,6 +1,8 @@
-from flask import Flask, render_template
+from pages import *
 
 app = Flask(__name__)
+
+ApiPages(app)
 
 @app.route("/")
 def index():
