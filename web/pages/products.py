@@ -8,4 +8,4 @@ class ProductsPages:
         self.app.add_url_rule("/", view_func=self.productsPage)
 
     def productsPage(self):
-        return render_template("products.html")
+        return render_template("products.html", user=self.auth.auth_user(request.cookies.get("token")))

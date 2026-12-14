@@ -3,8 +3,6 @@ from sqlalchemy.orm import sessionmaker, selectinload
 from sqlalchemy import or_, and_, desc, case
 from .forms import *
 import re
-
-
 engine = create_engine(
     "sqlite:///database.db",
     pool_size=10,
@@ -91,10 +89,14 @@ def get_user_by_username(username):
 
 
 def get_user_by_identifier(identifier: str):
-    ident = (identifier or "").strip()
-    if not ident:
-        return None
-    return db.session.query(User).filter(or_(User.email == ident.lower(),User.username == ident)).first()
+    session = SESSION()
+    try:
+        ident = (identifier or "").strip()
+        if not ident:
+            return None
+        return session.query(User).filter(or_(User.email == ident.lower(),User.username == ident)).first()
+    except:
+        return False
 
 def get_users(limit=-1, offset=0):
     session = SESSION()
