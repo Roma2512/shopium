@@ -1,0 +1,635 @@
+{% extends "index.html" %}
+
+{% block title %}
+    {{ product.title if product else 'Товар не найден' }} — Каталог
+{% endblock %}
+
+{% block head %}
+<style>
+    /* =========================================
+       КАРТОЧКА ТОВАРА (НА ВСЮ ШИРИНУ)
+       ========================================= */
+    .product-page {
+        width: 100%;
+        margin: 32px auto;
+        padding: 0 40px;
+        display: grid;
+        grid-template-columns: minmax(300px, 1fr) minmax(300px, 1.2fr);
+        gap: 60px;
+        align-items: start;
+        box-sizing: border-box;
+    }
+
+    .product-gallery {
+        position: sticky;
+        top: 90px;
+    }
+
+    .product-main-img {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        border-radius: 20px;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.06);
+        box-shadow: 0 4px 20px rgba(16, 24, 40, 0.04);
+    }
+
+    .breadcrumbs {
+        font-size: 13px;
+        color: var(--global-dark);
+        margin-bottom: 16px;
+        display: flex;
+        gap: 8px;
+    }
+
+    .breadcrumbs a {
+        color: var(--global-dark);
+        text-decoration: none;
+        transition: color 0.15s;
+    }
+
+    .breadcrumbs a:hover {
+        color: var(--primary);
+    }
+
+    .product-title {
+        font-size: 36px;
+        margin: 0 0 16px;
+        color: var(--primary);
+        line-height: 1.15;
+        font-weight: 700;
+    }
+
+    .product-price-block {
+        display: flex;
+        align-items: baseline;
+        gap: 16px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+    .product-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    .product-stock {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .stock-in {
+        background: rgba(46, 204, 113, 0.12);
+        color: #27ae60;
+    }
+
+    .stock-out {
+        background: rgba(231, 76, 60, 0.12);
+        color: #c0392b;
+    }
+
+    .product-section {
+        margin-bottom: 32px;
+    }
+
+    .section-label {
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--global-dark);
+        margin-bottom: 10px;
+    }
+
+    .product-desc {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #344054;
+        white-space: pre-line;
+    }
+
+    .specs-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .spec-item {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.06);
+        border-radius: 12px;
+        padding: 14px 18px;
+    }
+
+    .spec-label {
+        font-size: 12px;
+        color: var(--global-dark);
+        margin-bottom: 4px;
+    }
+
+    .spec-value {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .btn-cart {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 40px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s;
+        width: 100%;
+    }
+
+    .btn-cart:hover:not(:disabled) {
+        background: #142943;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(29, 53, 87, 0.25);
+    }
+
+    .btn-cart:disabled {
+        background: var(--global-dark);
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
+    .seller-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.06);
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-top: 32px;
+    }
+
+    .seller-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--global);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        flex-shrink: 0;
+    }
+
+    .seller-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .seller-label {
+        font-size: 12px;
+        color: var(--global-dark);
+    }
+
+    @media (max-width: 900px) {
+        .product-page {
+            grid-template-columns: 1fr;
+            gap: 32px;
+            padding: 0 20px;
+            margin: 20px auto;
+        }
+
+        .product-gallery {
+            position: static;
+        }
+
+        .product-title {
+            font-size: 28px;
+        }
+
+        .product-price {
+            font-size: 26px;
+        }
+    }
+
+    /* =========================================
+       ПОИСК В МЕНЮ + ВЫПАДАЮЩИЙ СПИСОК
+       ========================================= */
+    .menu-search-wrapper {
+        position: relative;
+        width: min(520px, 50vw);
+        margin: 0 auto;
+    }
+
+    .menu-search-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid rgba(16, 24, 40, 0.08);
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--primary);
+        background: #fff;
+        outline: none;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        box-sizing: border-box;
+    }
+
+    .menu-search-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.12);
+    }
+
+    .menu-search-input::placeholder {
+        color: var(--global-dark);
+    }
+
+    .search-suggestions {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.08);
+        border-radius: 12px;
+        box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
+        z-index: 200;
+        display: none;
+        overflow: hidden;
+        max-height: 420px;
+        overflow-y: auto;
+    }
+
+    .search-suggestions.active {
+        display: block;
+    }
+
+    .suggestion-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 14px;
+        text-decoration: none;
+        color: var(--primary);
+        transition: background 0.1s;
+        border-bottom: 1px solid rgba(16, 24, 40, 0.04);
+    }
+
+    .suggestion-item:last-child {
+        border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+        background: rgba(29, 53, 87, 0.04);
+    }
+
+    .suggestion-img {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--global);
+        flex-shrink: 0;
+    }
+
+    .suggestion-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .suggestion-title {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .suggestion-price {
+        font-size: 13px;
+        color: var(--global-dark);
+        margin-top: 2px;
+    }
+
+    mark {
+        background: rgba(29, 53, 87, 0.15);
+        color: inherit;
+        border-radius: 2px;
+        padding: 0 2px;
+    }
+
+    @media (max-width: 640px) {
+        .menu-search-wrapper {
+            width: min(400px, 60vw);
+        }
+    }
+</style>
+{% endblock %}
+
+{% block menu %}
+    <div class="menu-search-wrapper">
+        <input
+            type="text"
+            class="menu-search-input"
+            placeholder="Поиск товаров…"
+            autocomplete="off"
+        >
+        <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+{% endblock %}
+
+{% block body %}
+    {% if product %}
+        <div class="product-page">
+            <div class="product-gallery">
+                <img
+                    src="{{ product.image or '/static/images/placeholder.png' }}"
+                    alt="{{ product.title }}"
+                    class="product-main-img"
+                >
+            </div>
+
+            <div class="product-info">
+                <div class="breadcrumbs">
+                    <a href="/">Главная</a> /
+                    <a href="/">Каталог</a> /
+                    <span>{{ product.title }}</span>
+                </div>
+
+                <h1 class="product-title">{{ product.title }}</h1>
+
+                <div class="product-price-block">
+                    <div class="product-price">
+                        {{ "{:,.0f}".format(product.price).replace(',', ' ') }} ₽
+                    </div>
+                    {% if product.stock > 0 %}
+                        <span class="product-stock stock-in">В наличии ({{ product.stock }} шт.)</span>
+                    {% else %}
+                        <span class="product-stock stock-out">Нет в наличии</span>
+                    {% endif %}
+                </div>
+
+                <div class="product-section">
+                    <div class="section-label">Описание</div>
+                    <div class="product-desc">
+                        {{ product.description or 'Описание для этого товара пока не добавлено.' }}
+                    </div>
+                </div>
+
+                <div class="product-section">
+                    <div class="section-label">Информация</div>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <div class="spec-label">Артикул</div>
+                            <div class="spec-value">#{{ product.id }}</div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Статус</div>
+                            <div class="spec-value">
+                                {{ {'active': 'Активен', 'draft': 'Черновик', 'archived': 'Архив'}.get(product.status, product.status) }}
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Дата добавления</div>
+                            <div class="spec-value">
+                                {{ product.create.strftime('%d.%m.%Y') if product.create else '—' }}
+                            </div>
+                        </div>
+                        <div class="spec-item">
+                            <div class="spec-label">На складе</div>
+                            <div class="spec-value">{{ product.stock }} шт.</div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if product.seller %}
+                    <div class="seller-card">
+                        <div class="seller-avatar">
+                            {{ product.seller.store_name[0] if product.seller.store_name else 'S' }}
+                        </div>
+                        <div>
+                            <div class="seller-label">Продавец</div>
+                            <div class="seller-name">{{ product.seller.store_name }}</div>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div style="display: flex; gap: 10px; margin-top: 8px">
+                    <button class="btn-cart" onclick="alert('Добавлено: {{ product.title }}')" {{ 'disabled' if product.stock <= 0 }} >
+                        {{ 'Добавить в корзину' if product.stock > 0 else 'Нет в наличии' }}
+                    </button>
+
+                    <button class="btn-cart" onclick="alert('Добавлено: {{ product.title }}')" {{ 'disabled' if product.stock <= 0 }} >
+                        {{ 'Заказать' if product.stock > 0 else 'Нет в наличии' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 100px 20px; color: var(--global-dark);">
+            <h2 style="font-size: 28px; margin-bottom: 12px; color: var(--primary);">Товар не найден</h2>
+            <p style="margin-bottom: 24px;">Возможно, он был удален или ссылка некорректна.</p>
+            <a href="/" style="display: inline-block; padding: 14px 32px; background: var(--primary); color: #fff; border-radius: 12px; text-decoration: none; font-weight: 600;">
+                Вернуться в каталог
+            </a>
+        </div>
+    {% endif %}
+
+    <script>
+        const API_KEY = "4702b0582f2b4cfdab0f0c8cb9480c67";
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const searchInput = document.querySelector('.menu-search-input');
+            const suggestions = document.getElementById('searchSuggestions');
+            const wrapper = document.querySelector('.menu-search-wrapper');
+
+            if (!searchInput || !suggestions || !wrapper) return;
+
+            let debounceTimer = null;
+            let controller = null;
+            let activeIndex = -1;
+
+            // --- helpers ---------------------------------------------------
+
+            const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+
+            // Экранируем и текст, и запрос, потом подсвечиваем.
+            // Так <mark> вставляется только нами, а пользовательский/серверный
+            // HTML не исполняется.
+            const highlight = (text, query) => {
+                const safeText = escapeHtml(text);
+                if (!query) return safeText;
+
+                const safeQuery = escapeHtml(query)
+                    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+                try {
+                    return safeText.replace(new RegExp(`(${safeQuery})`, 'gi'), '<mark>$1</mark>');
+                } catch {
+                    return safeText;
+                }
+            };
+
+            const isValidImageUrl = (url) =>
+                typeof url === 'string' && /^(https?:\/\/|\/)/.test(url);
+
+            const hide = () => {
+                suggestions.classList.remove('active');
+                activeIndex = -1;
+            };
+
+            const show = () => suggestions.classList.add('active');
+
+            const renderEmpty = () => {
+                suggestions.innerHTML =
+                    '<div class="suggestion-empty">Ничего не найдено</div>';
+                show();
+            };
+
+            const renderProducts = (products, query) => {
+                activeIndex = -1;
+
+                if (!products.length) {
+                    renderEmpty();
+                    return;
+                }
+
+                suggestions.innerHTML = products.map((p) => {
+                    const img = isValidImageUrl(p.image)
+                        ? p.image
+                        : '/static/images/placeholder.png';
+
+                    const href = `/product/${encodeURIComponent(p.id)}`;
+
+                    return `
+                        <a href="${href}" class="suggestion-item">
+                            <img
+                                src="${escapeHtml(img)}"
+                                class="suggestion-img"
+                                alt=""
+                                onerror="this.src='/static/images/placeholder.png'"
+                            >
+                            <div class="suggestion-info">
+                                <div class="suggestion-title">
+                                    ${highlight(p.title, query)}
+                                </div>
+                                <div class="suggestion-price">
+                                    ${Number(p.price || 0).toLocaleString('ru-RU')} ₽
+                                </div>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+
+                show();
+            };
+
+            // --- fetch -----------------------------------------------------
+
+            const runSearch = async (query) => {
+                // Отменяем предыдущий запрос — защита от гонки.
+                if (controller) controller.abort();
+                controller = new AbortController();
+
+                try {
+                    const res = await fetch('/api', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: controller.signal,
+                        body: JSON.stringify({
+                            mode: 'products',
+                            prompt: query,
+                            limit: 6,
+                            status: 'active',
+                            api: API_KEY
+                        })
+                    });
+
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+                    const data = await res.json();
+                    console.log(data)
+                    // Защищаемся от неожиданной формы ответа.
+                    if (!data || !data.ok) {
+                        hide();
+                        return;
+                    }
+
+                    const products = Array.isArray(data.products) ? data.products : [];
+                    renderProducts(products, query);
+                } catch (err) {
+                    if (err.name === 'AbortError') return; // отмена — норма
+                    console.error('Search autocomplete error:', err);
+                    hide();
+                }
+            };
+
+            // --- input -----------------------------------------------------
+
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(debounceTimer);
+                const q = e.target.value.trim();
+
+                if (q.length < 2) {
+                    if (controller) controller.abort();
+                    hide();
+                    suggestions.innerHTML = '';
+                    return;
+                }
+
+                debounceTimer = setTimeout(() => runSearch(q), 250);
+            });
+
+            // --- click outside --------------------------------------------
+
+            document.addEventListener('click', (e) => {
+                if (!wrapper.contains(e.target)) hide();
+            });
+
+            // --- focus -----------------------------------------------------
+
+            searchInput.addEventListener('focus', () => {
+                if (searchInput.value.trim().length >= 2 && suggestions.children.length) {
+                    show();
+                }
+            });
+
+            // --- keyboard --------------------------------------------------
+
+            searchInput.addEventListener('keydown', (e) => {
+                const items = suggestions.querySelectorAll('.suggestion-item');
+                if (!items.length || !suggestions.classList.contains('active')) return;
+
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex + 1) % items.length;
+                    items.forEach((el, i) =>
+                        el.classList.toggle('kb-active', i === activeIndex)
+                    );
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    activeIndex = (activeIndex - 1 + items.length) % items.length;
+                    items.forEach((el, i) =>
+                        el.classList.toggle('kb-active', i === activeIndex)
+                    );
+                } else if (e.key === 'Enter' && activeIndex >= 0) {
+                    e.preventDefault();
+                    items[activeIndex].click();
+                } else if (e.key === 'Escape') {
+                    hide();
+                }
+            });
+        });
+    </script>
+{% endblock %}

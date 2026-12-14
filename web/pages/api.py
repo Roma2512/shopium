@@ -1,4 +1,4 @@
-from libs import *
+from web.libs import *
 
 class ApiPages:
     def __init__(self, app, auth: Authorization):
@@ -40,6 +40,7 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
+                    print(data.get("prompt", ""), data.get("status", ""))
                     for product in search_products(data.get("prompt", ""), data.get("status", ""), limit, offset):
                         products.append(self._to_json(product))
 
@@ -49,7 +50,6 @@ class ApiPages:
                     identifier = data.get("identifier" or "").strip()
                     password = data.get("password", "")
                     user = get_user_by_identifier(identifier)
-                    print(user)
                     if user and verify_password(password, user.password):
                         return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                     else:

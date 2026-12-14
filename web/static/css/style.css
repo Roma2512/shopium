@@ -50,7 +50,6 @@ body {
     transition: border-color .15s, box-shadow .15s, background .15s;
 }
 .search:focus-within {
-    background: #fff;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(29, 53, 87, .12);
 }
