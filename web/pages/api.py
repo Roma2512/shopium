@@ -51,8 +51,11 @@ class ApiPages:
                     cart = get_or_create_cart(user.id)
                     product = get_product(data.get("pid"))
                     if not product: return {"ok": False}
-                    for pr in cart.items: pass #TODO Проверка на существующий элемент в корзине
+                    cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
+                    if cart_item: return {"ok": True}
+
                     add_cart_item(user.id, product.id)
+                    return {"ok": True}
 
                 case "login":
                     identifier = data.get("identifier" or "").strip()

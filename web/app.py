@@ -5,6 +5,7 @@ auth = Authorization()
 
 ApiPages(app, auth)
 ProductsPages(app, auth)
+ProfilePages(app, auth)
 AuthPages(app, auth)
 
 if __name__ == '__main__':

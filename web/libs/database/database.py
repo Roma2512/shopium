@@ -49,7 +49,12 @@ def add_user(email, password, username, role="customer"):
 def get_user(user_id):
     session = SESSION()
     try:
-        user = session.query(User).filter_by(id=user_id).first()
+        user = session.query(User).options(
+            selectinload(User.cart)
+                .selectinload(Cart.items),
+            selectinload(User.seller),
+            selectinload(User.orders)
+        ).filter_by(id=user_id).first()
         if not user:
             return False
         session.expunge(user)
