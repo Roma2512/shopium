@@ -35,11 +35,50 @@ class ApiPages:
             match data.get("mode"):
                 case "products":
                     products = []
-                    for product in search_products(data.get("prompt", ""), data.get("status", ""), data.get("limit", 30),data.get("offset", 0)):
+                    limit, offset = data.get("limit", 30),data.get("offset", 0)
+                    if limit > 100 or limit < 1:
+                        return jsonify({"ok": False})
+                    for product in search_products(data.get("prompt", ""), data.get("status", ""), limit, offset):
                         products.append(self._to_json(product))
 
-                    print(products)
                     return {"ok": True, "products": products}
+
+                case "login":
+                    identifier = data.get("identifier" or "").strip()
+                    password = data.get("password", "")
+                    user = get_user_by_identifier(identifier)
+                    if user and verify_password(password, user.password):
+                        return jsonify({"ok": True, "token": "124"})#reg_token})
+                    else:
+                        return jsonify({"ok": False, "err": 1})
+
+                case "registration":
+                    username = (data.get("username") or "").strip()
+                    email = (data.get("email") or "").strip().lower()
+                    password = data.get("password", "")
+
+                    # --- Валидация ---
+                    if not username or not email or not password:
+                        return jsonify({"ok": False, "err": 1})
+                    if len(username) < 2 or len(username) > 32:
+                        return jsonify({"ok": False, "err": "bad_username"})
+                    if "@" in username:
+                        return jsonify({"ok": False, "err": "bad_username"})
+                    if len(password) < 6:
+                        return jsonify({"ok": False, "err": "weak_password"})
+                    if "@" not in email or "." not in email.split("@")[-1]:
+                        return jsonify({"ok": False, "err": "bad_email"})
+
+                    # --- Уникальность username (email проверяет add_user) ---
+                    if get_user_by_username(username):
+                        return jsonify({"ok": False, "err": 2})
+
+                    # --- Создание ---
+                    user = add_user(email=email, password=hash_password(password), username=username, role="customer")
+                    if not user:
+                        return jsonify({"ok": False, "err": 3})
+
+                    return jsonify({"ok": True, "user_id": user.id})
                 case _:
                     return jsonify({"ok": False})
         except:
