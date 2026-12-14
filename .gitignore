@@ -1,1 +1,5 @@
 /.venv/
+Shopium.WPF/bin
+Shopium.WPF/obj
+Shopium.WPF/.vs
+Shopium.WPF/Shopium.WPF.csproj.user
