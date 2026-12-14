@@ -1,0 +1,334 @@
+{% extends "index.html" %}
+{% block title %}{% if mode == "reg" %}Регистрация{% else %}Вход{% endif %}{% endblock %}
+{% block head %}
+<style>
+    .auth-wrap {
+        max-width: 440px;
+        margin: 48px auto;
+        padding: 0 16px;
+    }
+    .auth-card {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .08);
+        border-radius: 14px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(16, 24, 40, .06);
+    }
+    .auth-tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 22px;
+        background: var(--global);
+        border-radius: 10px;
+        padding: 4px;
+    }
+    .auth-tab {
+        flex: 1;
+        padding: 9px 0;
+        background: transparent;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--global-dark);
+        transition: background .15s, color .15s, box-shadow .15s;
+    }
+    .auth-tab.active {
+        background: #fff;
+        color: var(--primary);
+        box-shadow: 0 1px 4px rgba(16, 24, 40, .08);
+    }
+    .auth-field {
+        margin-bottom: 16px;
+    }
+    .auth-field label {
+        display: block;
+        font-size: 13px;
+        color: var(--global-dark);
+        margin-bottom: 6px;
+        font-weight: 500;
+    }
+    .auth-field input {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid rgba(16, 24, 40, .1);
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--primary);
+        background: #fff;
+        box-sizing: border-box;
+        transition: border-color .15s, box-shadow .15s;
+    }
+    .auth-field input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, .12);
+    }
+    .auth-field input::placeholder {
+        color: var(--global-dark);
+    }
+    .auth-submit {
+        width: 100%;
+        padding: 12px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s;
+        margin-top: 6px;
+    }
+    .auth-submit:hover { background: #142943; }
+    .auth-submit:active { background: var(--primary); }
+    .auth-submit:disabled { background: var(--global-dark); cursor: not-allowed; }
+
+    .auth-error {
+        display: none;
+        background: #fdecec;
+        color: #b3261e;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(179, 38, 30, .15);
+    }
+    .auth-error.active { display: block; }
+    .auth-ok {
+        display: none;
+        background: #e6f4ea;
+        color: #1e6b32;
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 16px;
+        border: 1px solid rgba(30, 107, 50, .15);
+    }
+    .auth-ok.active { display: block; }
+    .auth-hide { display: none; }
+
+    .auth-foot {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--global-dark);
+    }
+    .auth-foot a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .auth-foot a:hover { text-decoration: underline; }
+</style>
+{% endblock %}
+{% block menu %}
+{% endblock %}
+{% block body %}
+
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-tabs" id="authTabs">
+            <button type="button" class="auth-tab" data-tab="login">Вход</button>
+            <button type="button" class="auth-tab" data-tab="reg">Регистрация</button>
+        </div>
+
+        <div class="auth-error" id="authError"></div>
+        <div class="auth-ok" id="authOk"></div>
+
+        <!-- Вход -->
+        <form id="loginForm">
+            <div class="auth-field">
+                <label for="loginIdentifier">Email или имя пользователя</label>
+                <input type="text" id="loginIdentifier" name="identifier" required
+                       autocomplete="username" placeholder="you@example.com или ваше имя">
+            </div>
+            <div class="auth-field">
+                <label for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" name="password" required
+                       autocomplete="current-password" placeholder="••••••••">
+            </div>
+            <button type="submit" class="auth-submit" id="loginBtn">Войти</button>
+            <div class="auth-foot">
+                Нет аккаунта? <a href="/auth/reg" data-tab-link="reg">Зарегистрироваться</a>
+            </div>
+        </form>
+
+        <!-- Регистрация -->
+        <form id="registerForm" class="auth-hide">
+            <div class="auth-field">
+                <label for="regUsername">Имя пользователя</label>
+                <input type="text" id="regUsername" name="username" required maxlength="32"
+                       autocomplete="username" placeholder="Ваше имя">
+            </div>
+            <div class="auth-field">
+                <label for="regEmail">Email</label>
+                <input type="email" id="regEmail" name="email" required
+                       autocomplete="email" placeholder="you@example.com">
+            </div>
+            <div class="auth-field">
+                <label for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" name="password" required minlength="6"
+                       autocomplete="new-password" placeholder="Минимум 6 символов">
+            </div>
+            <div class="auth-field">
+                <label for="regPassword2">Повтор пароля</label>
+                <input type="password" id="regPassword2" name="password2" required minlength="6"
+                       autocomplete="new-password" placeholder="Повторите пароль">
+            </div>
+            <button type="submit" class="auth-submit" id="registerBtn">Зарегистрироваться</button>
+            <div class="auth-foot">
+                Уже есть аккаунт? <a href="/auth" data-tab-link="login">Войти</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // --- Серверные данные ---
+    const API_KEY   = "343c1a9c9c404f068fb5e28ec4b308e2";
+    const INIT_MODE = "{{ mode|default('login') }}";   // "login" или "reg"
+
+    // --- Элементы ---
+    const tabs         = document.querySelectorAll(".auth-tab");
+    const loginForm    = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const errBox       = document.getElementById("authError");
+    const okBox        = document.getElementById("authOk");
+    const loginBtn     = document.getElementById("loginBtn");
+    const registerBtn  = document.getElementById("registerBtn");
+
+    function showError(msg) {
+        okBox.classList.remove("active");
+        errBox.textContent = msg;
+        errBox.classList.add("active");
+    }
+    function showOk(msg) {
+        errBox.classList.remove("active");
+        okBox.textContent = msg;
+        okBox.classList.add("active");
+    }
+    function clearMsgs() {
+        errBox.classList.remove("active");
+        okBox.classList.remove("active");
+    }
+
+    // Переключение вкладок + подсветка + обновление URL
+    function switchTab(name, pushUrl) {
+        if (name !== "reg") name = "login";
+
+        tabs.forEach(t => {
+            t.classList.toggle("active", t.dataset.tab === name);
+        });
+        if (name === "login") {
+            loginForm.classList.remove("auth-hide");
+            registerForm.classList.add("auth-hide");
+        } else {
+            loginForm.classList.add("auth-hide");
+            registerForm.classList.remove("auth-hide");
+        }
+        clearMsgs();
+
+        if (pushUrl !== false) {
+            const url = name === "reg" ? "/auth/reg" : "/auth";
+            history.replaceState({ mode: name }, "", url);
+        }
+    }
+
+    // Инициализация по {{ mode }}
+    switchTab(INIT_MODE, false);
+
+    // Клик по вкладкам
+    tabs.forEach(tab => {
+        tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+    });
+
+    // Ссылки "Зарегистрироваться" / "Войти" в подвале формы
+    document.querySelectorAll("[data-tab-link]").forEach(a => {
+        a.addEventListener("click", (e) => {
+            e.preventDefault();
+            switchTab(a.dataset.tabLink);
+        });
+    });
+
+    // --- Логин ---
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMsgs();
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Вход…";
+
+        try {
+            const res = await fetch("/api", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    mode: "login",
+                    api: API_KEY,
+                    identifier: document.getElementById("loginIdentifier").value.trim(),
+                    password: document.getElementById("loginPassword").value
+                })
+            });
+            const data = await res.json();
+
+            if (!data || data.ok !== true) {
+                showError(data && data.error ? data.error : "Неверный email или пароль");
+                return;
+            }
+            window.location.href = "/";
+        } catch (err) {
+            console.error(err);
+            showError("Ошибка сети. Попробуйте ещё раз.");
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Войти";
+        }
+    });
+
+    // --- Регистрация ---
+    registerForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMsgs();
+
+        const username  = document.getElementById("regUsername").value.trim();
+        const email     = document.getElementById("regEmail").value.trim();
+        const password  = document.getElementById("regPassword").value;
+        const password2 = document.getElementById("regPassword2").value;
+
+        if (password !== password2) { showError("Пароли не совпадают"); return; }
+        if (password.length < 6)    { showError("Пароль должен быть не короче 6 символов"); return; }
+
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Регистрация…";
+
+        try {
+            const res = await fetch("/api", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    mode: "register",
+                    api: API_KEY,
+                    username: username,
+                    email: email,
+                    password: password
+                })
+            });
+            const data = await res.json();
+
+            if (!data || data.ok !== true) {
+                showError(data && data.error ? data.error : "Не удалось зарегистрироваться");
+                return;
+            }
+            showOk("Аккаунт создан. Входим…");
+            setTimeout(() => { window.location.href = "/"; }, 800);
+        } catch (err) {
+            console.error(err);
+            showError("Ошибка сети. Попробуйте ещё раз.");
+        } finally {
+            registerBtn.disabled = false;
+            registerBtn.textContent = "Зарегистрироваться";
+        }
+    });
+</script>
+{% endblock %}

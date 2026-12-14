@@ -64,7 +64,17 @@
     #sentinel { height: 1px; }
 </style>
 {% endblock %}
-{% block menu %}{% endblock %}
+{% block menu %}
+<form class="search" role="search" id="searchForm">
+    <input type="text" placeholder="Поиск..." aria-label="Поиск" id="search" autocomplete="off">
+    <button type="submit" aria-label="Найти">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+    </button>
+</form>
+{% endblock %}
 {% block body %}
 
 <div class="products-grid" id="productsGrid"></div>
@@ -75,16 +85,21 @@
 <script>
     const API_KEY = "343c1a9c9c404f068fb5e28ec4b308e2";
     const LIMIT   = 24;
-    const PRELOAD = 500; // px — начинаем грузить за 500px до низа
+    const PRELOAD = 500;          // px — начинаем грузить за 500px до низа
+    const DEBOUNCE_MS = 400;      // задержка поиска по вводу
 
-    const grid     = document.getElementById("productsGrid");
-    const loader   = document.getElementById("loader");
-    const endBlock = document.getElementById("end");
-    const sentinel = document.getElementById("sentinel");
+    const grid      = document.getElementById("productsGrid");
+    const loader    = document.getElementById("loader");
+    const endBlock  = document.getElementById("end");
+    const sentinel  = document.getElementById("sentinel");
+    const searchEl  = document.getElementById("search");
+    const searchForm = document.getElementById("searchForm");
 
     let offset   = 0;
     let loading  = false;
     let finished = false;
+    let query    = "";            // текущий поисковый запрос (кэшируем)
+    let requestSeq = 0;           // защита от устаревших ответов
 
     function renderProduct(p) {
         const card = document.createElement("div");
@@ -94,7 +109,7 @@
         img.src = p.image || "/static/images/placeholder.png";
         img.alt = p.title || "";
         img.loading = "lazy";
-        //img.onerror = () => { img.src = "/static/images/placeholder.png"; };
+        img.onerror = () => { img.src = "/static/images/placeholder.png"; };
 
         const info = document.createElement("div");
         info.className = "info";
@@ -116,8 +131,19 @@
         return card;
     }
 
+    // Сброс ленты перед новым поиском
+    function resetFeed() {
+        offset   = 0;
+        finished = false;
+        grid.innerHTML = "";
+        endBlock.classList.remove("active");
+        endBlock.textContent = "Товаров больше нет";
+    }
+
     async function loadProducts() {
         if (loading || finished) return false;
+
+        const seq = ++requestSeq;      // номер этого запроса
         loading = true;
         loader.classList.add("active");
 
@@ -128,7 +154,7 @@
                 body: JSON.stringify({
                     mode: "products",
                     api: API_KEY,
-                    prompt: "",
+                    prompt: query,
                     status: "active",
                     limit: LIMIT,
                     offset: offset
@@ -136,6 +162,10 @@
             });
 
             const data = await res.json();
+
+            // Пока ждали ответ — пользователь начал новый поиск.
+            // Этот ответ уже неактуален, выбрасываем.
+            if (seq !== requestSeq) return false;
 
             if (!data || data.ok !== true) {
                 console.error("API error:", data);
@@ -149,6 +179,9 @@
 
             if (items.length === 0) {
                 finished = true;
+                endBlock.textContent = query
+                    ? "По запросу «" + query + "» ничего не найдено"
+                    : "Товаров больше нет";
                 endBlock.classList.add("active");
                 return false;
             }
@@ -165,32 +198,62 @@
             }
             return true;
         } catch (e) {
+            if (seq !== requestSeq) return false;
             console.error("loadProducts failed:", e);
             finished = true;
             endBlock.textContent = "Ошибка загрузки";
             endBlock.classList.add("active");
             return false;
         } finally {
-            loading = false;
-            loader.classList.remove("active");
+            if (seq === requestSeq) {
+                loading = false;
+                loader.classList.remove("active");
+            }
         }
     }
 
-    // Проверяем, пора ли грузить ещё, и если да — грузим,
-    // а после загрузки проверяем снова (страница могла остаться незаполненной).
     async function checkAndLoad() {
         if (loading || finished) return;
         if (sentinel.getBoundingClientRect().top > window.innerHeight + PRELOAD) return;
 
         await loadProducts();
 
-        // Если после загрузки sentinel всё ещё в зоне — грузим ещё.
-        // setTimeout даёт браузеру пересчитать layout.
         if (!finished && sentinel.getBoundingClientRect().top <= window.innerHeight + PRELOAD) {
             setTimeout(checkAndLoad, 30);
         }
     }
 
+    // ---- Поиск ----
+
+    // Новый поиск: сбрасываем ленту и грузим заново с offset = 0
+    function startSearch(text) {
+        const newQuery = (text || "").trim();
+        if (newQuery === query) return;  // ничего не изменилось
+
+        query = newQuery;
+        requestSeq++;                    // инвалидируем летящие запросы
+        loading = false;                 // сбрасываем флаг, чтобы новый запрос пошёл
+
+        resetFeed();
+        checkAndLoad();
+    }
+
+    // Enter или клик по кнопке
+    searchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        startSearch(searchEl.value);
+    });
+
+    // Поиск по вводу с дебаунсом
+    let debounceTimer = null;
+    searchEl.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+            startSearch(searchEl.value);
+        }, DEBOUNCE_MS);
+    });
+
+    // ---- Скролл ----
     window.addEventListener("scroll", checkAndLoad, { passive: true });
     window.addEventListener("resize", checkAndLoad);
 

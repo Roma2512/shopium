@@ -76,6 +76,26 @@ def get_user_by_email(email):
         session.close()
 
 
+def get_user_by_username(username):
+    session = SESSION()
+    try:
+        user = session.query(User).filter_by(username=username).first()
+        if not user:
+            return False
+        session.expunge(user)
+        return user
+    except Exception:
+        return False
+    finally:
+        session.close()
+
+
+def get_user_by_identifier(identifier: str):
+    ident = (identifier or "").strip()
+    if not ident:
+        return None
+    return db.session.query(User).filter(or_(User.email == ident.lower(),User.username == ident)).first()
+
 def get_users(limit=-1, offset=0):
     session = SESSION()
     try:
