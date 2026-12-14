@@ -1,8 +1,9 @@
 from libs import *
 
 class ApiPages:
-    def __init__(self, app):
+    def __init__(self, app, auth: Authorization):
         self.app = app
+        self.auth = auth
 
         self.app.add_url_rule("/api", view_func=self.apiPage, methods=['GET', 'POST'])
 
@@ -48,7 +49,7 @@ class ApiPages:
                     password = data.get("password", "")
                     user = get_user_by_identifier(identifier)
                     if user and verify_password(password, user.password):
-                        return jsonify({"ok": True, "token": "124"})#reg_token})
+                        return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                     else:
                         return jsonify({"ok": False, "err": 1})
 
@@ -78,7 +79,7 @@ class ApiPages:
                     if not user:
                         return jsonify({"ok": False, "err": 3})
 
-                    return jsonify({"ok": True, "user_id": user.id})
+                    return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                 case _:
                     return jsonify({"ok": False})
         except:

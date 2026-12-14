@@ -1,10 +1,11 @@
 from pages import *
 
 app = Flask(__name__)
+auth = Authorization()
 
-ApiPages(app)
-ProductsPages(app)
-AuthPages(app)
+ApiPages(app, auth)
+ProductsPages(app, auth)
+AuthPages(app, auth)
 
 if __name__ == '__main__':
     app.run(debug=True)
