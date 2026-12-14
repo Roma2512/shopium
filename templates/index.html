@@ -3,7 +3,7 @@
 	<head>
 		<title>{% block title %}{% endblock %}</title>
 		<link rel="stylesheet" href="/static/css/style.css">
-        <link rel="icon" href="/static/images/logo64.webp">
+        <link rel="icon" href="/static/images/icon.png">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 		{% block head %}{% endblock %}
 	</head>
@@ -11,7 +11,7 @@
         {% if not menu %}
         <header class="navbar">
             <a class="logo" href="/">
-                <img src="/static/images/logo64.webp" alt="Logo">
+                <img src="/static/images/icon.png" alt="Logo">
             </a>
 
             {% block menu %}{% endblock %}
