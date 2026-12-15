@@ -32,7 +32,6 @@
         border-radius: 20px;
         background: #fff;
         border: 1px solid rgba(16, 24, 40, 0.06);
-        box-shadow: 0 4px 20px rgba(16, 24, 40, 0.04);
     }
 
     .breadcrumbs {
@@ -155,8 +154,6 @@
 
     .btn-cart:hover:not(:disabled) {
         background: #142943;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(29, 53, 87, 0.25);
     }
 
     .btn-cart:disabled {
@@ -575,7 +572,7 @@
                     </div>
                 {% endif %}
 
-                <div style="display: flex; gap: 10px; margin-top: 8px">
+                <div style="display: flex; gap: 10px; margin-top: 32px">
                     <button class="btn-cart" onclick="alert('Добавлено: {{ product.title }}')" {{ 'disabled' if product.stock <= 0 }} >
                         {{ 'Добавить в корзину' if product.stock > 0 else 'Нет в наличии' }}
                     </button>
@@ -682,8 +679,6 @@
     {% endif %}
 
     <script>
-        const API_KEY = "4702b0582f2b4cfdab0f0c8cb9480c67";
-
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.querySelector('.menu-search-input');
             const suggestions = document.getElementById('searchSuggestions');
@@ -780,8 +775,7 @@
                             mode: 'products',
                             prompt: query,
                             limit: 6,
-                            status: 'active',
-                            api: API_KEY
+                            status: 'active'
                         })
                     });
 
