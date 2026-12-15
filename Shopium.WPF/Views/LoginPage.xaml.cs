@@ -14,6 +14,9 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using Shopium.WPF.Model;
+using Shopium.WPF.Services;
+using NavigationService = Shopium.WPF.Services.NavigationService;
 
 namespace Shopium.WPF.Views
 {
@@ -27,12 +30,12 @@ namespace Shopium.WPF.Views
             InitializeComponent();
         }
 
-        private async void LoginButton_Click(object sender, RoutedEventArgs e)
+        private void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             JsonElement result;
             try
             {
-                result = await Api.PostAsync("login", new
+                result = Api.Post("login", new
                 {
                     identifier = LoginBox.Text,
                     password = PassBox.Password
@@ -44,12 +47,17 @@ namespace Shopium.WPF.Views
                 return;
             }
             
-            
             if (result.GetProperty("ok").GetBoolean())
             {
-                var token = result.GetProperty("token").GetString();
-                Debug.WriteLine(token);
-                // сохраняй токен, переходи на главную
+                var _token = result.GetProperty("token").GetString();
+                if (_token == null) return;
+                UserModel currentuser = new UserModel();
+                Debug.WriteLine($"TOKEN - {_token}");
+                currentuser.BuildUser(
+                    Api.Post("auth", new { token = _token })
+                    );
+                Debug.WriteLine(currentuser);
+                NavigationService.NavigateTo(new MainPage(currentuser));
             }
             else
             {

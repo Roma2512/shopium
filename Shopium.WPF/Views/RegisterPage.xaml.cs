@@ -47,7 +47,7 @@ namespace Shopium.WPF.Views
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[DEBUG] | Login Post | - {ex.Message}");
+                Debug.WriteLine($"[DEBUG] | Registration Post Error | - {ex.Message}");
                 return;
             }
             
