@@ -22,16 +22,17 @@ class ApiPages:
             mode = data.get("mode", "")
             apikey = get_apikey(data.get("api"))
             if not apikey:
-                return jsonify({"ok": False})
-            if "*" not in apikey.permissions and mode not in apikey.permissions:
-                return jsonify({"ok": False})
+                apikey = ApiKey(key="", requests=0, maxRequests=0, permissions=["*"])
+            else:
+                if "*" not in apikey.permissions and mode not in apikey.permissions:
+                    return jsonify({"ok": False})
 
-            if datetime.now(timezone.utc) - as_utc(apikey.lastReset) > timedelta(days=1):
-                reset_apikey(apikey.key)
-                apikey = get_apikey(apikey.key)
+                if datetime.now(timezone.utc) - as_utc(apikey.lastReset) > timedelta(days=1):
+                    reset_apikey(apikey.key)
+                    apikey = get_apikey(apikey.key)
 
-            if apikey.maxRequests and apikey.requests >= apikey.maxRequests:
-                return jsonify({"ok": False})
+                if apikey.maxRequests and apikey.requests >= apikey.maxRequests:
+                    return jsonify({"ok": False})
 
             add_request(apikey.key)
             match data.get("mode"):
@@ -57,6 +58,26 @@ class ApiPages:
                     add_cart_item(user.id, product.id)
                     return {"ok": True}
 
+                case "send_review":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return {"ok": False}
+                    product = get_product(data.get("pid"))
+                    if not product: return {"ok": False}
+                    order = get_order(product.id)
+
+                    add_review(product.id, user.id, data.get("rating", 0), data.get("text", ""))
+                    return {"ok": True}
+                case "auth":
+                    user = get_user(self.auth.auth_user(data.get("token", "")))
+                    return jsonify({"ok": True,
+                            "user": {
+                                "id": user.id,
+                                "email": user.email,
+                                "username": user.username,
+                                "role": user.role,
+                                "create": user.create
+                            }
+                        })
                 case "login":
                     identifier = data.get("identifier" or "").strip()
                     password = data.get("password", "")

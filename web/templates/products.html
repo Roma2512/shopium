@@ -83,10 +83,9 @@
 <div id="sentinel"></div>
 
 <script>
-    const API_KEY = "4702b0582f2b4cfdab0f0c8cb9480c67";
     const LIMIT   = 24;
-    const PRELOAD = 500;          // px — начинаем грузить за 500px до низа
-    const DEBOUNCE_MS = 400;      // задержка поиска по вводу
+    const PRELOAD = 500;
+    const DEBOUNCE_MS = 400;
 
     const grid      = document.getElementById("productsGrid");
     const loader    = document.getElementById("loader");
@@ -98,8 +97,8 @@
     let offset   = 0;
     let loading  = false;
     let finished = false;
-    let query    = "";            // текущий поисковый запрос (кэшируем)
-    let requestSeq = 0;           // защита от устаревших ответов
+    let query    = "";
+    let requestSeq = 0;
 
     function renderProduct(p) {
         const card = document.createElement("div");
@@ -144,7 +143,7 @@
     async function loadProducts() {
         if (loading || finished) return false;
 
-        const seq = ++requestSeq;      // номер этого запроса
+        const seq = ++requestSeq;
         loading = true;
         loader.classList.add("active");
 
@@ -154,7 +153,6 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     mode: "products",
-                    api: API_KEY,
                     prompt: query,
                     status: "active",
                     limit: LIMIT,
@@ -164,8 +162,6 @@
 
             const data = await res.json();
 
-            // Пока ждали ответ — пользователь начал новый поиск.
-            // Этот ответ уже неактуален, выбрасываем.
             if (seq !== requestSeq) return false;
 
             if (!data || data.ok !== true) {
