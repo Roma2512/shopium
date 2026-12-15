@@ -33,6 +33,8 @@ def add_user(email, password, username, role="customer"):
     try:
         if session.query(User).filter_by(email=email).first():
             return False
+        if session.query(User).filter_by(username=username).first():
+            return False
         user = User(email=email, password=password, username=username, role=role)
         session.add(user)
         session.commit()

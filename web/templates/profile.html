@@ -412,9 +412,10 @@
         border-radius: 8px;
         font-weight: 600;
         cursor: pointer;
-        transition: background .15s;
+        transition: background .15s, opacity .15s;
     }
-    .btn-save:hover { background: #142943; }
+    .btn-save:hover:not(:disabled) { background: #142943; }
+    .btn-save:disabled { opacity: .6; cursor: not-allowed; }
 
     /* Toast */
     .toast {
@@ -495,9 +496,9 @@
         <!-- Строка вкладок + кнопка «Заказать всё» -->
         <div class="tabs-row">
             <div class="tabs">
-                <button class="tab-btn active" onclick="switchTab('orders')">📦 Мои заказы / Корзина</button>
-                <button class="tab-btn" onclick="switchTab('reviews')">⭐ Отзывы</button>
-                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Настройки</button>
+                <button class="tab-btn active" onclick="switchTab('orders', this)">📦 Мои заказы / Корзина</button>
+                <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ Отзывы</button>
+                <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Настройки</button>
             </div>
 
             {% if cart and cart|length > 0 %}
@@ -509,6 +510,84 @@
 
         <!-- Вкладка: Заказы и Корзина -->
         <div id="tab-orders" class="tab-content active">
+            {# ================== КОРЗИНА ================== #}
+            <div class="section-title">Корзина</div>
+
+            {% if cart and cart|length > 0 %}
+                <div class="item-list" id="cartList">
+                    {% for data in cart %}
+                    {% set prod = data.product %}
+                    {% set item = data.item %}
+                    {% set cid = item.id if item.id is defined else item.product_id %}
+                    {% set stock = prod.stock if prod and prod.stock is defined else 999 %}
+                    <div class="list-card cart-item"
+                         data-cid="{{ cid }}"
+                         data-price="{{ prod.price if prod else 0 }}"
+                         data-stock="{{ stock }}">
+                        <div class="card-main">
+                            <div class="card-title">
+                                {% if prod %}
+                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                {% else %}
+                                    Товар недоступен
+                                {% endif %}
+                            </div>
+                            <div class="card-desc">
+                                {% if prod %}
+                                    {{ prod.description }}
+                                {% else %}
+                                    Товар недоступен или удалён
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-side">
+                            <div class="card-price item-total">
+                                {% if prod %}
+                                    {{ "%.2f"|format(prod.price * item.quantity) }} ₽
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+
+                            {% if prod %}
+                                <div class="qty-stepper" data-cid="{{ cid }}">
+                                    <button
+                                        class="qty-btn qty-minus"
+                                        type="button"
+                                        aria-label="Уменьшить"
+                                        {{ 'disabled' if item.quantity <= 1 }}
+                                    >−</button>
+                                    <div class="qty-value" id="item-quantity-{{ cid }}">{{ item.quantity }}</div>
+                                    <button
+                                        class="qty-btn qty-plus"
+                                        type="button"
+                                        aria-label="Увеличить"
+                                        {{ 'disabled' if stock is not none and item.quantity >= stock }}
+                                    >+</button>
+                                </div>
+
+                                <button
+                                    class="btn-buy"
+                                    type="button"
+                                    onclick="buySingle({{ prod.id }}, {{ cid }}, this)"
+                                >
+                                    Купить
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="cart-total">
+                    <span class="cart-total-label">Итого в корзине:</span>
+                    <span class="cart-total-value" id="cartTotal">0.00 ₽</span>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    В вашей корзине пока нет товаров
+                </div>
+            {% endif %}
 
             {# ================== МОИ ЗАКАЗЫ ================== #}
             <div class="section-title">Мои заказы</div>
@@ -580,87 +659,6 @@
                     У вас пока нет заказов
                 </div>
             {% endif %}
-
-            {# ================== КОРЗИНА ================== #}
-            <div class="section-title">Корзина</div>
-
-            {% if cart and cart|length > 0 %}
-                <div class="item-list" id="cartList">
-                    {% for data in cart %}
-                    {% set prod = data.product %}
-                    {% set item = data.item %}
-                    {% set cid = item.id if item.id is defined else item.product_id %}
-                    {% set stock = prod.stock if prod and prod.stock is defined else 999 %}
-                    <div class="list-card cart-item"
-                         data-cid="{{ cid }}"
-                         data-price="{{ prod.price if prod else 0 }}"
-                         data-stock="{{ stock }}">
-                        <div class="card-main">
-                            <div class="card-title">
-                                {% if prod %}
-                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
-                                {% else %}
-                                    Товар недоступен
-                                {% endif %}
-                            </div>
-                            <div class="card-desc">
-                                {% if prod %}
-                                    {{ prod.description }}
-                                {% else %}
-                                    Товар недоступен или удалён
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="card-side">
-                            <div class="card-price item-total">
-                                {% if prod %}
-                                    {{ "%.2f"|format(prod.price * item.quantity) }} ₽
-                                {% else %}
-                                    —
-                                {% endif %}
-                            </div>
-
-                            {% if prod %}
-                                <div class="qty-stepper" data-cid="{{ cid }}">
-                                    <button
-                                        class="qty-btn qty-minus"
-                                        type="button"
-                                        aria-label="Уменьшить"
-                                        {{ 'disabled' if item.quantity <= 1 }}
-                                    >−</button>
-                                    <div class="qty-value">{{ item.quantity }}</div>
-                                    <button
-                                        class="qty-btn qty-plus"
-                                        type="button"
-                                        aria-label="Увеличить"
-                                        {{ 'disabled' if stock is not none and item.quantity >= stock }}
-                                    >+</button>
-                                </div>
-
-                                <button
-                                    class="btn-buy"
-                                    type="button"
-                                    onclick="buySingle({{ prod.id }}, {{ item.quantity }}, this)"
-                                >
-                                    Купить
-                                </button>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <div class="cart-total">
-                    <span class="cart-total-label">Итого в корзине:</span>
-                    <span class="cart-total-value" id="cartTotal">
-                        {{ "%.2f"|format(cart|sum(attribute='product.price', start=0) if false else 0) }} ₽
-                    </span>
-                </div>
-            {% else %}
-                <div class="empty-state">
-                    В вашей корзине пока нет товаров
-                </div>
-            {% endif %}
         </div>
 
         <!-- Вкладка: Отзывы -->
@@ -694,19 +692,33 @@
 
         <!-- Вкладка: Настройки -->
         <div id="tab-settings" class="tab-content">
-            <form class="settings-form" method="POST" action="/profile/update">
+            <form class="settings-form" id="settingsForm">
                 <div class="form-group">
-                    <label class="form-label">Имя пользователя</label>
-                    <input type="text" name="username" class="form-input" value="{{ user.username }}">
+                    <label class="form-label" for="setUsername">Имя пользователя</label>
+                    <input type="text" name="username" id="setUsername"
+                           class="form-input" value="{{ user.username }}">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Email</label>
-                    <input type="email" name="email" class="form-input" value="{{ user.email }}">
+                    <label class="form-label" for="setEmail">Email</label>
+                    <input type="email" name="email" id="setEmail"
+                           class="form-input" value="{{ user.email }}">
+                </div>
+
+                <div class="section-title" style="font-size: 14px; margin-top: 24px;">
+                    Смена пароля
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="setCurrentPassword">Текущий пароль</label>
+                    <input type="password" name="current_password" id="setCurrentPassword"
+                           class="form-input" placeholder="••••••••" autocomplete="current-password">
                 </div>
                 <div class="form-group">
-                    <label class="form-label">Новый пароль (оставьте пустым, если не менять)</label>
-                    <input type="password" name="password" class="form-input" placeholder="••••••••">
+                    <label class="form-label" for="setNewPassword">Новый пароль (оставьте пустым, если не менять)</label>
+                    <input type="password" name="new_password" id="setNewPassword"
+                           class="form-input" placeholder="••••••••" autocomplete="new-password">
                 </div>
+
                 <button type="submit" class="btn-save">Сохранить изменения</button>
             </form>
         </div>
@@ -723,12 +735,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-function switchTab(tabName) {
+function switchTab(tabName, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
 
     document.getElementById('tab-' + tabName).classList.add('active');
-    event.currentTarget.classList.add('active');
+    if (btn) btn.classList.add('active');
 }
 
 // --- Чтение токена из cookie ---
@@ -897,8 +909,7 @@ async function orderAll() {
     }
 }
 
-// --- Покупка одной позиции ---
-async function buySingle(pid, quantity, btn) {
+async function buySingle(pid, cid, btn) {
     const token = getToken();
     if (!token) {
         showToast('Войдите в аккаунт', 'error');
@@ -907,9 +918,10 @@ async function buySingle(pid, quantity, btn) {
 
     const original = btn.textContent;
     btn.disabled = true;
-    btn.textContent = '…';
+    btn.textContent = '...';
 
     try {
+        let quantity = parseInt(document.getElementById(`item-quantity-${cid}`).textContent);
         const res = await fetch('/api', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -938,9 +950,105 @@ async function buySingle(pid, quantity, btn) {
     }
 }
 
+// --- Сохранение настроек ---
+async function saveSettings(e) {
+    e.preventDefault();
+
+    const token = getToken();
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        return;
+    }
+
+    const username = document.getElementById('setUsername').value.trim();
+    const email    = document.getElementById('setEmail').value.trim();
+    const currPass = document.getElementById('setCurrentPassword').value;
+    const newPass  = document.getElementById('setNewPassword').value;
+
+    // Валидация полей профиля
+    if (!username || username.length < 2 || username.length > 32) {
+        showToast('Имя пользователя: от 2 до 32 символов', 'error');
+        return;
+    }
+    if (username.includes('@')) {
+        showToast('Имя пользователя не должно содержать @', 'error');
+        return;
+    }
+    if (!email || !email.includes('@') || !email.split('@').pop().includes('.')) {
+        showToast('Введите корректный email', 'error');
+        return;
+    }
+
+    // Валидация пары «текущий/новый пароль»
+    if (newPass && !currPass) {
+        showToast('Введите текущий пароль для смены', 'error');
+        return;
+    }
+    if (currPass && !newPass) {
+        showToast('Введите новый пароль', 'error');
+        return;
+    }
+    if (newPass && newPass.length < 6) {
+        showToast('Новый пароль должен быть не менее 6 символов', 'error');
+        return;
+    }
+
+    const btn = e.target.querySelector('button[type="submit"]');
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Сохранение…';
+
+    try {
+        // 1) Сохраняем username / email
+        const r1 = await fetch('/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'settings', token, username, email })
+        });
+        const d1 = await r1.json();
+        if (!d1 || !d1.ok) {
+            showToast('Не удалось сохранить данные профиля', 'error');
+            return;
+        }
+
+        // 2) Если введён новый пароль — меняем
+        if (newPass) {
+            const r2 = await fetch('/api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'password',
+                    token,
+                    password: currPass,
+                    new_password: newPass
+                })
+            });
+            const d2 = await r2.json();
+            if (!d2 || !d2.ok) {
+                if (d2 && d2.err === 0)      showToast('Неверный текущий пароль', 'error');
+                else if (d2 && d2.err === 1) showToast('Пароль должен быть не менее 6 символов', 'error');
+                else                         showToast('Не удалось изменить пароль', 'error');
+                return;
+            }
+        }
+
+        showToast('Настройки сохранены', 'success');
+        setTimeout(() => location.reload(), 800);
+    } catch (err) {
+        console.error('saveSettings error:', err);
+        showToast('Ошибка сети. Попробуйте позже.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = original;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('btnOrderAll');
     if (btn) btn.addEventListener('click', orderAll);
+
+    const settingsForm = document.getElementById('settingsForm');
+    if (settingsForm) settingsForm.addEventListener('submit', saveSettings);
 
     // Первичный пересчёт итога корзины
     recalcCartTotal();

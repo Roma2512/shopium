@@ -36,13 +36,13 @@ class ApiPages:
                     return jsonify({"ok": False})
 
             add_request(apikey.key)
-            match data.get("mode"):
+            match mode:
                 case "products":
                     products = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for product in search_products(data.get("prompt", ""), data.get("status", ""), limit, offset):
+                    for product in search_products(data.get("prompt", ""), data.get("status", "active"), limit, offset):
                         products.append(self._to_json(product))
 
                     return jsonify({"ok": True, "products": products})
@@ -119,6 +119,25 @@ class ApiPages:
                                 "create": user.create.isoformat()
                             }
                         })
+
+                case "settings":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    return jsonify({"ok": update_user(user.id, email=data.get("email", user.email), username=data.get("username", user.username))})
+
+                case "password":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    password = data.get("password", "")
+                    new_password = data.get("new_password", "")
+                    if not verify_password(password, user.password):
+                        return {"ok": False, "err": 0}
+
+                    if len(new_password) < 6:
+                        return jsonify({"ok": False, "err": 1})
+
+                    return jsonify({"ok": update_user(user.id, password=hash_password(new_password))})
+
                 case "login":
                     identifier = data.get("identifier" or "").strip()
                     password = data.get("password", "")
@@ -137,22 +156,22 @@ class ApiPages:
                     if not username or not email or not password:
                         return jsonify({"ok": False, "err": 1})
                     if len(username) < 2 or len(username) > 32:
-                        return jsonify({"ok": False, "err": "bad_username"})
+                        return jsonify({"ok": False, "err": 2})
                     if "@" in username:
-                        return jsonify({"ok": False, "err": "bad_username"})
+                        return jsonify({"ok": False, "err": 3})
                     if len(password) < 6:
-                        return jsonify({"ok": False, "err": "weak_password"})
+                        return jsonify({"ok": False, "err": 4})
                     if "@" not in email or "." not in email.split("@")[-1]:
-                        return jsonify({"ok": False, "err": "bad_email"})
+                        return jsonify({"ok": False, "err": 5})
 
                     # --- Уникальность username (email проверяет add_user) ---
                     if get_user_by_username(username):
-                        return jsonify({"ok": False, "err": 2})
+                        return jsonify({"ok": False, "err": 6})
 
                     # --- Создание ---
                     user = add_user(email=email, password=hash_password(password), username=username, role="customer")
                     if not user:
-                        return jsonify({"ok": False, "err": 3})
+                        return jsonify({"ok": False, "err": 7})
 
                     return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
                 case _:
