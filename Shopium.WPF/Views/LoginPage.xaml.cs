@@ -46,23 +46,32 @@ namespace Shopium.WPF.Views
                 Debug.WriteLine($"[DEBUG] | Login Post | - {ex.Message}");
                 return;
             }
-            
-            if (result.GetProperty("ok").GetBoolean())
+            try
             {
-                var _token = result.GetProperty("token").GetString();
-                if (_token == null) return;
-                UserModel currentuser = new UserModel();
-                Debug.WriteLine($"TOKEN - {_token}");
-                currentuser.BuildUser(
-                    Api.Post("auth", new { token = _token })
-                    );
-                Debug.WriteLine(currentuser);
-                NavigationService.NavigateTo(new MainPage(currentuser));
+                if (result.GetProperty("ok").GetBoolean())
+                {
+                    var _token = result.GetProperty("token").GetString();
+                    if (_token == null) return;
+                    UserModel currentuser = new UserModel();
+                    Debug.WriteLine($"TOKEN - {_token}");
+                    currentuser.BuildUser(
+                        Api.Post("auth", new { token = _token })
+                        );
+                    Debug.WriteLine(currentuser);
+                    NavigationService.NavigateTo(new MainPage(currentuser));
+                }
+                else
+                {
+                    MessageBox.Show("Неверный логин или пароль");
+                }
+            } catch (InvalidOperationException iex) {
+                Debug.WriteLine(iex);
+                return;
+            } catch (Exception ex) {
+                Debug.WriteLine(ex);
+                return;
             }
-            else
-            {
-                MessageBox.Show("Неверный логин или пароль");
-            }
+
         }
 
         private void RegisterButton_Click(object sender, MouseButtonEventArgs e)

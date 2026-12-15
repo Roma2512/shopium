@@ -8,7 +8,7 @@ public static class Api
 {
     private static readonly HttpClient _client = new()
     {
-        BaseAddress = new Uri("http://192.168.137.135:5000/api")
+        BaseAddress = new Uri("http://vanilaworld.ru:5100/api")
     };
     public static async Task<JsonElement> PostAsync(string mode, object extra = null)
     {

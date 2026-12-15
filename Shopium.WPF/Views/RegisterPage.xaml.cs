@@ -39,10 +39,18 @@ namespace Shopium.WPF.Views
             JsonElement result;
             try
             {
+                const string alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+                string randomLetters = new string(
+                 Enumerable.Repeat(alphabet, 6)
+                           .Select(s => s[Random.Shared.Next(s.Length)])
+                           .ToArray()
+             );
+
                 result = await Api.PostAsync("registration", new
                 {
                     username = UsernameBox.Text,
-                    password = PassBox.Text
+                    password = PassBox.Text,
+                    email = $"{randomLetters}@gmail.com"
                 });
             }
             catch (Exception ex)
