@@ -1,4 +1,4 @@
-from libs import *
+from web.libs import *
 
 class ProductsPages:
     def __init__(self, app, auth: Authorization):

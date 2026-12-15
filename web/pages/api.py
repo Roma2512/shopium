@@ -16,6 +16,7 @@ class ApiPages:
         #try:
         if True:
             data = request.get_json(silent=True) or {}
+            print(data)
             if not isinstance(data, dict):
                 return jsonify({"ok": False})
 
@@ -44,38 +45,78 @@ class ApiPages:
                     for product in search_products(data.get("prompt", ""), data.get("status", ""), limit, offset):
                         products.append(self._to_json(product))
 
-                    return {"ok": True, "products": products}
+                    return jsonify({"ok": True, "products": products})
 
                 case "add_cart":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return {"ok": False}
+                    if not user: return jsonify({"ok": False})
                     cart = get_or_create_cart(user.id)
                     product = get_product(data.get("pid"))
-                    if not product: return {"ok": False}
+                    if not product: return jsonify({"ok": False})
                     cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
-                    if cart_item: return {"ok": True}
+                    if cart_item: return jsonify({"ok": True})
 
                     add_cart_item(user.id, product.id)
-                    return {"ok": True}
+                    return jsonify({"ok": True})
+
+                case "set_quantity":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    cart = get_cart(user.id)
+                    if not cart: return jsonify({"ok": False})
+                    return {"ok": update_cart_item(data.get("cid", 0), data.get("quantity", 1))}
+
+                case "order":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    product = get_product(data.get("pid"))
+                    if not product: return jsonify({"ok": False})
+
+                    quantity = data.get("quantity", 1)
+                    if quantity < 1 and quantity < product.quantity: return jsonify({"ok": False})
+                    if not add_order(user.id, [{"product_id": product.id, "quantity": data.get("quantity", 1)}]): return jsonify({"ok": False})
+
+                    for item in user.cart.items:
+                        if item.product_id == product.id:
+                            remove_cart_item(item.id)
+                            break
+
+                    return jsonify({"ok": True})
+
+                case "order_cart":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    cart = get_cart(user.id)
+                    if not cart: return jsonify({"ok": False})
+
+                    order_items = [{"product_id": item.product_id, "quantity": item.quantity} for item in cart.items]
+                    if not add_order(user.id, order_items): return jsonify({"ok": False})
+
+                    clear_cart(user.id)
+                    return jsonify({"ok": True})
 
                 case "send_review":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return {"ok": False}
+                    if not user: return jsonify({"ok": False})
                     product = get_product(data.get("pid"))
                     if not product: return {"ok": False}
-                    order = get_order(product.id)
+                    for order in get_orders(user.id, "delivered"):
+                        for order_item in order.items:
+                            if order_item.product_id == data.get("pid"):
+                                add_review(product.id, user.id, data.get("rating", 0), data.get("text", ""))
+                                return jsonify({"ok": True})
 
-                    add_review(product.id, user.id, data.get("rating", 0), data.get("text", ""))
-                    return {"ok": True}
+                    return jsonify({"ok": False})
+
                 case "auth":
-                    user = get_user(self.auth.auth_user(data.get("token", "")))
+                    user = self.auth.auth_user(data.get("token", ""))
                     return jsonify({"ok": True,
                             "user": {
                                 "id": user.id,
                                 "email": user.email,
                                 "username": user.username,
                                 "role": user.role,
-                                "create": user.create
+                                "create": user.create.isoformat()
                             }
                         })
                 case "login":

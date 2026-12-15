@@ -50,10 +50,9 @@ def get_user(user_id):
     session = SESSION()
     try:
         user = session.query(User).options(
-            selectinload(User.cart)
-                .selectinload(Cart.items),
+            selectinload(User.cart).selectinload(Cart.items),
             selectinload(User.seller),
-            selectinload(User.orders)
+            selectinload(User.orders).selectinload(Order.items)
         ).filter_by(id=user_id).first()
         if not user:
             return False
@@ -485,7 +484,7 @@ def last_product(seller_id=None):
 def get_or_create_cart(uid):
     session = SESSION()
     try:
-        cart = session.query(Cart).filter_by(uid=uid).first()
+        cart = session.query(Cart).options(selectinload(Cart.items)).filter_by(uid=uid).first()
         if not cart:
             cart = Cart(uid=uid)
             session.add(cart)

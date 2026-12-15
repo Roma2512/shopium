@@ -481,6 +481,121 @@
             font-size: 20px;
         }
     }
+
+    /* =========================================
+       ФОРМА ОТЗЫВА + ЗВЁЗДЫ
+       ========================================= */
+    .review-form-card {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, 0.06);
+        border-radius: 14px;
+        padding: 22px;
+        margin-top: 20px;
+    }
+
+    .review-form-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 14px;
+    }
+
+    .rating-input {
+        display: flex;
+        gap: 6px;
+        font-size: 32px;
+        line-height: 1;
+        margin-bottom: 14px;
+        cursor: pointer;
+        user-select: none;
+        width: fit-content;
+    }
+
+    .rating-input .star {
+        color: rgba(16, 24, 40, 0.15);
+        transition: color 0.1s, transform 0.1s;
+    }
+
+    .rating-input .star.active,
+    .rating-input .star.hover {
+        color: #f5a623;
+    }
+
+    .rating-input .star:hover {
+        transform: scale(1.15);
+    }
+
+    .review-textarea {
+        width: 100%;
+        border: 1px solid rgba(16, 24, 40, 0.08);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 14px;
+        font-family: inherit;
+        color: var(--primary);
+        resize: vertical;
+        min-height: 100px;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.15s, box-shadow 0.15s;
+        margin-bottom: 14px;
+    }
+
+    .review-textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.12);
+    }
+
+    .review-submit-btn {
+        padding: 12px 28px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+
+    .review-submit-btn:hover:not(:disabled) {
+        background: #142943;
+    }
+
+    .review-submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* =========================================
+       TOAST
+       ========================================= */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 22px;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity 0.2s, transform 0.2s;
+        pointer-events: none;
+        max-width: 320px;
+    }
+
+    .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .toast.success { background: #27ae60; }
+    .toast.error { background: #c0392b; }
 </style>
 {% endblock %}
 
@@ -573,11 +688,19 @@
                 {% endif %}
 
                 <div style="display: flex; gap: 10px; margin-top: 32px">
-                    <button class="btn-cart" onclick="alert('Добавлено: {{ product.title }}')" {{ 'disabled' if product.stock <= 0 }} >
+                    <button
+                        class="btn-cart"
+                        onclick="addToCart({{ product.id }}, 'Товар добавлен в корзину')"
+                        {{ 'disabled' if product.stock <= 0 }}
+                    >
                         {{ 'Добавить в корзину' if product.stock > 0 else 'Нет в наличии' }}
                     </button>
 
-                    <button class="btn-cart" onclick="alert('Добавлено: {{ product.title }}')" {{ 'disabled' if product.stock <= 0 }} >
+                    <button
+                        class="btn-cart"
+                        onclick="addToCart({{ product.id }}, 'Товар добавлен. Оформите заказ в корзине')"
+                        {{ 'disabled' if product.stock <= 0 }}
+                    >
                         {{ 'Заказать' if product.stock > 0 else 'Нет в наличии' }}
                     </button>
                 </div>
@@ -586,10 +709,6 @@
 
         {# =============================
            ОТЗЫВЫ
-           Берём напрямую через get_reviews/get_user,
-           которые доступны в Jinja-контексте (libs.py).
-           Если по какой-то причине функции недоступны —
-           секция просто не отрендерится.
            ============================= #}
         {% set reviews_raw = get_reviews(product_id=product.id, limit=50) if get_reviews is defined else [] %}
 
@@ -665,8 +784,33 @@
                     </div>
                 {% endif %}
 
+                {# ===== ФОРМА ОТЗЫВА (показывается только авторизованным) ===== #}
+                <div class="review-form-card" id="reviewFormCard" style="display: none;">
+                    <div class="review-form-title">Оставить отзыв</div>
+
+                    <div class="rating-input" id="ratingInput" aria-label="Оценка">
+                        {% for i in range(1, 6) %}
+                            <span class="star" data-value="{{ i }}">★</span>
+                        {% endfor %}
+                    </div>
+
+                    <textarea
+                        class="review-textarea"
+                        id="reviewText"
+                        placeholder="Расскажите о товаре…"
+                        rows="4"
+                    ></textarea>
+
+                    <button class="review-submit-btn" id="reviewSubmitBtn">
+                        Отправить отзыв
+                    </button>
+                </div>
+
             </div>
         </div>
+
+        {# ===== TOAST ===== #}
+        <div class="toast" id="toast"></div>
 
     {% else %}
         <div style="text-align: center; padding: 100px 20px; color: var(--global-dark);">
@@ -679,6 +823,180 @@
     {% endif %}
 
     <script>
+        // =====================================================
+        //  ХЕЛПЕРЫ
+        // =====================================================
+        // Читаем cookie по имени
+        function readCookie(name) {
+            const match = document.cookie.match(
+                new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
+            );
+            return match ? decodeURIComponent(match[1]) : '';
+        }
+
+        const getToken = () =>
+            readCookie('token') || '';
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+
+            toast.textContent = message;
+            toast.className = 'toast show ' + type;
+
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.className = 'toast ' + type;
+            }, 3000);
+        }
+
+        // =====================================================
+        //  ДОБАВЛЕНИЕ В КОРЗИНУ
+        // =====================================================
+        window.addToCart = async function (pid, successMsg) {
+            const token = getToken();
+
+            if (!token) {
+                showToast('Войдите в аккаунт, чтобы добавить товар в корзину', 'error');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: 'add_cart',
+                        token: token,
+                        pid: pid
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data && data.ok) {
+                    showToast(successMsg || 'Товар добавлен в корзину', 'success');
+                } else {
+                    showToast('Не удалось добавить товар в корзину', 'error');
+                }
+            } catch (err) {
+                console.error('add_cart error:', err);
+                showToast('Ошибка сети. Попробуйте позже.', 'error');
+            }
+        };
+
+        // =====================================================
+        //  АВТОРИЗАЦИЯ + ФОРМА ОТЗЫВА
+        // =====================================================
+        let selectedRating = 0;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            // --- Звёзды рейтинга ---
+            const ratingInput = document.getElementById('ratingInput');
+            const stars = ratingInput ? ratingInput.querySelectorAll('.star') : [];
+
+            if (stars.length) {
+                stars.forEach((star) => {
+                    star.addEventListener('mouseenter', () => {
+                        const val = Number(star.dataset.value);
+                        stars.forEach((s) => {
+                            s.classList.toggle('hover', Number(s.dataset.value) <= val);
+                        });
+                    });
+
+                    star.addEventListener('click', () => {
+                        selectedRating = Number(star.dataset.value);
+                        stars.forEach((s) => {
+                            s.classList.toggle('active', Number(s.dataset.value) <= selectedRating);
+                        });
+                    });
+                });
+
+                ratingInput.addEventListener('mouseleave', () => {
+                    stars.forEach((s) => s.classList.remove('hover'));
+                });
+            }
+
+            // --- Проверка авторизации: показываем форму, если вошёл ---
+            const token = getToken();
+            const formCard = document.getElementById('reviewFormCard');
+
+            if (token && formCard) {
+                try {
+                    const res = await fetch('/api', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mode: 'auth', token: token })
+                    });
+                    const data = await res.json();
+
+                    if (data && data.ok) {
+                        formCard.style.display = 'block';
+                    }
+                } catch (err) {
+                    console.error('auth check error:', err);
+                }
+            }
+
+            // --- Отправка отзыва ---
+            const submitBtn = document.getElementById('reviewSubmitBtn');
+            if (submitBtn) {
+                submitBtn.addEventListener('click', async () => {
+                    if (selectedRating === 0) {
+                        showToast('Поставьте оценку', 'error');
+                        return;
+                    }
+
+                    const token = getToken();
+                    if (!token) {
+                        showToast('Войдите в аккаунт', 'error');
+                        return;
+                    }
+
+                    const textEl = document.getElementById('reviewText');
+                    const text = textEl ? textEl.value.trim() : '';
+
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = 'Отправка…';
+
+                    try {
+                        const res = await fetch('/api', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                mode: 'send_review',
+                                token: token,
+                                pid: {{ product.id }},
+                                rating: selectedRating,
+                                text: text
+                            })
+                        });
+
+                        const data = await res.json();
+
+                        if (data && data.ok) {
+                            showToast('Отзыв отправлен', 'success');
+                            setTimeout(() => location.reload(), 800);
+                        } else {
+                            showToast('Вы можете оставить отзыв только после получения заказа', 'error');
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = 'Отправить отзыв';
+                        }
+                    } catch (err) {
+                        console.error('send_review error:', err);
+                        showToast('Ошибка сети. Попробуйте позже.', 'error');
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Отправить отзыв';
+                    }
+                });
+            }
+        });
+    </script>
+
+    <script>
+        // =====================================================
+        //  ПОИСК В МЕНЮ (автокомплит) — без изменений
+        // =====================================================
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.querySelector('.menu-search-input');
             const suggestions = document.getElementById('searchSuggestions');

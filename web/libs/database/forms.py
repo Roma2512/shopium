@@ -75,7 +75,7 @@ class Order(DataBase):
     __tablename__ = 'orders'
     id = db.Column(db.Integer, primary_key=True)
     uid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
-    status = db.Column(db.String(30), nullable=False, default="created")
+    status = db.Column(db.String(30), nullable=False, default="created") #created, sent, delivered
     total = db.Column(db.Float, nullable=False, default=0.0)
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 

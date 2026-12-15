@@ -18,7 +18,6 @@ class Authorization:
         return token_key
 
     def auth_user(self, token):
-        print(self.tokens)
         token = self.tokens.get(token)
         if not token: return False
 

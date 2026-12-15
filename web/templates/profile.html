@@ -18,7 +18,6 @@
         padding: 24px;
         text-align: center;
         border: 1px solid rgba(16, 24, 40, .06);
-        box-shadow: 0 4px 12px rgba(16, 24, 40, .04);
         height: fit-content;
         position: sticky;
         top: 80px;
@@ -61,17 +60,27 @@
     }
 
     /* Правая часть */
-    .content-area {
-        min-width: 0;
+    .content-area { min-width: 0; }
+
+    /* Строка с вкладками + кнопка */
+    .tabs-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        border-bottom: 1px solid rgba(16, 24, 40, .08);
+        flex-wrap: wrap;
     }
 
-    /* Табы */
     .tabs {
         display: flex;
         gap: 8px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid rgba(16, 24, 40, .08);
         overflow-x: auto;
+        flex: 1;
+        min-width: 0;
+        border-bottom: none;
+        margin-bottom: 0;
     }
 
     .tab-btn {
@@ -93,16 +102,38 @@
         border-bottom-color: var(--primary);
     }
 
+    /* Кнопка «Заказать всё» */
+    .btn-checkout {
+        padding: 10px 22px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .15s, opacity .15s;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-bottom: 6px;
+    }
+
+    .btn-checkout:hover:not(:disabled) { background: #142943; }
+    .btn-checkout:disabled { opacity: .6; cursor: not-allowed; }
+
     /* Контент табов */
     .tab-content { display: none; animation: fadeIn .3s ease; }
     .tab-content.active { display: block; }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(5px); }
-        to { opacity: 1; transform: translateY(0); }
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 24px 0 12px;
     }
+    .section-title:first-child { margin-top: 0; }
 
-    /* Список элементов (заказов/товаров) */
+    /* Список */
     .item-list {
         display: flex;
         flex-direction: column;
@@ -114,7 +145,7 @@
         border: 1px solid rgba(16, 24, 40, .06);
         border-radius: 12px;
         padding: 20px;
-        transition: box-shadow .2s;
+        transition: box-shadow .2s, border-color .2s;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -122,10 +153,11 @@
     }
 
     .list-card:hover {
-        box-shadow: 0 4px 16px rgba(16, 24, 40, .06);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, .08);
     }
 
-    .card-main { flex: 1; }
+    .card-main { flex: 1; min-width: 0; }
 
     .card-title {
         font-weight: 700;
@@ -133,6 +165,13 @@
         font-size: 16px;
         margin-bottom: 6px;
     }
+
+    .card-title a {
+        color: var(--primary);
+        text-decoration: none;
+        transition: color .15s;
+    }
+    .card-title a:hover { color: #142943; text-decoration: underline; }
 
     .card-desc {
         font-size: 14px;
@@ -147,6 +186,29 @@
         white-space: nowrap;
     }
 
+    .card-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .btn-buy {
+        padding: 8px 16px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s, opacity .15s;
+        white-space: nowrap;
+    }
+    .btn-buy:hover:not(:disabled) { background: #142943; }
+    .btn-buy:disabled { opacity: .6; cursor: not-allowed; }
+
     .badge {
         display: inline-block;
         padding: 4px 10px;
@@ -157,6 +219,151 @@
         vertical-align: middle;
     }
     .badge-qty { background: #E2E8F0; color: #475569; }
+
+    /* ===== СТЕППЕР КОЛИЧЕСТВА ===== */
+    .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 0;
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 8px;
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .qty-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: var(--primary);
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .15s, opacity .15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+
+    .qty-btn:hover:not(:disabled) { background: rgba(29, 53, 87, .06); }
+    .qty-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .qty-value {
+        min-width: 40px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--primary);
+        border-left: 1px solid rgba(16, 24, 40, .08);
+        border-right: 1px solid rgba(16, 24, 40, .08);
+        height: 32px;
+        line-height: 32px;
+        box-sizing: border-box;
+    }
+
+    .qty-stepper.loading { opacity: .6; pointer-events: none; }
+
+    /* ===== ИТОГО КОРЗИНЫ ===== */
+    .cart-total {
+        margin-top: 16px;
+        padding: 16px 20px;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 12px;
+        display: flex;
+        justify-content: flex-end;
+        align-items: baseline;
+        gap: 10px;
+    }
+
+    .cart-total-label {
+        font-size: 14px;
+        color: var(--global-dark);
+    }
+
+    .cart-total-value {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--primary);
+    }
+
+    /* Статусы заказов */
+    .badge-status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+        vertical-align: middle;
+    }
+    .status-pending    { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .status-processing { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
+    .status-shipped    { background: rgba(139, 92, 246, .15); color: #6d28d9; }
+    .status-delivered  { background: rgba(46, 204, 113, .15); color: #27ae60; }
+    .status-cancelled  { background: rgba(231, 76, 60, .15); color: #c0392b; }
+
+    .order-card {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 12px;
+        padding: 18px 20px;
+    }
+
+    .order-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+    }
+
+    .order-number {
+        font-weight: 700;
+        color: var(--primary);
+        font-size: 15px;
+    }
+
+    .order-date {
+        font-size: 13px;
+        color: var(--global-dark);
+    }
+
+    .order-items {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(16, 24, 40, .05);
+    }
+
+    .order-item-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        color: #334155;
+    }
+
+    .order-item-row a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+    }
+    .order-item-row a:hover { text-decoration: underline; }
+
+    .order-total {
+        font-weight: 700;
+        color: var(--primary);
+        margin-top: 8px;
+        text-align: right;
+        font-size: 15px;
+    }
 
     .empty-state {
         text-align: center;
@@ -209,6 +416,29 @@
     }
     .btn-save:hover { background: #142943; }
 
+    /* Toast */
+    .toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 22px;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity .2s, transform .2s;
+        pointer-events: none;
+        max-width: 320px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.success { background: #27ae60; }
+    .toast.error   { background: #c0392b; }
+
     /* Адаптив */
     @media (max-width: 768px) {
         .profile-container {
@@ -224,7 +454,18 @@
             flex-direction: column;
             align-items: flex-start;
         }
-        .card-price { margin-top: 10px; }
+        .card-side {
+            align-items: flex-start;
+            width: 100%;
+        }
+        .tabs-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .btn-checkout {
+            width: 100%;
+            margin-bottom: 0;
+        }
     }
 </style>
 {% endblock %}
@@ -251,45 +492,173 @@
     <!-- Правая колонка: Основной контент -->
     <main class="content-area">
         {% if user %}
-        <!-- Навигация по табам -->
-        <div class="tabs">
-            <button class="tab-btn active" onclick="switchTab('orders')">📦 Мои заказы / Корзина</button>
-            <button class="tab-btn" onclick="switchTab('reviews')">⭐ Отзывы</button>
-            <button class="tab-btn" onclick="switchTab('settings')">⚙️ Настройки</button>
+        <!-- Строка вкладок + кнопка «Заказать всё» -->
+        <div class="tabs-row">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('orders')">📦 Мои заказы / Корзина</button>
+                <button class="tab-btn" onclick="switchTab('reviews')">⭐ Отзывы</button>
+                <button class="tab-btn" onclick="switchTab('settings')">⚙️ Настройки</button>
+            </div>
+
+            {% if cart and cart|length > 0 %}
+                <button class="btn-checkout" id="btnOrderAll" type="button">
+                    🛒 Заказать всё
+                </button>
+            {% endif %}
         </div>
 
-        <!-- Вкладка: Заказы (через Cart Items) -->
+        <!-- Вкладка: Заказы и Корзина -->
         <div id="tab-orders" class="tab-content active">
-            {% if user.cart and user.cart.items %}
+
+            {# ================== МОИ ЗАКАЗЫ ================== #}
+            <div class="section-title">Мои заказы</div>
+
+            {% if orders and orders|length > 0 %}
+                {% set grouped = orders | groupby('item.order_id') %}
+
                 <div class="item-list">
-                    {% for item in user.cart.items %}
-                    <div class="list-card">
+                    {% for order_id, rows in grouped %}
+                        {% set order = rows[0].order if rows[0].order is defined else None %}
+                        {% set status = (order.status if order and order.status else 'pending') %}
+
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <span class="order-number">Заказ #{{ order_id }}</span>
+                                    <span class="badge-status status-{{ status }}">
+                                        {{ {
+                                            'pending': 'Ожидает',
+                                            'processing': 'В обработке',
+                                            'shipped': 'Отправлен',
+                                            'delivered': 'Доставлен',
+                                            'cancelled': 'Отменён'
+                                        }.get(status, status) }}
+                                    </span>
+                                </div>
+                                <div class="order-date">
+                                    {% if order and order.create %}
+                                        📅 {{ order.create.strftime('%d.%m.%Y %H:%M') }}
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="order-items">
+                                {% set total = namespace(value=0) %}
+                                {% for row in rows %}
+                                    {% set oi = row.item %}
+                                    {% set prod = row.product %}
+                                    <div class="order-item-row">
+                                        <span>
+                                            {% if prod %}
+                                                <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                            {% else %}
+                                                Товар #{{ oi.product_id }}
+                                            {% endif %}
+                                            × {{ oi.quantity }}
+                                        </span>
+                                        <span>
+                                            {% if prod %}
+                                                {{ "%.2f"|format(prod.price * oi.quantity) }} ₽
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    {% if prod %}
+                                        {% set total.value = total.value + prod.price * oi.quantity %}
+                                    {% endif %}
+                                {% endfor %}
+                                <div class="order-total">
+                                    Итого: {{ "%.2f"|format(total.value) }} ₽
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    У вас пока нет заказов
+                </div>
+            {% endif %}
+
+            {# ================== КОРЗИНА ================== #}
+            <div class="section-title">Корзина</div>
+
+            {% if cart and cart|length > 0 %}
+                <div class="item-list" id="cartList">
+                    {% for data in cart %}
+                    {% set prod = data.product %}
+                    {% set item = data.item %}
+                    {% set cid = item.id if item.id is defined else item.product_id %}
+                    {% set stock = prod.stock if prod and prod.stock is defined else 999 %}
+                    <div class="list-card cart-item"
+                         data-cid="{{ cid }}"
+                         data-price="{{ prod.price if prod else 0 }}"
+                         data-stock="{{ stock }}">
                         <div class="card-main">
                             <div class="card-title">
-                                Товар #{{ item.product_id }}
-                                <span class="badge badge-qty">× {{ item.quantity }}</span>
+                                {% if prod %}
+                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                {% else %}
+                                    Товар недоступен
+                                {% endif %}
                             </div>
                             <div class="card-desc">
-                                {% if item.product %}
-                                    {{ item.product.title }}
+                                {% if prod %}
+                                    {{ prod.description }}
                                 {% else %}
                                     Товар недоступен или удалён
                                 {% endif %}
                             </div>
                         </div>
-                        <div class="card-price">
-                            {% if item.product %}
-                                {{ "%.2f"|format(item.product.price * item.quantity) }} ₽
-                            {% else %}
-                                —
+                        <div class="card-side">
+                            <div class="card-price item-total">
+                                {% if prod %}
+                                    {{ "%.2f"|format(prod.price * item.quantity) }} ₽
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </div>
+
+                            {% if prod %}
+                                <div class="qty-stepper" data-cid="{{ cid }}">
+                                    <button
+                                        class="qty-btn qty-minus"
+                                        type="button"
+                                        aria-label="Уменьшить"
+                                        {{ 'disabled' if item.quantity <= 1 }}
+                                    >−</button>
+                                    <div class="qty-value">{{ item.quantity }}</div>
+                                    <button
+                                        class="qty-btn qty-plus"
+                                        type="button"
+                                        aria-label="Увеличить"
+                                        {{ 'disabled' if stock is not none and item.quantity >= stock }}
+                                    >+</button>
+                                </div>
+
+                                <button
+                                    class="btn-buy"
+                                    type="button"
+                                    onclick="buySingle({{ prod.id }}, {{ item.quantity }}, this)"
+                                >
+                                    Купить
+                                </button>
                             {% endif %}
                         </div>
                     </div>
                     {% endfor %}
                 </div>
+
+                <div class="cart-total">
+                    <span class="cart-total-label">Итого в корзине:</span>
+                    <span class="cart-total-value" id="cartTotal">
+                        {{ "%.2f"|format(cart|sum(attribute='product.price', start=0) if false else 0) }} ₽
+                    </span>
+                </div>
             {% else %}
                 <div class="empty-state">
-                    В вашей корзине пока нет товаров/заказов
+                    В вашей корзине пока нет товаров
                 </div>
             {% endif %}
         </div>
@@ -351,6 +720,8 @@
     </main>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
 function switchTab(tabName) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -359,5 +730,220 @@ function switchTab(tabName) {
     document.getElementById('tab-' + tabName).classList.add('active');
     event.currentTarget.classList.add('active');
 }
+
+// --- Чтение токена из cookie ---
+function readCookie(name) {
+    const match = document.cookie.match(
+        new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
+    );
+    return match ? decodeURIComponent(match[1]) : '';
+}
+function getToken() {
+    return readCookie('token') || readCookie('auth_token') || readCookie('access_token') || '';
+}
+
+// --- Toast ---
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.className = 'toast show ' + type;
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => { toast.className = 'toast ' + type; }, 3000);
+}
+
+// --- Формат цены ---
+function formatRub(n) {
+    return Number(n).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
+}
+
+// --- Пересчёт итога корзины ---
+function recalcCartTotal() {
+    const totalEl = document.getElementById('cartTotal');
+    if (!totalEl) return;
+
+    let total = 0;
+    document.querySelectorAll('.cart-item').forEach(card => {
+        const price = parseFloat(card.dataset.price || '0');
+        const qtyEl = card.querySelector('.qty-value');
+        const qty = qtyEl ? parseInt(qtyEl.textContent, 10) || 0 : 0;
+        total += price * qty;
+    });
+    totalEl.textContent = formatRub(total);
+}
+
+// --- Изменение количества ---
+async function updateQuantity(stepper, delta) {
+    const card = stepper.closest('.cart-item');
+    if (!card) return;
+
+    const cid = stepper.dataset.cid || card.dataset.cid;
+    const valueEl = stepper.querySelector('.qty-value');
+    const minusBtn = stepper.querySelector('.qty-minus');
+    const plusBtn = stepper.querySelector('.qty-plus');
+
+    const stock = parseInt(card.dataset.stock || '999', 10);
+    const price = parseFloat(card.dataset.price || '0');
+    const current = parseInt(valueEl.textContent, 10) || 1;
+    const next = current + delta;
+
+    if (next < 1) return;
+    if (stock && next > stock) {
+        showToast('На складе только ' + stock + ' шт.', 'error');
+        return;
+    }
+
+    const token = getToken();
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        return;
+    }
+
+    // Оптимистично обновляем UI
+    stepper.classList.add('loading');
+    valueEl.textContent = next;
+
+    try {
+        const res = await fetch('/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'set_quantity',
+                token: token,
+                cid: Number(cid),
+                quantity: next
+            })
+        });
+        const data = await res.json();
+
+        if (!data || !data.ok) {
+            // откат
+            valueEl.textContent = current;
+            showToast('Не удалось изменить количество', 'error');
+            stepper.classList.remove('loading');
+            return;
+        }
+
+        // Обновляем сумму позиции и итог
+        const itemTotalEl = card.querySelector('.item-total');
+        if (itemTotalEl) itemTotalEl.textContent = formatRub(price * next);
+        recalcCartTotal();
+
+        // Кнопки − / +
+        minusBtn.disabled = next <= 1;
+        plusBtn.disabled = stock ? next >= stock : false;
+
+    } catch (e) {
+        console.error('set_quantity error:', e);
+        valueEl.textContent = current;
+        showToast('Ошибка сети. Попробуйте позже.', 'error');
+    } finally {
+        stepper.classList.remove('loading');
+    }
+}
+
+// --- Делегирование кликов по степперам ---
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.qty-btn');
+    if (!btn) return;
+    const stepper = btn.closest('.qty-stepper');
+    if (!stepper) return;
+
+    if (btn.classList.contains('qty-minus')) {
+        updateQuantity(stepper, -1);
+    } else if (btn.classList.contains('qty-plus')) {
+        updateQuantity(stepper, +1);
+    }
+});
+
+// --- Оформление всей корзины ---
+async function orderAll() {
+    const btn = document.getElementById('btnOrderAll');
+    if (!btn) return;
+
+    const token = getToken();
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        return;
+    }
+
+    if (!confirm('Оформить заказ на все товары из корзины?')) return;
+
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Оформление…';
+
+    try {
+        const res = await fetch('/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mode: 'order_cart', token: token })
+        });
+        const data = await res.json();
+
+        if (data && data.ok) {
+            showToast('Заказ оформлен!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Не удалось оформить заказ', 'error');
+            btn.disabled = false;
+            btn.textContent = original;
+        }
+    } catch (e) {
+        console.error('order_cart error:', e);
+        showToast('Ошибка сети. Попробуйте позже.', 'error');
+        btn.disabled = false;
+        btn.textContent = original;
+    }
+}
+
+// --- Покупка одной позиции ---
+async function buySingle(pid, quantity, btn) {
+    const token = getToken();
+    if (!token) {
+        showToast('Войдите в аккаунт', 'error');
+        return;
+    }
+
+    const original = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '…';
+
+    try {
+        const res = await fetch('/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                mode: 'order',
+                token: token,
+                pid: pid,
+                quantity: quantity
+            })
+        });
+        const data = await res.json();
+
+        if (data && data.ok) {
+            showToast('Заказ оформлен!', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Не удалось оформить заказ', 'error');
+            btn.disabled = false;
+            btn.textContent = original;
+        }
+    } catch (e) {
+        console.error('order error:', e);
+        showToast('Ошибка сети. Попробуйте позже.', 'error');
+        btn.disabled = false;
+        btn.textContent = original;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('btnOrderAll');
+    if (btn) btn.addEventListener('click', orderAll);
+
+    // Первичный пересчёт итога корзины
+    recalcCartTotal();
+});
 </script>
 {% endblock %}
