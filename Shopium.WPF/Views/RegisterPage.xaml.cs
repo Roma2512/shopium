@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -34,11 +36,21 @@ namespace Shopium.WPF.Views
         }
         private async void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
-            var result = await Api.PostAsync("registration", new
+            JsonElement result;
+            try
             {
-                username = UsernameBox.Text,
-                password = PassBox.Text
-            });
+                result = await Api.PostAsync("registration", new
+                {
+                    username = UsernameBox.Text,
+                    password = PassBox.Text
+                });
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[DEBUG] | Login Post | - {ex.Message}");
+                return;
+            }
+            
 
             if (result.GetProperty("ok").GetBoolean())
             {
