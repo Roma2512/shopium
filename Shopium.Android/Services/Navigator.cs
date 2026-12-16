@@ -15,6 +15,9 @@ public class Navigator(IServiceProvider services) : INavigator
 
     public Task GoToAsync(string route) => Shell.Current.GoToAsync(route);
 
+    public Task GoToAsync(string route, IDictionary<string, object> parameters) =>
+    Shell.Current.GoToAsync(route, new ShellNavigationQueryParameters(parameters));
+
     public Task GoBackAsync(IDictionary<string, object> parameters) =>
         Shell.Current.GoToAsync("..", new ShellNavigationQueryParameters(parameters));
 

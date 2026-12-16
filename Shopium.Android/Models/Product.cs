@@ -18,5 +18,6 @@ public class Product
     public decimal Price { get; set; }
     public int Stock { get; set; }
     public int SoldCount { get; set; }
+    public bool IsFeatured { get; set; }
     public ProductStatus Status { get; set; } = ProductStatus.Active;
 }

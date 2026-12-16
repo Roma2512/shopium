@@ -43,6 +43,9 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
     [ObservableProperty]
     private bool _areFiltersVisible;
 
+    [ObservableProperty]
+    private Product? _selectedProduct;
+
     public CatalogViewModel(IProductService productService, INavigator navigator)
     {
         _productService = productService;
@@ -62,11 +65,25 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
-        if (!query.TryGetValue("category", out var value))
-            return;
+        // с главной приходит и категория, и текст поиска: прежние фильтры сбрасываются
+        var fromHome = query.TryGetValue("search", out var search);
+        if (fromHome)
+        {
+            ClearFilters();
+            SearchText = (string)search!;
+            _searchDelay?.Cancel();
+        }
 
-        var category = (Category)value;
-        _category = category.Id == 0 ? null : category;
+        if (query.TryGetValue("category", out var value))
+        {
+            var category = (Category)value;
+            _category = category.Id == 0 ? null : category;
+        }
+        else if (!fromHome)
+        {
+            return;
+        }
+
         OnPropertyChanged(nameof(CategoryTitle));
         _ = ReloadAsync();
     }
@@ -76,12 +93,21 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
         base.OnLanguageChanged();
         BuildSortOptions();
         OnPropertyChanged(nameof(CategoryTitle));
-        // тут темка чтобы норм были цены типо по курсу менялись правильно, запилил по рофлу, пока делал подумал нормас будет, ес че удалите
+        // перечитываем список, чтобы цены отформатировались под новый язык
         if (_isLoaded)
             _ = ReloadAsync();
     }
 
     partial void OnSearchTextChanged(string value) => _ = SearchAfterDelayAsync();
+
+    partial void OnSelectedProductChanged(Product? value)
+    {
+        if (value is null)
+            return;
+
+        SelectedProduct = null;
+        _ = _navigator.GoToAsync(nameof(ProductDetailsPage), new Dictionary<string, object> { ["product"] = value });
+    }
 
     partial void OnSelectedSortChanged(SortOption? value)
     {
@@ -124,7 +150,14 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
     [RelayCommand]
     private Task ResetFiltersAsync()
     {
-        // чтобы сброс не запустил лишнюю загрузку
+        ClearFilters();
+        OnPropertyChanged(nameof(CategoryTitle));
+        return ReloadAsync();
+    }
+
+    private void ClearFilters()
+    {
+        // _sort меняется раньше SelectedSort, чтобы сброс не запустил лишнюю загрузку
         _sort = ProductSort.Default;
         SelectedSort = SortOptions[0];
         SearchText = "";
@@ -132,8 +165,6 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
         MinPriceText = MaxPriceText = "";
         _minPrice = _maxPrice = null;
         _category = null;
-        OnPropertyChanged(nameof(CategoryTitle));
-        return ReloadAsync();
     }
 
     private void BuildSortOptions()

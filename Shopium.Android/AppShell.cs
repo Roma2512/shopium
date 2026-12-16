@@ -14,6 +14,8 @@ public class AppShell : Shell
     {
         _services = services;
         Routing.RegisterRoute(nameof(CategoryPage), typeof(CategoryPage));
+        Routing.RegisterRoute(nameof(ProductDetailsPage), typeof(ProductDetailsPage));
+        Routing.RegisterRoute(nameof(StorePage), typeof(StorePage));
 
         var tabs = new TabBar();
         if (role == UserRole.Seller)
@@ -25,9 +27,9 @@ public class AppShell : Shell
         }
         else
         {
-            tabs.Items.Add(CreateTab("TabHome", "home.png", Placeholder("TabHome")));
-            tabs.Items.Add(CreateTab("TabCatalog", "catalog.png", Resolve<CatalogPage>));
-            tabs.Items.Add(CreateTab("TabCart", "cart.png", Placeholder("TabCart")));
+            tabs.Items.Add(CreateTab("TabHome", "home.png", Resolve<HomePage>, "home"));
+            tabs.Items.Add(CreateTab("TabCatalog", "catalog.png", Resolve<CatalogPage>, "catalog"));
+            tabs.Items.Add(CreateTab("TabCart", "cart.png", Placeholder("TabCart"), "cart"));
             tabs.Items.Add(CreateTab("TabFavorites", "favorites.png", Placeholder("TabFavorites")));
         }
         tabs.Items.Add(CreateTab("TabProfile", "profile.png", Resolve<ProfilePage>));
@@ -39,13 +41,16 @@ public class AppShell : Shell
 
     private static Func<Page> Placeholder(string titleKey) => () => new PlaceholderPage(titleKey);
 
-    private static ShellContent CreateTab(string titleKey, string icon, Func<Page> createPage)
+    private static ShellContent CreateTab(string titleKey, string icon, Func<Page> createPage, string? route = null)
     {
         var content = new ShellContent
         {
             Icon = icon,
             ContentTemplate = new DataTemplate(createPage)
         };
+        if (route is not null)
+            content.Route = route;
+
         content.SetBinding(BaseShellItem.TitleProperty,
             new Binding($"[{titleKey}]", source: LocalizationService.Instance));
         return content;
