@@ -15,6 +15,7 @@ class User(DataBase):
     email = db.Column(db.String(255), unique=True, nullable=False)
     password = db.Column(db.String, nullable=False)
     username = db.Column(db.String(32), nullable=False)
+    avatar = db.Column(db.String, nullable=True, default="")
     role = db.Column(db.String(20), nullable=False, default="customer")  # customer / seller / admin
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
@@ -29,11 +30,13 @@ class Seller(DataBase):
     __tablename__ = 'sellers'
     id = db.Column(db.Integer, primary_key=True)
     uid = db.Column(db.Integer, db.ForeignKey('users.id'), unique=True, nullable=False)
+    avatar = db.Column(db.String, nullable=False)
     store_name = db.Column(db.String(255), nullable=False)
     status = db.Column(db.String(20), nullable=False, default="pending")  # pending / active / blocked
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
-    products = relationship('Product', backref='seller', lazy=True)
+    reviews = relationship('Review', backref='seller', lazy=True)
+    products = relationship('Product', back_populates='seller', lazy=True)
 
 
 # Каталог --------------------------------
@@ -42,14 +45,25 @@ class Product(DataBase):
     __tablename__ = 'products'
     id = db.Column(db.Integer, primary_key=True)
     seller_id = db.Column(db.Integer, db.ForeignKey('sellers.id'), nullable=False)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=True)
     title = db.Column(db.String(500), nullable=False)
     description = db.Column(db.String, nullable=False, default="")
     price = db.Column(db.Float, nullable=False, default=0.0)
     stock = db.Column(db.Integer, nullable=False, default=0)
-    image = db.Column(db.String, nullable=True)
+    images = db.Column(db.JSON, nullable=False, default=[])
     status = db.Column(db.String(20), nullable=False, default="draft")  # draft / active / archived
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    data = db.Column(db.JSON, nullable=False, default={})
 
+    seller = relationship('Seller', back_populates='products', lazy=True)
+
+class Category(DataBase):
+    __tablename__ = 'categories'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(255), nullable=False, unique=True)
+    create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+
+    products = relationship('Product', backref='category', lazy=True)
 
 # Корзина --------------------------------
 
@@ -77,6 +91,7 @@ class Order(DataBase):
     uid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     status = db.Column(db.String(30), nullable=False, default="created") #created, sent, delivered
     total = db.Column(db.Float, nullable=False, default=0.0)
+    address = db.Column(db.String, nullable=False, default="created")
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
 
     items = relationship('OrderItem', backref='order', lazy=True)
@@ -97,19 +112,8 @@ class Review(DataBase):
     __tablename__ = 'reviews'
     id = db.Column(db.Integer, primary_key=True)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('sellers.id'), nullable=False)
     uid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     rating = db.Column(db.Integer, nullable=False, default=5)
     comment = db.Column(db.String, nullable=False, default="")
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-
-# API -----------------------------------
-
-class ApiKey(DataBase):
-    __tablename__ = 'apis'
-    key = db.Column(db.String, primary_key=True, default=lambda: str(uuid.uuid4().hex))
-    uid = db.Column(db.Integer, nullable=False)
-    name = db.Column(db.String, nullable=False, default="")
-    permissions = db.Column(db.JSON, nullable=False, default=[])
-    requests = db.Column(db.Integer, nullable=False, default=0)
-    maxRequests = db.Column(db.Integer, nullable=False, default=0)
-    lastReset = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

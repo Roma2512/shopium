@@ -17,26 +17,9 @@ class ApiPages:
         if True:
             data = request.get_json(silent=True) or {}
             print(data)
-            if not isinstance(data, dict):
-                return jsonify({"ok": False})
+            if not isinstance(data, dict): return jsonify({"ok": False})
 
-            mode = data.get("mode", "")
-            apikey = get_apikey(data.get("api"))
-            if not apikey:
-                apikey = ApiKey(key="", requests=0, maxRequests=0, permissions=["*"])
-            else:
-                if "*" not in apikey.permissions and mode not in apikey.permissions:
-                    return jsonify({"ok": False})
-
-                if datetime.now(timezone.utc) - as_utc(apikey.lastReset) > timedelta(days=1):
-                    reset_apikey(apikey.key)
-                    apikey = get_apikey(apikey.key)
-
-                if apikey.maxRequests and apikey.requests >= apikey.maxRequests:
-                    return jsonify({"ok": False})
-
-            add_request(apikey.key)
-            match mode:
+            match data.get("mode", ""):
                 case "products":
                     products = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
@@ -46,6 +29,17 @@ class ApiPages:
                         products.append(self._to_json(product))
 
                     return jsonify({"ok": True, "products": products})
+
+                case "reviews":
+                    reviews = []
+                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    if limit > 100 or limit < 1:
+                        return jsonify({"ok": False})
+                    pid = data.get("pid")
+                    sid = data.get("sid")
+                    for review in get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid, limit=limit, offset=offset):
+                        reviews.append(self._to_json(review))
+                    return jsonify({"ok": True, "reviews": reviews})
 
                 case "add_cart":
                     user = self.auth.auth_user(data.get("token", ""))
