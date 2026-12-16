@@ -23,6 +23,24 @@
         top: 80px;
     }
 
+    .btn-logout {
+        margin-top: 16px;
+        width: 100%;
+        padding: 10px 0;
+        background: transparent;
+        border: 1px solid rgba(231, 76, 60, .35);
+        border-radius: 10px;
+        color: #c0392b;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+    .btn-logout:hover {
+        background: rgba(231, 76, 60, .08);
+        border-color: #c0392b;
+    }
+
     .user-avatar-lg {
         width: 96px;
         height: 96px;
@@ -482,6 +500,9 @@
         <div class="user-email">{{ user.email if user else '' }}</div>
 
         <div class="user-meta">
+            {% if user %}
+                <button class="btn-logout" id="btnLogout" type="button">Выйти из аккаунта</button>
+            {% endif %}
             Роль: <strong>{{ user.role|capitalize if user else '-' }}</strong><br>
             ID: #{{ user.id if user else '-' }}<br>
             {% if user and user.cart %}
@@ -762,6 +783,14 @@ function showToast(message, type = 'success') {
     toast.className = 'toast show ' + type;
     clearTimeout(toast._timeout);
     toast._timeout = setTimeout(() => { toast.className = 'toast ' + type; }, 3000);
+}
+
+// --- Выход из аккаунта ---
+function logout() {
+    ["token", "auth_token", "access_token"].forEach(name => {
+        document.cookie = name + "=; path=/; max-age=0; samesite=Lax";
+    });
+    window.location.href = "/";
 }
 
 // --- Формат цены ---
@@ -1050,6 +1079,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsForm = document.getElementById('settingsForm');
     if (settingsForm) settingsForm.addEventListener('submit', saveSettings);
 
+    const logoutBtn = document.getElementById('btnLogout');
+    if (logoutBtn) logoutBtn.addEventListener('click', logout);
     // Первичный пересчёт итога корзины
     recalcCartTotal();
 });
