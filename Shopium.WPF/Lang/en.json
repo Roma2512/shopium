@@ -24,8 +24,9 @@
   "Cart.Title": "Cart",
   "Cart.Added": "Added: {0}",
   "Cart.Limit": "No more stock available",
-  "Cart.Undo": "Undo",
   "Cart.Empty": "Your cart is empty",
   "Cart.Total": "Total",
-  "Cart.Remove": "Remove from cart"
+  "Cart.Remove": "Remove from cart",
+  "Cart.Error": "Couldn't add the item. Check the server connection.",
+  "Cart.SyncNote": "Showing items added in this session. Server-side cart loading comes later."
 }
