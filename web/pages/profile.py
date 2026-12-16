@@ -7,7 +7,6 @@ class ProfilePages:
 
         self.app.add_url_rule("/profile", view_func=self.profilePage)
         self.app.add_url_rule("/avatar/<avatar>", view_func=self.avatarTool)
-        self.app.add_url_rule("/seller/<seller_id>", view_func=self.sellerPage)
 
     def profilePage(self):
         user = self.auth.auth_user(request.cookies.get("token"))
@@ -30,8 +29,3 @@ class ProfilePages:
     def avatarTool(self, avatar):
         avatar = avatar.replace("/", "")
         return send_file(f"assets/avatars/{avatar}")
-
-    def sellerPage(self, seller_id):
-        user = self.auth.auth_user(request.cookies.get("token"))
-        seller = get_seller(seller_id)
-        return render_template("seller.html", user=user, seller=seller)
