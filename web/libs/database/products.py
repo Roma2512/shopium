@@ -1,46 +1,25 @@
-from sqlalchemy import create_engine, func
-from sqlalchemy.orm import sessionmaker, selectinload
-from sqlalchemy import or_, and_, desc, case
-from .forms import *
 import re
-engine = create_engine(
-    "sqlite:///database.db",
-    pool_size=10,
-    max_overflow=20,
-    pool_timeout=60,
-    pool_recycle=3600,
-)
 
-DataBase.metadata.create_all(engine)
+from sqlalchemy import and_, case, desc, func, or_
+from sqlalchemy.orm import selectinload
 
-SESSION = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-
-def as_utc(dt):
-    if dt is None:
-        return None
-    if dt.tzinfo is None:
-        return dt.replace(tzinfo=timezone.utc)
-    return dt.astimezone(timezone.utc)
+from .forms import *
+from .base import *
 
 
 # =========================
-# Пользователи (User)
+# Категории (Category)
 # =========================
 
-def add_user(email, password, username, role="customer"):
+def add_category(name):
     session = SESSION()
     try:
-        if session.query(User).filter_by(email=email).first():
-            return False
-        if session.query(User).filter_by(username=username).first():
-            return False
-        user = User(email=email, password=password, username=username, role=role)
-        session.add(user)
+        category = Category(name=name)  # <-- поле формы
+        session.add(category)
         session.commit()
-        session.refresh(user)
-        session.expunge(user)
-        return user
+        session.refresh(category)
+        session.expunge(category)
+        return category
     except Exception:
         session.rollback()
         return False
@@ -48,94 +27,47 @@ def add_user(email, password, username, role="customer"):
         session.close()
 
 
-def get_user(user_id):
+def get_category(category_id):
     session = SESSION()
     try:
-        user = session.query(User).options(
-            selectinload(User.cart).selectinload(Cart.items),
-            selectinload(User.seller),
-            selectinload(User.orders).selectinload(Order.items)
-        ).filter_by(id=user_id).first()
-        if not user:
+        category = session.query(Category).filter_by(id=category_id).first()
+        if not category:
             return False
-        session.expunge(user)
-        return user
+        session.expunge(category)
+        return category
     except Exception:
         return False
     finally:
         session.close()
 
 
-def get_user_by_email(email):
+def get_categories(limit=-1, offset=0):
     session = SESSION()
     try:
-        user = session.query(User).filter_by(email=email).first()
-        if not user:
-            return False
-        session.expunge(user)
-        return user
-    except Exception:
-        return False
-    finally:
-        session.close()
-
-
-def get_user_by_username(username):
-    session = SESSION()
-    try:
-        user = session.query(User).filter_by(username=username).first()
-        if not user:
-            return False
-        session.expunge(user)
-        return user
-    except Exception:
-        return False
-    finally:
-        session.close()
-
-
-def get_user_by_identifier(identifier: str):
-    session = SESSION()
-    try:
-        ident = (identifier or "").strip()
-        if not ident:
-            return None
-        return session.query(User).filter(or_(User.email == ident.lower(),User.username == ident)).first()
-    except:
-        return False
-
-def get_users(limit=-1, offset=0):
-    session = SESSION()
-    try:
-        query = session.query(User).order_by(User.create.desc())
+        query = session.query(Category)
+        query = query.order_by(Category.id.asc())  # <-- поле формы
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
             query = query.offset(offset)
-        users = query.all()
-        for u in users:
-            session.expunge(u)
-        return users
+        categories = query.all()
+        for c in categories:
+            session.expunge(c)
+        return categories
     except Exception:
         return []
     finally:
         session.close()
 
 
-def update_user(user_id, email=None, password=None, username=None, role=None):
+def update_category(category_id, name=None):
     session = SESSION()
     try:
-        user = session.query(User).filter_by(id=user_id).first()
-        if not user:
+        category = session.query(Category).filter_by(id=category_id).first()
+        if not category:
             return False
-        if email is not None:
-            user.email = email
-        if password is not None:
-            user.password = password
-        if username is not None:
-            user.username = username
-        if role is not None:
-            user.role = role
+        if name is not None:
+            category.name = name
         session.commit()
         return True
     except Exception:
@@ -145,116 +77,13 @@ def update_user(user_id, email=None, password=None, username=None, role=None):
         session.close()
 
 
-def remove_user(user_id):
+def remove_category(category_id):
     session = SESSION()
     try:
-        user = session.query(User).filter_by(id=user_id).first()
-        if not user:
+        category = session.query(Category).filter_by(id=category_id).first()
+        if not category:
             return False
-        session.delete(user)
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-# =========================
-# Продавцы (Seller)
-# =========================
-
-def add_seller(uid, store_name, status="pending"):
-    session = SESSION()
-    try:
-        if session.query(Seller).filter_by(uid=uid).first():
-            return False
-        seller = Seller(uid=uid, store_name=store_name, status=status)
-        session.add(seller)
-        session.commit()
-        session.refresh(seller)
-        session.expunge(seller)
-        return seller
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def get_seller(seller_id):
-    session = SESSION()
-    try:
-        seller = session.query(Seller).filter_by(id=seller_id).first()
-        if not seller:
-            return False
-        session.expunge(seller)
-        return seller
-    except Exception:
-        return False
-    finally:
-        session.close()
-
-
-def get_seller_by_user(uid):
-    session = SESSION()
-    try:
-        seller = session.query(Seller).filter_by(uid=uid).first()
-        if not seller:
-            return False
-        session.expunge(seller)
-        return seller
-    except Exception:
-        return False
-    finally:
-        session.close()
-
-
-def get_sellers(limit=-1, offset=0):
-    session = SESSION()
-    try:
-        query = session.query(Seller).order_by(Seller.create.desc())
-        if limit > 0:
-            query = query.limit(limit)
-        if offset > 0:
-            query = query.offset(offset)
-        sellers = query.all()
-        for s in sellers:
-            session.expunge(s)
-        return sellers
-    except Exception:
-        return []
-    finally:
-        session.close()
-
-
-def update_seller(seller_id, store_name=None, status=None):
-    session = SESSION()
-    try:
-        seller = session.query(Seller).filter_by(id=seller_id).first()
-        if not seller:
-            return False
-        if store_name is not None:
-            seller.store_name = store_name
-        if status is not None:
-            seller.status = status
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def remove_seller(seller_id):
-    session = SESSION()
-    try:
-        seller = session.query(Seller).filter_by(id=seller_id).first()
-        if not seller:
-            return False
-        session.delete(seller)
+        session.delete(category)
         session.commit()
         return True
     except Exception:
@@ -268,7 +97,8 @@ def remove_seller(seller_id):
 # Товары (Product)
 # =========================
 
-def add_product(seller_id, title, description="", price=0.0, stock=0, image=None, status="draft"):
+def add_product(seller_id, title, description="", price=0.0, stock=0,
+                images=None, status="draft", category_id=None):
     session = SESSION()
     try:
         seller = session.query(Seller).filter_by(id=seller_id).first()
@@ -280,8 +110,9 @@ def add_product(seller_id, title, description="", price=0.0, stock=0, image=None
             description=description,
             price=price,
             stock=stock,
-            image=image,
+            images=images,
             status=status,
+            category_id=category_id,  # <-- поле формы
         )
         session.add(product)
         session.commit()
@@ -311,7 +142,8 @@ def get_product(product_id):
         session.close()
 
 
-def get_products(seller_id=None, status=None, limit=-1, offset=0):
+def get_products(seller_id=None, status=None, category_id=None,
+                 limit=-1, offset=0):
     session = SESSION()
     try:
         query = session.query(Product).options(selectinload(Product.seller))
@@ -319,7 +151,9 @@ def get_products(seller_id=None, status=None, limit=-1, offset=0):
             query = query.filter(Product.seller_id == seller_id)
         if status is not None:
             query = query.filter(Product.status == status)
-        query = query.order_by(Product.create.desc())
+        if category_id is not None:
+            query = query.filter(Product.category_id == category_id)
+        query = query.order_by(Product.create.desc())  # <-- поле формы
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
@@ -355,7 +189,7 @@ def search_products(prompt: str, status="active", limit: int = -1, offset: int =
         cleaned_prompt = prompt.strip()
 
         # поиск по ID: "#5" или "№5"
-        id_match = re.match(r'^[#№]\s*(\d+)$', cleaned_prompt)
+        id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
         if id_match:
             product_id = int(id_match.group(1))
             query = session.query(Product).options(*base_options).filter(
@@ -417,7 +251,7 @@ def search_products(prompt: str, status="active", limit: int = -1, offset: int =
 
 
 def update_product(product_id, title=None, description=None, price=None, stock=None,
-                   image=None, status=None, seller_id=None):
+                   image=None, status=None, seller_id=None, category_id=None):
     session = SESSION()
     try:
         product = session.query(Product).filter_by(id=product_id).first()
@@ -437,6 +271,8 @@ def update_product(product_id, title=None, description=None, price=None, stock=N
             product.status = status
         if seller_id is not None:
             product.seller_id = seller_id
+        if category_id is not None:
+            product.category_id = category_id  # <-- поле формы
         session.commit()
         return True
     except Exception:
@@ -480,129 +316,10 @@ def last_product(seller_id=None):
 
 
 # =========================
-# Корзина (Cart / CartItem)
-# =========================
-
-def get_or_create_cart(uid):
-    session = SESSION()
-    try:
-        cart = session.query(Cart).options(selectinload(Cart.items)).filter_by(uid=uid).first()
-        if not cart:
-            cart = Cart(uid=uid)
-            session.add(cart)
-            session.commit()
-            session.refresh(cart)
-        session.expunge(cart)
-        return cart
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def get_cart(uid):
-    session = SESSION()
-    try:
-        cart = session.query(Cart).options(
-            selectinload(Cart.items).selectinload(CartItem.__mapper__.relationships['product'].mapper.class_)
-            if False else selectinload(Cart.items),
-        ).filter_by(uid=uid).first()
-        if not cart:
-            return False
-        session.expunge(cart)
-        return cart
-    except Exception:
-        return False
-    finally:
-        session.close()
-
-
-def add_cart_item(uid, product_id, quantity=1):
-    session = SESSION()
-    try:
-        product = session.query(Product).filter_by(id=product_id).first()
-        if not product:
-            return False
-
-        cart = session.query(Cart).filter_by(uid=uid).first()
-        if not cart:
-            cart = Cart(uid=uid)
-            session.add(cart)
-            session.flush()
-
-        item = session.query(CartItem).filter_by(cart_id=cart.id, product_id=product_id).first()
-        if item:
-            item.quantity += quantity
-        else:
-            item = CartItem(cart_id=cart.id, product_id=product_id, quantity=quantity)
-            session.add(item)
-
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def update_cart_item(item_id, quantity):
-    session = SESSION()
-    try:
-        item = session.query(CartItem).filter_by(id=item_id).first()
-        if not item:
-            return False
-        if quantity <= 0:
-            session.delete(item)
-        else:
-            item.quantity = quantity
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def remove_cart_item(item_id):
-    session = SESSION()
-    try:
-        item = session.query(CartItem).filter_by(id=item_id).first()
-        if not item:
-            return False
-        session.delete(item)
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-def clear_cart(uid):
-    session = SESSION()
-    try:
-        cart = session.query(Cart).filter_by(uid=uid).first()
-        if not cart:
-            return False
-        session.query(CartItem).filter(CartItem.cart_id == cart.id).delete()
-        session.commit()
-        return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-
-# =========================
 # Заказы (Order / OrderItem)
 # =========================
 
-def add_order(uid, items):
+def add_order(uid, address, items):
     """items = [{"product_id": int, "quantity": int}, ...]"""
     session = SESSION()
     try:
@@ -629,7 +346,7 @@ def add_order(uid, items):
                 "price": price,
             })
 
-        order = Order(uid=uid, status="created", total=total)
+        order = Order(uid=uid, status="created", total=total, address=address)
         session.add(order)
         session.flush()
 
@@ -656,7 +373,7 @@ def get_order(order_id):
     session = SESSION()
     try:
         order = session.query(Order).options(
-            selectinload(Order.items),
+            selectinload(Order.items)
         ).filter_by(id=order_id).first()
         if not order:
             return False
@@ -676,7 +393,7 @@ def get_orders(uid=None, status=None, limit=-1, offset=0):
             query = query.filter(Order.uid == uid)
         if status is not None:
             query = query.filter(Order.status == status)
-        query = query.order_by(Order.create.desc())
+        query = query.order_by(Order.create.desc())  # <-- поле формы
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
@@ -706,12 +423,12 @@ def update_order_status(order_id, status):
     finally:
         session.close()
 
-
 def remove_order(order_id):
     session = SESSION()
     try:
         order = session.query(Order).filter_by(id=order_id).first()
-        if not order: return False
+        if not order:
+            return False
         session.delete(order)
         session.commit()
         return True
@@ -721,12 +438,7 @@ def remove_order(order_id):
     finally:
         session.close()
 
-
-# =========================
-# Отзывы (Review)
-# =========================
-
-def add_review(product_id, uid, rating=5, comment=""):
+def add_review(product_id, seller_id, uid, rating=5, comment=""):
     session = SESSION()
     try:
         product = session.query(Product).filter_by(id=product_id).first()
@@ -734,7 +446,7 @@ def add_review(product_id, uid, rating=5, comment=""):
             return False
         if rating < 1 or rating > 5:
             return False
-        review = Review(product_id=product_id, uid=uid, rating=rating, comment=comment)
+        review = Review(product_id=product_id, seller_id=seller_id, uid=uid, rating=rating, comment=comment)
         session.add(review)
         session.commit()
         session.refresh(review)
@@ -761,12 +473,14 @@ def get_review(review_id):
         session.close()
 
 
-def get_reviews(product_id=None, uid=None, limit=-1, offset=0):
+def get_reviews(product_id=None, seller_id=None, uid=None, limit=-1, offset=0):
     session = SESSION()
     try:
         query = session.query(Review).order_by(Review.create.desc())
         if product_id is not None:
             query = query.filter(Review.product_id == product_id)
+        if seller_id is not None:
+            query = query.filter(Review.seller_id == seller_id)
         if uid is not None:
             query = query.filter(Review.uid == uid)
         if limit > 0:
@@ -814,109 +528,6 @@ def remove_review(review_id):
         session.commit()
         return True
     except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-# =========================
-# API ключи
-# =========================
-
-def add_apikey(user_id, name, permissions, max_requests):
-    session = SESSION()
-    try:
-        apikey = ApiKey(uid=user_id, name=name, permissions=permissions, maxRequests=max_requests)
-        session.add(apikey)
-        session.commit()
-        return apikey
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-def get_apiKeys():
-    session = SESSION()
-    try:
-        return session.query(ApiKey).all()
-    finally:
-        session.close()
-
-def get_apikey(apikey):
-    session = SESSION()
-    try:
-        return session.query(ApiKey).filter(ApiKey.key == apikey).first()
-    finally:
-        session.close()
-
-def last_apikey():
-    session = SESSION()
-    try:
-        apikey = session.query(ApiKey).order_by(ApiKey.key.desc()).first()
-        return apikey
-    except:
-        return False
-    finally:
-        session.close()
-
-def reset_apikey(apikey):
-    session = SESSION()
-    try:
-        apikey = session.query(ApiKey).filter_by(key=apikey).first()
-        if not apikey: return False
-        apikey.requests = 0
-        apikey.lastReset = datetime.now(timezone.utc)
-        session.commit()
-        return True
-    except:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-def add_request(apikey):
-    session = SESSION()
-    try:
-        apikey = session.query(ApiKey).filter_by(key=apikey).first()
-        if not apikey: return False
-        apikey.requests += 1
-        session.commit()
-        return True
-    except:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-def update_apikey(apikey, user_id=None, name=None, permissions=None, max_requests=None, requests=None):
-    session = SESSION()
-    try:
-        apikey = session.query(ApiKey).filter_by(key=apikey).first()
-        if not apikey: return False
-        if user_id: apikey.uid = user_id
-        if name is not None: apikey.name = name
-        if permissions is not None: apikey.permissions = permissions
-        if requests is not None: apikey.requests = requests
-        if max_requests is not None: apikey.maxRequests = max_requests
-
-        session.commit()
-        return True
-    except:
-        session.rollback()
-        return False
-    finally:
-        session.close()
-
-def remove_apikey(apikey):
-    session = SESSION()
-    try:
-        apikey = session.query(ApiKey).filter(ApiKey.key == apikey).first()
-        if not apikey: return False
-        session.delete(apikey)
-        session.commit()
-        return apikey
-    except:
         session.rollback()
         return False
     finally:

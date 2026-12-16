@@ -14,25 +14,34 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Shopium.WPF.Model;
-
-namespace Shopium.WPF.Views;
-public partial class MainPage : UserControl
+using Shopium.WPF.Models;
+namespace Shopium.WPF.Views
 {
-    UserModel currentUser;
-    public MainPage(UserModel _user)
+    public partial class MainPage : UserControl
     {
-        currentUser = _user;
-        InitializeComponent();
-    }
+        private UserModel currentUser;
+        private List<ProductModel> _products = new();
+        public MainPage(UserModel us)
+        {
+            currentUser = us;
+            InitializeComponent();
+            Loaded += async (_, _) => await LoadProductsAsync();
+        }
 
-    //private async void Button_Click(object sender, RoutedEventArgs e)
-    //{
-    //    List<ProductModel> prods = await ProductModel.BuildProducts(Api.Post("products"));
-    //    Debug.WriteLine(prods[0]);
-    //    Debug.WriteLine(prods[1]);
-    //    Debug.WriteLine(prods[2]);
-    //    Debug.WriteLine(prods[3]);
-    //    Debug.WriteLine(prods[4]);
-    //}
+        private async Task LoadProductsAsync()
+        {
+            LoadingBar.Visibility = Visibility.Visible;
+            try
+            {
+                _products = await ProductModel.BuildProducts(Api.Post("products"));
+                ProductsList.ItemsSource = _products;
+            }
+            finally
+            {
+                LoadingBar.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        private async void Refresh_Click(object sender, RoutedEventArgs e) => await LoadProductsAsync();
+    }
 }
