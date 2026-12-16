@@ -14,7 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
-using Shopium.WPF.Model;
+using Shopium.WPF.Models;
 using Shopium.WPF.Services;
 using NavigationService = Shopium.WPF.Services.NavigationService;
 

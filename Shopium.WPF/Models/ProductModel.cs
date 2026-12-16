@@ -12,7 +12,7 @@ using System.Windows;
 using System.Windows.Documents;
 using Newtonsoft.Json;
 
-namespace Shopium.WPF.Model;
+namespace Shopium.WPF.Models;
 public class ProductModel
 {
     [JsonProperty("id")]
