@@ -5,6 +5,14 @@
              xmlns:conv="clr-namespace:Shopium.WPF.Converters"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <conv:StockToBoolConverter x:Key="StockToBoolConverter"/>
+        
+
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="./Themes/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <conv:StockToBoolConverter x:Key="StockToBoolConverter"/>
+        </ResourceDictionary>
+
     </Application.Resources>
 </Application>

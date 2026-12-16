@@ -7,24 +7,33 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
+	<ItemGroup>
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <None Remove="Assets\ico.png" />
-    <None Remove="Assets\logo.png" />
-  </ItemGroup>
+	<ItemGroup>
+		<None Remove="Assets\ico.png" />
+		<None Remove="Assets\logo.png" />
+	</ItemGroup>
+	<ItemGroup>
+		<None Update="Lang\*.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-  </ItemGroup>
+    <ItemGroup>
+        <Resource Include="Assets\ico.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Resource>
+        <Resource Include="Assets\logo.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Resource>
+    </ItemGroup>
 
-  <ItemGroup>
-    <Resource Include="Assets\ico.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-    <Resource Include="Assets\logo.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Resource>
-  </ItemGroup>
+    <ItemGroup>
+      <Page Update="Themes\Styles.xaml">
+        <Generator>MSBuild:Compile</Generator>
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </Page>
+    </ItemGroup>
 <!--
   <ItemGroup>
     <None Update="Assets\logo.png">
