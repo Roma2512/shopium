@@ -22,8 +22,11 @@
             {% endif %}
             Роль: <strong>{{ user.role|capitalize if user else '-' }}</strong><br>
             ID: #{{ user.id if user else '-' }}<br>
-            {% if user and user.cart %}
-                Позиций в корзине: <strong>{{ user.cart.items|length }}</strong>
+            {% if user %}
+                {% if user.cart %}
+                    Позиций в корзине: <strong>{{ user.cart.items|length }}</strong><br>
+                {% endif %}
+                <a href="/shop/shop">{% if user.seller %}Ваш магазин{% else %}Стать продавцом{% endif %}</a>
             {% endif %}
         </div>
     </aside>
@@ -48,7 +51,6 @@
 
         <!-- Вкладка: Заказы и Корзина -->
         <div id="tab-orders" class="tab-content active">
-            {# ================== КОРЗИНА ================== #}
             <div class="section-title">Корзина</div>
 
             {% if cart and cart|length > 0 %}

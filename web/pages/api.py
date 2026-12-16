@@ -87,6 +87,29 @@ class ApiPages:
                     add_cart_item(user.id, product.id)
                     return jsonify({"ok": True})
 
+                case "remove_cart":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    cart = get_or_create_cart(user.id)
+                    product = get_product(data.get("pid"))
+                    if not product: return jsonify({"ok": False})
+                    cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
+                    if cart_item: return jsonify({"ok": True})
+
+                    remove_cart_item(cart_item.id)
+                    return jsonify({"ok": True})
+
+                case "cart":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+                    cart = get_or_create_cart(user.id)
+
+                    products = []
+                    for item in cart.items:
+                        products.append(self._to_json(get_product(item.product_id)))
+
+                    return jsonify({"ok": True, "cart": products})
+
                 case "set_quantity":
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user: return jsonify({"ok": False})
