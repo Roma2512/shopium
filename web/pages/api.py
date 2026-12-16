@@ -323,6 +323,6 @@ class ApiPages:
                         return jsonify({"ok": False})
 
                 case _:
-                    return jsonify({"ok": False})
+                    return jsonify({"ok": False,"message":"Mode not found"})
         #except:
         #    return jsonify({"ok": False})
