@@ -19,10 +19,9 @@ namespace Shopium.WPF.Models
         public string Email { get; set; } = "";
         public DateTime Create { get; set; }= DateTime.Now;
         public UserModel(){}
-        public UserModel(string username, string token, string role, DateTime create)
+        public UserModel(string username, string role, DateTime create)
         {
             Username = username;
-            Token = token;
             Role = role;
             Create = create;
         }
@@ -37,7 +36,6 @@ namespace Shopium.WPF.Models
                     Debug.WriteLine(q);
                     Id = a.GetProperty("id").GetInt32();
                     Username = a.GetProperty("username").GetString();
-                    Token = "";
                     Role = a.GetProperty("role").GetString();
                     Email = a.GetProperty("email").GetString();
                     Create = DateTime.Parse(a.GetProperty("create").GetString(), CultureInfo.InvariantCulture);

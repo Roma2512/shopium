@@ -54,9 +54,11 @@ namespace Shopium.WPF.Views
                     if (_token == null) return;
                     UserModel currentuser = new UserModel();
                     Debug.WriteLine($"TOKEN - {_token}");
+                    currentuser.Token = _token;
                     currentuser.BuildUser(
                         Api.Post("auth", new { token = _token })
                         );
+                    currentuser.Token = _token;
                     Debug.WriteLine(currentuser);
                     NavigationService.NavigateTo(new MainPage(currentuser));
                 }

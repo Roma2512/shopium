@@ -1,5 +1,7 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Data;
 using System.Diagnostics;
 using System.Globalization;
@@ -10,7 +12,6 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Documents;
-using Newtonsoft.Json;
 
 namespace Shopium.WPF.Models;
 public class ProductModel
@@ -44,7 +45,7 @@ public class ProductModel
 
     public ProductModel(){}
 
-    public static async Task<List<ProductModel>> BuildProducts(JsonElement q)
+    public static async Task<ObservableCollection<ProductModel>> BuildProducts(JsonElement q)
     {
         try
         {
@@ -54,18 +55,18 @@ public class ProductModel
                 string result = productsJson.Length > 1200 ? productsJson[..1200] : productsJson;
                 Debug.WriteLine(result);
 
-                return JsonConvert.DeserializeObject<List<ProductModel>>(productsJson);
+                return JsonConvert.DeserializeObject<ObservableCollection<ProductModel>>(productsJson);
             }
             else
             {
                 MessageBox.Show("Token is invalid", "Auth Error");
-                return new List<ProductModel>();
+                return new ObservableCollection<ProductModel>();
             }
         }
         catch (Exception ex)
         {
             Debug.WriteLine(ex);
-            return new List<ProductModel>();
+            return new ObservableCollection<ProductModel>();
         }
 
     }
