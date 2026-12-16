@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models"
+    x:Class="Shopium.Views.Customer.HomePage"
+    x:DataType="vm:HomeViewModel" Title="{loc:Translate TabHome}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="12">
+                <Label Text="{Binding Greeting}" Style="{StaticResource Title}" />
+                <SearchBar Text="{Binding SearchText}" SearchCommand="{Binding SearchCommand}"
+                           Placeholder="{loc:Translate SearchPlaceholder}" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                    <Button Text="{loc:Translate TabCatalog}" Command="{Binding OpenCatalogCommand}" />
+                    <Button Grid.Column="1" Text="{loc:Translate TabCart}" Command="{Binding OpenCartCommand}"
+                            Style="{StaticResource SecondaryButton}" />
+                </Grid>
+
+                <Label Text="{loc:Translate SectionCategories}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
+                <CollectionView ItemsSource="{Binding Categories}" HeightRequest="56"
+                                ItemsLayout="HorizontalList"
+                                SelectionMode="Single" SelectedItem="{Binding SelectedCategory}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:Category">
+                            <Border Style="{StaticResource Card}" Padding="16,10" Margin="0,4,8,4"
+                                    VerticalOptions="Center">
+                                <Label Text="{Binding Name}" />
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="{loc:Translate SectionPopular}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
+                <CollectionView ItemsSource="{Binding Popular}" HeightRequest="250" ItemsLayout="HorizontalList"
+                                SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:Product">
+                            <c:ProductCard WidthRequest="270" Margin="0,0,12,0" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="{loc:Translate SectionNew}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
+                <CollectionView ItemsSource="{Binding Newest}" HeightRequest="250" ItemsLayout="HorizontalList"
+                                SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:Product">
+                            <c:ProductCard WidthRequest="270" Margin="0,0,12,0" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+
+                <Label Text="{loc:Translate SectionRecommended}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
+                <CollectionView ItemsSource="{Binding Recommended}" HeightRequest="250" ItemsLayout="HorizontalList"
+                                SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate x:DataType="m:Product">
+                            <c:ProductCard WidthRequest="270" Margin="0,0,12,0" />
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </VerticalStackLayout>
+        </ScrollView>
+        <c:LoadingView IsVisible="{Binding IsBusy}" />
+        <c:ErrorView IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>

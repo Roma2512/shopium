@@ -17,6 +17,10 @@ public class MockProductService(MockDatabase db) : IProductService
 
         if (!string.IsNullOrWhiteSpace(query.Search))
             products = products.Where(p => p.Name.Contains(query.Search.Trim(), StringComparison.CurrentCultureIgnoreCase));
+        if (query.OnlyFeatured)
+            products = products.Where(p => p.IsFeatured);
+        if (query.StoreId is { } storeId)
+            products = products.Where(p => p.StoreId == storeId);
         if (query.CategoryId is { } categoryId)
             products = products.Where(p => p.CategoryId == categoryId);
         if (query.MinPrice is { } min)
@@ -29,6 +33,7 @@ public class MockProductService(MockDatabase db) : IProductService
             ProductSort.PriceAscending => products.OrderBy(p => p.Price),
             ProductSort.PriceDescending => products.OrderByDescending(p => p.Price),
             ProductSort.Popularity => products.OrderByDescending(p => p.SoldCount),
+            ProductSort.Newest => products.OrderByDescending(p => p.Id),
             _ => products.OrderBy(p => p.Id)
         };
 

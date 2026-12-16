@@ -32,6 +32,7 @@
         </VerticalStackLayout>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Products}"
+                        SelectionMode="Single" SelectedItem="{Binding SelectedProduct}"
                         RemainingItemsThreshold="2"
                         RemainingItemsThresholdReachedCommand="{Binding LoadMoreCommand}">
             <CollectionView.ItemTemplate>

@@ -1,0 +1,647 @@
+{% extends "index.html" %}
+
+{% block title %}Админ — Пользователи{% endblock %}
+
+{% block head %}
+<style>
+    .admin-layout {
+        display: flex;
+        gap: 24px;
+        width: 100%;
+        margin: 32px 0;
+        padding: 0 28px;
+        align-items: flex-start;
+        box-sizing: border-box;
+    }
+
+    .admin-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .admin-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .admin-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .admin-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .filter-chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(16, 24, 40, .08);
+        background: #fff;
+        color: var(--global-dark);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+    .filter-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .filter-chip.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+    }
+
+    .admin-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .08);
+        border-radius: 10px;
+        padding: 4px 6px 4px 14px;
+        width: min(360px, 100%);
+        box-sizing: border-box;
+    }
+
+    .admin-search input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: var(--primary);
+        padding: 8px 0;
+    }
+
+    .admin-search button {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 14px;
+        overflow: hidden;
+        font-size: 14px;
+    }
+
+    .admin-table th {
+        text-align: left;
+        padding: 14px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--global-dark);
+        background: var(--global);
+        border-bottom: 1px solid rgba(16, 24, 40, .06);
+        white-space: nowrap;
+    }
+
+    .admin-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(16, 24, 40, .04);
+        vertical-align: middle;
+    }
+
+    .admin-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .admin-table tr:hover td {
+        background: rgba(29, 53, 87, .02);
+    }
+
+    .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .user-cell-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--global);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 16px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .user-cell-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .user-cell-name {
+        font-weight: 600;
+        color: var(--primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 260px;
+    }
+
+    .user-cell-email {
+        font-size: 12px;
+        color: var(--global-dark);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 260px;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .role-customer { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
+    .role-seller   { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .role-admin    { background: rgba(139, 92, 246, .15); color: #6d28d9; }
+
+    .action-buttons {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity .15s, background .15s;
+        white-space: nowrap;
+    }
+
+    .btn-action:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .btn-to-customer { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
+    .btn-to-customer:hover:not(:disabled) { background: rgba(59, 130, 246, .3); }
+
+    .btn-to-seller   { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .btn-to-seller:hover:not(:disabled)   { background: rgba(245, 158, 11, .3); }
+
+    .btn-to-admin    { background: rgba(139, 92, 246, .15); color: #6d28d9; }
+    .btn-to-admin:hover:not(:disabled)    { background: rgba(139, 92, 246, .3); }
+
+    .admin-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--global-dark);
+        background: #fff;
+        border: 1px dashed rgba(16, 24, 40, .1);
+        border-radius: 14px;
+        font-size: 15px;
+    }
+
+    .admin-loader {
+        text-align: center;
+        padding: 24px;
+        color: var(--global-dark);
+        font-size: 14px;
+        display: none;
+    }
+
+    .admin-loader.active { display: block; }
+
+    .admin-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 22px;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity .2s, transform .2s;
+        pointer-events: none;
+        max-width: 320px;
+    }
+
+    .admin-toast.show { opacity: 1; transform: translateY(0); }
+    .admin-toast.success { background: #27ae60; }
+    .admin-toast.error   { background: #c0392b; }
+
+    @media (max-width: 900px) {
+        .admin-layout {
+            flex-direction: column;
+            padding: 0 14px;
+            margin: 20px 0;
+        }
+        .admin-table {
+            display: block;
+            overflow-x: auto;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-content">
+        <div class="admin-header">
+            <h1 class="admin-title">
+                {% if product_filter == 'customer' %}Покупатели
+                {% elif product_filter == 'seller' %}Продавцы
+                {% elif product_filter == 'admin' %}Администраторы
+                {% else %}Все пользователи{% endif %}
+            </h1>
+
+            <form class="admin-search" id="adminSearchForm">
+                <input type="text" id="adminSearchInput"
+                       placeholder="Поиск по имени или email…"
+                       value="{{ search_prompt or '' }}"
+                       autocomplete="off">
+                <button type="submit" aria-label="Найти">🔍</button>
+            </form>
+        </div>
+
+        <div class="admin-filters">
+            <a href="/panel/users" class="filter-chip {% if not product_filter %}active{% endif %}">Все</a>
+            <a href="/panel/users?status=customer" class="filter-chip {% if product_filter == 'customer' %}active{% endif %}">Покупатели</a>
+            <a href="/panel/users?status=seller" class="filter-chip {% if product_filter == 'seller' %}active{% endif %}">Продавцы</a>
+            <a href="/panel/users?status=admin" class="filter-chip {% if product_filter == 'admin' %}active{% endif %}">Администраторы</a>
+        </div>
+
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Пользователь</th>
+                    <th>Роль</th>
+                    <th>Регистрация</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="adminUsersBody"></tbody>
+        </table>
+
+        <div class="admin-empty" id="adminEmpty" style="display: none;">
+            Пользователей не найдено
+        </div>
+
+        <div class="admin-loader" id="adminLoader">Загрузка…</div>
+
+        <div style="text-align: center; margin-top: 18px;">
+            <button class="filter-chip" id="adminLoadMoreBtn" type="button" style="display: none;">
+                Показать ещё
+            </button>
+        </div>
+    </main>
+</div>
+
+<div class="admin-toast" id="adminToast"></div>
+
+<script>
+    // =====================================================
+    //  АДМИН — ПОЛЬЗОВАТЕЛИ
+    // =====================================================
+    (function () {
+        const PAGE_SIZE = 20;
+        const INITIAL_ROLE = {{ (product_filter or '')|tojson }};
+        const INITIAL_PROMPT = {{ (search_prompt or '')|tojson }};
+
+        const tbody       = document.getElementById('adminUsersBody');
+        const emptyEl     = document.getElementById('adminEmpty');
+        const loaderEl    = document.getElementById('adminLoader');
+        const moreBtn     = document.getElementById('adminLoadMoreBtn');
+        const searchForm  = document.getElementById('adminSearchForm');
+        const searchInput = document.getElementById('adminSearchInput');
+        const toastEl     = document.getElementById('adminToast');
+
+        let role     = INITIAL_ROLE || '';
+        let prompt   = INITIAL_PROMPT || '';
+        let offset   = 0;
+        let loading  = false;
+        let finished = false;
+
+        // ---- Утилиты ----
+        const readCookie = (name) => {
+            const match = document.cookie.match(
+                new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
+            );
+            return match ? decodeURIComponent(match[1]) : '';
+        };
+        const getToken = () => readCookie('token') || '';
+
+        const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
+        const showToast = (message, type = 'success') => {
+            if (!toastEl) return;
+            toastEl.textContent = message;
+            toastEl.className = 'admin-toast show ' + type;
+            clearTimeout(toastEl._timeout);
+            toastEl._timeout = setTimeout(() => {
+                toastEl.className = 'admin-toast ' + type;
+            }, 3000);
+        };
+
+        const roleLabel = (r) => ({
+            'customer': 'Покупатель',
+            'seller': 'Продавец',
+            'admin': 'Администратор'
+        }[r] || r || '—');
+
+        const formatDate = (iso) => {
+            if (!iso) return '—';
+            const d = new Date(iso);
+            if (isNaN(d.getTime())) return '—';
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}.${mm}.${yyyy}`;
+        };
+
+        const renderAvatar = (u) => {
+            const initial = (u.username || '?')[0].toUpperCase();
+            if (u.avatar) {
+                return `<img src="/avatar/${escapeHtml(u.avatar)}"
+                             alt=""
+                             onerror="this.onerror=null;this.parentNode.textContent='${escapeHtml(initial)}'">`;
+            }
+            return escapeHtml(initial);
+        };
+
+        const renderActionsHtml = (r, uid) => {
+            if (r === 'customer') {
+                return `
+                    <button class="btn-action btn-to-seller" data-action="to_seller" data-uid="${uid}">Сделать продавцом</button>
+                    <button class="btn-action btn-to-admin"  data-action="to_admin"  data-uid="${uid}">Сделать админом</button>
+                `;
+            }
+            if (r === 'seller') {
+                return `
+                    <button class="btn-action btn-to-customer" data-action="to_customer" data-uid="${uid}">Сделать покупателем</button>
+                    <button class="btn-action btn-to-admin"    data-action="to_admin"    data-uid="${uid}">Сделать админом</button>
+                `;
+            }
+            if (r === 'admin') {
+                return `
+                    <button class="btn-action btn-to-customer" data-action="to_customer" data-uid="${uid}">Снять админа</button>
+                `;
+            }
+            return '—';
+        };
+
+        const renderRow = (u) => {
+            const tr = document.createElement('tr');
+            tr.dataset.uid = u.id;
+            tr.dataset.role = u.role || '';
+
+            tr.innerHTML = `
+                <td>
+                    <div class="user-cell">
+                        <div class="user-cell-avatar">${renderAvatar(u)}</div>
+                        <div style="min-width:0">
+                            <div class="user-cell-name" title="${escapeHtml(u.username || '')}">
+                                ${escapeHtml(u.username || 'Без имени')}
+                            </div>
+                            <div class="user-cell-email" title="${escapeHtml(u.email || '')}">
+                                ${escapeHtml(u.email || '')}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <span class="role-badge role-${escapeHtml(u.role || 'customer')}">
+                        ${escapeHtml(roleLabel(u.role))}
+                    </span>
+                </td>
+                <td>${escapeHtml(formatDate(u.create))}</td>
+                <td>
+                    <div class="action-buttons">${renderActionsHtml(u.role, u.id)}</div>
+                </td>
+            `;
+            return tr;
+        };
+
+        // ---- Загрузка ----
+        const loadUsers = async () => {
+            if (loading || finished) return;
+            loading = true;
+            loaderEl.classList.add('active');
+            moreBtn.disabled = true;
+
+            const payload = {
+                mode: 'users',
+                token: getToken(),
+                role: role || null,
+                prompt: prompt || '',
+                limit: PAGE_SIZE,
+                offset: offset
+            };
+
+            try {
+                const res = await fetch('/api', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await res.json();
+
+                if (!data || !data.ok) {
+                    finished = true;
+                    moreBtn.style.display = 'none';
+                    showToast('Не удалось загрузить пользователей', 'error');
+                    return;
+                }
+
+                const items = Array.isArray(data.users)
+                    ? data.users
+                    : (Array.isArray(data.products) ? data.products : []);
+
+                if (items.length === 0) {
+                    finished = true;
+                    moreBtn.style.display = 'none';
+                    if (offset === 0) emptyEl.style.display = 'block';
+                    return;
+                }
+
+                if (emptyEl.style.display !== 'none') emptyEl.style.display = 'none';
+
+                const fragment = document.createDocumentFragment();
+                items.forEach(u => fragment.appendChild(renderRow(u)));
+                tbody.appendChild(fragment);
+
+                offset += items.length;
+
+                if (items.length < PAGE_SIZE) {
+                    finished = true;
+                    moreBtn.style.display = 'none';
+                } else {
+                    moreBtn.style.display = 'inline-block';
+                }
+            } catch (err) {
+                console.error('users load error:', err);
+                showToast('Ошибка сети', 'error');
+                finished = true;
+                moreBtn.style.display = 'none';
+            } finally {
+                loading = false;
+                loaderEl.classList.remove('active');
+                moreBtn.disabled = false;
+            }
+        };
+
+        const reload = () => {
+            tbody.innerHTML = '';
+            emptyEl.style.display = 'none';
+            moreBtn.style.display = 'none';
+            offset = 0;
+            finished = false;
+            loading = false;
+            loadUsers();
+        };
+
+        // ---- Действия ----
+        const ACTION_TO_ROLE = {
+            to_customer: 'customer',
+            to_seller: 'seller',
+            to_admin: 'admin'
+        };
+
+        const doAction = async (action, uid, btn) => {
+            const newRole = ACTION_TO_ROLE[action];
+            if (!newRole) return;
+
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '…';
+
+            try {
+                const res = await fetch('/api', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        mode: 'user_action',
+                        token: getToken(),
+                        uid: uid,
+                        action: action
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data && data.ok) {
+                    showToast('Роль обновлена', 'success');
+
+                    const tr = tbody.querySelector(`tr[data-uid="${uid}"]`);
+                    if (tr) {
+                        if (role && role !== newRole) {
+                            tr.remove();
+                        } else {
+                            tr.dataset.role = newRole;
+                            const badge = tr.querySelector('.role-badge');
+                            if (badge) {
+                                badge.className = 'role-badge role-' + newRole;
+                                badge.textContent = roleLabel(newRole);
+                            }
+                            const actionsEl = tr.querySelector('.action-buttons');
+                            if (actionsEl) actionsEl.innerHTML = renderActionsHtml(newRole, uid);
+                        }
+                    }
+                } else {
+                    showToast('Не удалось обновить роль', 'error');
+                    btn.disabled = false;
+                    btn.textContent = original;
+                }
+            } catch (err) {
+                console.error('user_action error:', err);
+                showToast('Ошибка сети', 'error');
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        };
+
+        // ---- Делегирование кликов ----
+        tbody.addEventListener('click', (e) => {
+            const btn = e.target.closest('.btn-action');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const uid = Number(btn.dataset.uid);
+            if (!action || !uid) return;
+            doAction(action, uid, btn);
+        });
+
+        // ---- Поиск ----
+        if (searchForm) {
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                prompt = (searchInput.value || '').trim();
+                reload();
+            });
+        }
+
+        // ---- «Показать ещё» ----
+        if (moreBtn) moreBtn.addEventListener('click', loadUsers);
+
+        // ---- Автоподгрузка ----
+        if ('IntersectionObserver' in window && moreBtn) {
+            const io = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting && !loading && !finished) loadUsers();
+                });
+            }, { rootMargin: '200px' });
+            io.observe(moreBtn);
+        }
+
+        // ---- Старт ----
+        loadUsers();
+    })();
+</script>
+{% endblock %}

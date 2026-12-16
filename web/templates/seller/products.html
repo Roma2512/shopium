@@ -1,0 +1,873 @@
+{% extends "index.html" %}
+
+{% block title %}Мои товары{% endblock %}
+
+{% block head %}
+<style>
+    .sp-page {
+        width: 100%;
+        margin: 32px 0;
+        padding: 0 28px;
+        box-sizing: border-box;
+    }
+
+    .sp-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+
+    .sp-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .sp-actions {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .sp-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .08);
+        border-radius: 10px;
+        padding: 4px 6px 4px 14px;
+        width: min(320px, 100%);
+        box-sizing: border-box;
+    }
+
+    .sp-search input {
+        flex: 1;
+        min-width: 0;
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 14px;
+        color: var(--primary);
+        padding: 8px 0;
+    }
+
+    .sp-search button {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #fff;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sp-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+
+    .sp-chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid rgba(16, 24, 40, .08);
+        background: #fff;
+        color: var(--global-dark);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .15s;
+    }
+
+    .sp-chip:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .sp-chip.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+    }
+
+    .sp-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 14px;
+        overflow: hidden;
+        font-size: 14px;
+    }
+
+    .sp-table th {
+        text-align: left;
+        padding: 14px 16px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        color: var(--global-dark);
+        background: var(--global);
+        border-bottom: 1px solid rgba(16, 24, 40, .06);
+        white-space: nowrap;
+    }
+
+    .sp-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(16, 24, 40, .04);
+        vertical-align: middle;
+    }
+
+    .sp-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .sp-table tr:hover td {
+        background: rgba(29, 53, 87, .02);
+    }
+
+    .sp-product {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .sp-product img {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--global);
+        flex-shrink: 0;
+    }
+
+    .sp-product-title {
+        font-weight: 600;
+        color: var(--primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 320px;
+    }
+
+    .sp-product-id {
+        font-size: 12px;
+        color: var(--global-dark);
+    }
+
+    .sp-price {
+        font-weight: 700;
+        color: var(--primary);
+        white-space: nowrap;
+    }
+
+    .sp-stock {
+        color: var(--global-dark);
+        white-space: nowrap;
+    }
+
+    .sp-status {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .sp-status-draft    { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .sp-status-active   { background: rgba(46, 204, 113, .15); color: #27ae60; }
+    .sp-status-archived { background: rgba(231, 76, 60, .15); color: #c0392b; }
+
+    .sp-row-actions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .sp-btn {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity .15s, background .15s;
+        white-space: nowrap;
+    }
+
+    .sp-btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .sp-btn-edit    { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
+    .sp-btn-edit:hover:not(:disabled)    { background: rgba(59, 130, 246, .3); }
+
+    .sp-btn-archive { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .sp-btn-archive:hover:not(:disabled) { background: rgba(245, 158, 11, .3); }
+
+    .sp-btn-delete  { background: rgba(231, 76, 60, .15); color: #c0392b; }
+    .sp-btn-delete:hover:not(:disabled)  { background: rgba(231, 76, 60, .3); }
+
+    .sp-empty {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--global-dark);
+        background: #fff;
+        border: 1px dashed rgba(16, 24, 40, .1);
+        border-radius: 14px;
+        font-size: 15px;
+    }
+
+    .sp-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 22px;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity .2s, transform .2s;
+        pointer-events: none;
+        max-width: 320px;
+    }
+
+    .sp-toast.show { opacity: 1; transform: translateY(0); }
+    .sp-toast.success { background: #27ae60; }
+    .sp-toast.error   { background: #c0392b; }
+
+    /* ===== Модалка ===== */
+    .sp-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(16, 24, 40, .45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 900;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    .sp-modal-overlay.active {
+        display: flex;
+    }
+
+    .sp-modal {
+        background: #fff;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 640px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 24px;
+        box-sizing: border-box;
+        box-shadow: 0 24px 48px rgba(16, 24, 40, .2);
+    }
+
+    .sp-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    .sp-modal-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .sp-modal-close {
+        width: 34px;
+        height: 34px;
+        border: none;
+        border-radius: 8px;
+        background: var(--global);
+        color: var(--primary);
+        font-size: 18px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .sp-modal-close:hover {
+        background: rgba(29, 53, 87, .1);
+    }
+
+    .sp-form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .sp-form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .sp-form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .sp-form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .sp-form-input,
+    .sp-form-textarea {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--primary);
+        box-sizing: border-box;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+        background: #fff;
+        font-family: inherit;
+    }
+
+    .sp-form-textarea {
+        resize: vertical;
+        min-height: 90px;
+    }
+
+    .sp-form-input:focus,
+    .sp-form-textarea:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, .08);
+    }
+
+    .sp-form-hint {
+        font-size: 12px;
+        color: var(--global-dark);
+    }
+
+    .sp-form-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .sp-btn-primary {
+        padding: 10px 22px;
+        background: var(--primary);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .15s, opacity .15s;
+    }
+
+    .sp-btn-primary:hover:not(:disabled) { background: #142943; }
+    .sp-btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+
+    .sp-btn-outline {
+        padding: 10px 22px;
+        background: #fff;
+        color: var(--primary);
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: border-color .15s;
+    }
+
+    .sp-btn-outline:hover { border-color: var(--primary); }
+
+    .sp-images-preview {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .sp-images-preview img {
+        width: 56px;
+        height: 56px;
+        border-radius: 8px;
+        object-fit: cover;
+        background: var(--global);
+        border: 1px solid rgba(16, 24, 40, .06);
+    }
+
+    @media (max-width: 900px) {
+        .sp-page {
+            padding: 0 14px;
+            margin: 20px 0;
+        }
+        .sp-table {
+            display: block;
+            overflow-x: auto;
+        }
+        .sp-form-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block body %}
+{% set products = seller.products if seller and seller.products else [] %}
+
+<div class="sp-page">
+
+    <div class="sp-header">
+        <h1 class="sp-title">Мои товары</h1>
+
+        <div class="sp-actions">
+            <form class="sp-search" id="spSearchForm">
+                <input type="text" id="spSearchInput"
+                       placeholder="Поиск по названию…"
+                       autocomplete="off">
+                <button type="submit" aria-label="Найти">🔍</button>
+            </form>
+
+            <button class="sp-btn-primary" id="spAddBtn" type="button">
+                + Добавить товар
+            </button>
+        </div>
+    </div>
+
+    <div class="sp-filters">
+        <button class="sp-chip active" data-status="">Все</button>
+        <button class="sp-chip" data-status="draft">Черновики</button>
+        <button class="sp-chip" data-status="active">Активные</button>
+        <button class="sp-chip" data-status="archived">Архив</button>
+    </div>
+
+    {% if products %}
+    <table class="sp-table">
+        <thead>
+            <tr>
+                <th>Товар</th>
+                <th>Цена</th>
+                <th>На складе</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody id="spBody">
+            {% for p in products %}
+            {% set imgs = p.images if p.images is iterable and p.images is not string else [] %}
+            {% set img0 = imgs[0] if imgs and imgs|length > 0 else '/static/images/placeholder.png' %}
+            <tr data-pid="{{ p.id }}"
+                data-status="{{ p.status }}"
+                data-title="{{ p.title or '' }}"
+                data-description="{{ p.description or '' }}"
+                data-price="{{ p.price or 0 }}"
+                data-stock="{{ p.stock or 0 }}"
+                data-images="{{ imgs | join(', ') }}"
+                data-img="{{ img0 }}">
+                <td>
+                    <div class="sp-product">
+                        <img src="{{ img0 }}"
+                             alt=""
+                             loading="lazy"
+                             onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+                        <div style="min-width:0">
+                            <div class="sp-product-title" title="{{ p.title or '' }}">
+                                {{ p.title or 'Без названия' }}
+                            </div>
+                            <div class="sp-product-id">#{{ p.id }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="sp-price">{{ "%.2f"|format(p.price or 0) }} ₽</td>
+                <td class="sp-stock">{{ p.stock or 0 }} шт.</td>
+                <td>
+                    <span class="sp-status sp-status-{{ p.status or 'draft' }}">
+                        {% if p.status == 'draft' %}Черновик
+                        {% elif p.status == 'active' %}Активен
+                        {% elif p.status == 'archived' %}Архив
+                        {% else %}{{ p.status }}{% endif %}
+                    </span>
+                </td>
+                <td>
+                    <div class="sp-row-actions">
+                        <button class="sp-btn sp-btn-edit" data-action="edit" data-pid="{{ p.id }}">Редактировать</button>
+                        {% if p.status == 'active' %}
+                        <button class="sp-btn sp-btn-archive" data-action="archive" data-pid="{{ p.id }}">В архив</button>
+                        {% endif %}
+                        <button class="sp-btn sp-btn-delete" data-action="delete" data-pid="{{ p.id }}">Удалить</button>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="sp-empty" id="spEmpty">
+        Товаров пока нет. Нажмите «Добавить товар», чтобы создать первый.
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- ===== Модалка создания/редактирования ===== -->
+<div class="sp-modal-overlay" id="spModalOverlay">
+    <div class="sp-modal">
+        <div class="sp-modal-header">
+            <h2 class="sp-modal-title" id="spModalTitle">Новый товар</h2>
+            <button class="sp-modal-close" id="spModalClose" type="button">×</button>
+        </div>
+
+        <form class="sp-form" id="spForm">
+            <input type="hidden" id="spProductId">
+
+            <div class="sp-form-group">
+                <label class="sp-form-label" for="spTitle">Название</label>
+                <input type="text" id="spTitle" class="sp-form-input"
+                       maxlength="500" required>
+            </div>
+
+            <div class="sp-form-group">
+                <label class="sp-form-label" for="spDescription">Описание</label>
+                <textarea id="spDescription" class="sp-form-textarea"
+                          placeholder="Описание товара…"></textarea>
+            </div>
+
+            <div class="sp-form-row">
+                <div class="sp-form-group">
+                    <label class="sp-form-label" for="spPrice">Цена, ₽</label>
+                    <input type="number" id="spPrice" class="sp-form-input"
+                           min="0" step="0.01" value="0">
+                </div>
+                <div class="sp-form-group">
+                    <label class="sp-form-label" for="spStock">На складе, шт.</label>
+                    <input type="number" id="spStock" class="sp-form-input"
+                           min="0" step="1" value="0">
+                </div>
+            </div>
+
+            <div class="sp-form-group">
+                <label class="sp-form-label" for="spImages">Изображения (URL через запятую)</label>
+                <input type="text" id="spImages" class="sp-form-input"
+                       placeholder="/static/images/placeholder.png, ...">
+                <div class="sp-form-hint">Список URL, разделённых запятой.</div>
+                <div class="sp-images-preview" id="spImagesPreview"></div>
+            </div>
+
+            <div class="sp-form-actions">
+                <button type="button" class="sp-btn-outline" id="spCancelBtn">Отмена</button>
+                <button type="submit" class="sp-btn-primary" id="spSaveBtn">
+                    Сохранить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="sp-toast" id="spToast"></div>
+
+<script>
+    // =====================================================
+    //  МОИ ТОВАРЫ — список из seller.products (Jinja),
+    //  сохранение/архив/удаление через /api
+    // =====================================================
+    (function () {
+        const tbody      = document.getElementById('spBody');
+        const emptyEl    = document.getElementById('spEmpty');
+        const searchForm = document.getElementById('spSearchForm');
+        const searchInput = document.getElementById('spSearchInput');
+        const addBtn     = document.getElementById('spAddBtn');
+        const toastEl    = document.getElementById('spToast');
+
+        const modalOverlay = document.getElementById('spModalOverlay');
+        const modalTitle   = document.getElementById('spModalTitle');
+        const modalClose   = document.getElementById('spModalClose');
+        const form         = document.getElementById('spForm');
+        const productIdEl  = document.getElementById('spProductId');
+        const titleEl      = document.getElementById('spTitle');
+        const descEl       = document.getElementById('spDescription');
+        const priceEl      = document.getElementById('spPrice');
+        const stockEl      = document.getElementById('spStock');
+        const imagesEl     = document.getElementById('spImages');
+        const imagesPrevEl = document.getElementById('spImagesPreview');
+        const saveBtn      = document.getElementById('spSaveBtn');
+        const cancelBtn    = document.getElementById('spCancelBtn');
+
+        // ---- Утилиты ----
+        const showToast = (message, type = 'success') => {
+            if (!toastEl) return;
+            toastEl.textContent = message;
+            toastEl.className = 'sp-toast show ' + type;
+            clearTimeout(toastEl._timeout);
+            toastEl._timeout = setTimeout(() => {
+                toastEl.className = 'sp-toast ' + type;
+            }, 3000);
+        };
+
+        const readCookie = (name) => {
+            const match = document.cookie.match(
+                new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
+            );
+            return match ? decodeURIComponent(match[1]) : '';
+        };
+        const getToken = () => readCookie('token') || '';
+
+        const postApi = async (payload) => {
+            const res = await fetch('/api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return res.json();
+        };
+
+        const updateImagesPreview = () => {
+            const raw = (imagesEl.value || '').split(',').map(s => s.trim()).filter(Boolean);
+            imagesPrevEl.innerHTML = raw.map(url =>
+                `<img src="${url.replace(/"/g, '&quot;')}" alt=""
+                      onerror="this.onerror=null;this.src='/static/images/placeholder.png'">`
+            ).join('');
+        };
+
+        imagesEl.addEventListener('input', updateImagesPreview);
+
+        // ---- Модалка ----
+        const openModal = (data = null) => {
+            if (data) {
+                modalTitle.textContent = 'Редактировать товар';
+                productIdEl.value = data.pid || '';
+                titleEl.value = data.title || '';
+                descEl.value = data.description || '';
+                priceEl.value = data.price || 0;
+                stockEl.value = data.stock || 0;
+                imagesEl.value = data.images || '';
+                updateImagesPreview();
+            } else {
+                modalTitle.textContent = 'Новый товар';
+                productIdEl.value = '';
+                form.reset();
+                priceEl.value = 0;
+                stockEl.value = 0;
+                imagesPrevEl.innerHTML = '';
+            }
+            modalOverlay.classList.add('active');
+            setTimeout(() => titleEl.focus(), 50);
+        };
+
+        const closeModal = () => {
+            modalOverlay.classList.remove('active');
+            form.reset();
+            productIdEl.value = '';
+            imagesPrevEl.innerHTML = '';
+        };
+
+        // ---- Сохранение ----
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const title = titleEl.value.trim();
+            if (!title) {
+                showToast('Введите название товара', 'error');
+                return;
+            }
+
+            const token = getToken();
+            if (!token) {
+                showToast('Войдите в аккаунт', 'error');
+                return;
+            }
+
+            const images = (imagesEl.value || '')
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const payload = {
+                mode: 'seller_product_save',
+                token: token,
+                pid: productIdEl.value ? Number(productIdEl.value) : null,
+                title: title,
+                description: (descEl.value || '').trim(),
+                price: Number(priceEl.value) || 0,
+                stock: Number(stockEl.value) || 0,
+                images: images
+            };
+
+            const original = saveBtn.textContent;
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Сохранение…';
+
+            try {
+                const data = await postApi(payload);
+
+                if (data && data.ok) {
+                    showToast('Товар сохранён', 'success');
+                    closeModal();
+                    setTimeout(() => location.reload(), 600);
+                } else {
+                    showToast('Не удалось сохранить товар', 'error');
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = original;
+                }
+            } catch (err) {
+                console.error('seller_product_save error:', err);
+                showToast('Ошибка сети', 'error');
+                saveBtn.disabled = false;
+                saveBtn.textContent = original;
+            }
+        });
+
+        // ---- Действия в таблице ----
+        const doAction = async (action, pid, btn) => {
+            const token = getToken();
+            if (!token) {
+                showToast('Войдите в аккаунт', 'error');
+                return;
+            }
+
+            if (action === 'edit') {
+                const tr = tbody ? tbody.querySelector(`tr[data-pid="${pid}"]`) : null;
+                if (!tr) return;
+                openModal({
+                    pid: tr.dataset.pid,
+                    title: tr.dataset.title,
+                    description: tr.dataset.description,
+                    price: tr.dataset.price,
+                    stock: tr.dataset.stock,
+                    images: tr.dataset.images
+                });
+                return;
+            }
+
+            if (action === 'archive') {
+                const original = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '…';
+                try {
+                    const data = await postApi({
+                        mode: 'seller_product_archive',
+                        token: token,
+                        pid: pid
+                    });
+                    if (data && data.ok) {
+                        showToast('Товар перемещён в архив', 'success');
+                        setTimeout(() => location.reload(), 500);
+                    } else {
+                        showToast('Не удалось архивировать', 'error');
+                        btn.disabled = false;
+                        btn.textContent = original;
+                    }
+                } catch (err) {
+                    console.error('seller_product_archive error:', err);
+                    showToast('Ошибка сети', 'error');
+                    btn.disabled = false;
+                    btn.textContent = original;
+                }
+                return;
+            }
+
+            if (action === 'delete') {
+                if (!confirm('Удалить товар? Действие необратимо.')) return;
+                const original = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '…';
+                try {
+                    const data = await postApi({
+                        mode: 'seller_product_delete',
+                        token: token,
+                        pid: pid
+                    });
+                    if (data && data.ok) {
+                        showToast('Товар удалён', 'success');
+                        const tr = tbody ? tbody.querySelector(`tr[data-pid="${pid}"]`) : null;
+                        if (tr) tr.remove();
+                    } else {
+                        showToast('Не удалось удалить товар', 'error');
+                        btn.disabled = false;
+                        btn.textContent = original;
+                    }
+                } catch (err) {
+                    console.error('seller_product_delete error:', err);
+                    showToast('Ошибка сети', 'error');
+                    btn.disabled = false;
+                    btn.textContent = original;
+                }
+            }
+        };
+
+        if (tbody) {
+            tbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('.sp-btn');
+                if (!btn) return;
+                const action = btn.dataset.action;
+                const pid = Number(btn.dataset.pid);
+                if (!action || !pid) return;
+                doAction(action, pid, btn);
+            });
+        }
+
+        // ---- Фильтры (клиентские, по data-status) ----
+        document.querySelectorAll('.sp-chip[data-status]').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.sp-chip[data-status]').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                const st = chip.dataset.status || '';
+                const rows = tbody ? tbody.querySelectorAll('tr') : [];
+                rows.forEach(tr => {
+                    tr.style.display = (!st || tr.dataset.status === st) ? '' : 'none';
+                });
+            });
+        });
+
+        // ---- Поиск (клиентский, по title) ----
+        if (searchForm) {
+            searchForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const q = (searchInput.value || '').trim().toLowerCase();
+                const rows = tbody ? tbody.querySelectorAll('tr') : [];
+                rows.forEach(tr => {
+                    const t = (tr.dataset.title || '').toLowerCase();
+                    tr.style.display = (!q || t.includes(q)) ? '' : 'none';
+                });
+            });
+        }
+
+        // ---- Модалка: открытие/закрытие ----
+        addBtn.addEventListener('click', () => openModal());
+        modalClose.addEventListener('click', closeModal);
+        cancelBtn.addEventListener('click', closeModal);
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modalOverlay.classList.contains('active')) closeModal();
+        });
+    })();
+</script>
+{% endblock %}

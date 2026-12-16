@@ -65,4 +65,13 @@
   <data name="ShowLoading" xml:space="preserve"><value>Show loading</value></data>
   <data name="ShowError" xml:space="preserve"><value>Show error</value></data>
   <data name="ShowEmpty" xml:space="preserve"><value>Show empty state</value></data>
+  <data name="ProductTitle" xml:space="preserve"><value>Product</value></data>
+  <data name="Address" xml:space="preserve"><value>Address</value></data>
+  <data name="OpenStore" xml:space="preserve"><value>Open store</value></data>
+  <data name="StoreProducts" xml:space="preserve"><value>Store products</value></data>
+  <data name="Greeting" xml:space="preserve"><value>Hello, {0}!</value></data>
+  <data name="SectionCategories" xml:space="preserve"><value>Categories</value></data>
+  <data name="SectionPopular" xml:space="preserve"><value>Popular</value></data>
+  <data name="SectionNew" xml:space="preserve"><value>New arrivals</value></data>
+  <data name="SectionRecommended" xml:space="preserve"><value>Recommended</value></data>
 </root>

@@ -5,13 +5,16 @@ public enum ProductSort
     Default,
     PriceAscending,
     PriceDescending,
-    Popularity
+    Popularity,
+    Newest
 }
 
 public record ProductQuery
 {
     public string Search { get; init; } = "";
     public int? CategoryId { get; init; }
+    public int? StoreId { get; init; }
+    public bool OnlyFeatured { get; init; }
     public decimal? MinPrice { get; init; }
     public decimal? MaxPrice { get; init; }
     public ProductSort Sort { get; init; }

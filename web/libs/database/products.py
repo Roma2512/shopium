@@ -319,7 +319,7 @@ def last_product(seller_id=None):
 # Заказы (Order / OrderItem)
 # =========================
 
-def add_order(uid, items):
+def add_order(uid, address, items):
     """items = [{"product_id": int, "quantity": int}, ...]"""
     session = SESSION()
     try:
@@ -346,7 +346,7 @@ def add_order(uid, items):
                 "price": price,
             })
 
-        order = Order(uid=uid, status="created", total=total)
+        order = Order(uid=uid, status="created", total=total, address=address)
         session.add(order)
         session.flush()
 

@@ -1,0 +1,582 @@
+{% extends "index.html" %}
+
+{% block title %}Мой магазин{% endblock %}
+
+{% block head %}
+<style>
+    .shop-page {
+        width: 100%;
+        margin: 32px 0;
+        padding: 0 28px;
+        box-sizing: border-box;
+    }
+
+    .shop-container {
+        width: 100%;
+        margin: 0;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 16px;
+        padding: 28px;
+        box-sizing: border-box;
+    }
+
+    .shop-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+
+    .shop-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .shop-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-pending { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .status-active  { background: rgba(46, 204, 113, .15); color: #27ae60; }
+    .status-blocked { background: rgba(231, 76, 60, .15); color: #c0392b; }
+
+    .shop-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 20px;
+    }
+
+    .notice-pending {
+        background: rgba(245, 158, 11, .1);
+        border: 1px solid rgba(245, 158, 11, .25);
+        color: #92400e;
+    }
+
+    .notice-blocked {
+        background: rgba(231, 76, 60, .1);
+        border: 1px solid rgba(231, 76, 60, .25);
+        color: #991b1b;
+    }
+
+    .notice-icon {
+        font-size: 18px;
+        line-height: 1;
+        flex-shrink: 0;
+    }
+
+    .shop-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 10px;
+        font-size: 14px;
+        color: var(--primary);
+        box-sizing: border-box;
+        outline: none;
+        transition: border-color .15s, box-shadow .15s;
+        background: #fff;
+    }
+
+    .form-input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(29, 53, 87, .08);
+    }
+
+    .form-input:disabled {
+        background: var(--global);
+        color: var(--global-dark);
+        cursor: not-allowed;
+    }
+
+    .form-hint {
+        font-size: 12px;
+        color: var(--global-dark);
+    }
+
+    .avatar-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+
+    .avatar-preview {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--global);
+        border: 2px solid var(--global);
+        box-shadow: 0 0 0 1px rgba(16, 24, 40, .06);
+        flex-shrink: 0;
+    }
+
+    .avatar-upload {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+        background: #fff;
+    }
+
+    .avatar-upload:hover {
+        border-color: var(--primary);
+        background: rgba(29, 53, 87, .04);
+    }
+
+    .avatar-upload input[type="file"] {
+        display: none;
+    }
+
+    .avatar-upload.disabled {
+        opacity: .5;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+    }
+
+    .btn {
+        padding: 10px 22px;
+        border: none;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .15s, opacity .15s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: #142943;
+    }
+
+    .btn-outline {
+        background: #fff;
+        color: var(--primary);
+        border: 1px solid rgba(16, 24, 40, .12);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+        border-color: var(--primary);
+    }
+
+    .shop-toast {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        padding: 14px 22px;
+        background: var(--primary);
+        color: #fff;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
+        z-index: 1000;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: opacity .2s, transform .2s;
+        pointer-events: none;
+        max-width: 320px;
+    }
+
+    .shop-toast.show { opacity: 1; transform: translateY(0); }
+    .shop-toast.success { background: #27ae60; }
+    .shop-toast.error   { background: #c0392b; }
+
+    @media (max-width: 640px) {
+        .shop-page {
+            padding: 0 14px;
+            margin: 20px 0;
+        }
+        .shop-container {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block body %}
+{% set seller = user.seller if user and user.seller else None %}
+{% set status = seller.status if seller else 'none' %}
+
+<div class="shop-page">
+    <div class="shop-container">
+
+        {% if not seller %}
+            {# ================== ФОРМА СОЗДАНИЯ ================== #}
+            <div class="shop-header">
+                <h1 class="shop-title">Создать магазин</h1>
+            </div>
+
+            <form class="shop-form" id="shopForm"
+                  data-mode="create"
+                  data-seller-id="">
+                <div class="form-group">
+                    <label class="form-label" for="storeName">Название магазина</label>
+                    <input type="text" id="storeName" class="form-input"
+                           placeholder="Например, Best Shop"
+                           maxlength="255" required>
+                    <div class="form-hint">После создания магазин отправится на модерацию.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Аватар магазина</label>
+                    <div class="avatar-row">
+                        <img class="avatar-preview" id="avatarPreview"
+                             src="/static/images/placeholder.png"
+                             alt=""
+                             onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+                        <label class="avatar-upload disabled" id="avatarUploadLabel">
+                            <span>📷 Загрузить фото</span>
+                            <input type="file" id="avatarFile" accept="image/*" disabled>
+                        </label>
+                    </div>
+                    <div class="form-hint">Сначала создайте магазин — затем можно будет загрузить аватар.</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="shopSubmitBtn">
+                        Создать магазин
+                    </button>
+                </div>
+            </form>
+
+        {% else %}
+            {# ================== РЕДАКТОР / ЗАБЛОКИРОВАННАЯ ФОРМА ================== #}
+            {% set is_active = status == 'active' %}
+            {% set is_pending = status == 'pending' %}
+            {% set is_blocked = status == 'blocked' %}
+            {% set disabled = not is_active %}
+
+            <div class="shop-header">
+                <h1 class="shop-title">{{ seller.store_name or 'Мой магазин' }}</h1>
+                <span class="shop-status status-{{ status }}">
+                    {% if status == 'pending' %}На модерации
+                    {% elif status == 'active' %}Активен
+                    {% elif status == 'blocked' %}Заблокирован
+                    {% else %}{{ status }}{% endif %}
+                </span>
+            </div>
+
+            {% if is_pending %}
+            <div class="shop-notice notice-pending">
+                <div>
+                    <strong>Магазин на модерации.</strong><br>
+                    Пока администратор не одобрит магазин, редактирование недоступно.
+                </div>
+            </div>
+            {% elif is_blocked %}
+            <div class="shop-notice notice-blocked">
+                <span class="notice-icon">🚫</span>
+                <div>
+                    <strong>Магазин заблокирован.</strong><br>
+                    Обратитесь к администратору, чтобы восстановить доступ.
+                </div>
+            </div>
+            {% endif %}
+
+            <form class="shop-form" id="shopForm"
+                  data-mode="update"
+                  data-seller-id="{{ seller.id }}">
+                <div class="form-group">
+                    <label class="form-label" for="storeName">Название магазина</label>
+                    <input type="text" id="storeName" class="form-input"
+                           value="{{ seller.store_name or '' }}"
+                           maxlength="255"
+                           {{ 'disabled' if disabled }}>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Аватар магазина</label>
+                    <div class="avatar-row">
+                        <img class="avatar-preview" id="avatarPreview"
+                             src="/avatar/{{ seller.avatar or 'default.png' }}"
+                             alt=""
+                             onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+                        <label class="avatar-upload {{ 'disabled' if disabled }}">
+                            <span>📷 Загрузить фото</span>
+                            <input type="file" id="avatarFile" accept="image/*"
+                                   {{ 'disabled' if disabled }}>
+                        </label>
+                    </div>
+                    <div class="form-hint">PNG, JPG, WEBP. До 5 МБ.</div>
+                </div>
+
+                {% if is_active %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="shopSubmitBtn">
+                        Сохранить изменения
+                    </button>
+                    <a href="/panel/products" class="btn btn-outline">
+                        📦 Редактировать товары
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        {% endif %}
+
+    </div>
+</div>
+
+<div class="shop-toast" id="shopToast"></div>
+
+<script>
+    // =====================================================
+    //  МОЙ МАГАЗИН — создание/обновление + отдельный seller_avatar
+    // =====================================================
+    (function () {
+        const form = document.getElementById('shopForm');
+        const toastEl = document.getElementById('shopToast');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarFile = document.getElementById('avatarFile');
+        const submitBtn = document.getElementById('shopSubmitBtn');
+
+        if (!form) return;
+
+        const MODE = form.dataset.mode;           // 'create' | 'update'
+        const SELLER_ID = form.dataset.sellerId;  // '' для создания
+
+        let avatarBase64 = null;   // data:image/...;base64,...
+        let avatarChanged = false; // был ли выбран новый файл
+
+        // ---- Утилиты ----
+        const showToast = (message, type = 'success') => {
+            if (!toastEl) return;
+            toastEl.textContent = message;
+            toastEl.className = 'shop-toast show ' + type;
+            clearTimeout(toastEl._timeout);
+            toastEl._timeout = setTimeout(() => {
+                toastEl.className = 'shop-toast ' + type;
+            }, 3000);
+        };
+
+        const readCookie = (name) => {
+            const match = document.cookie.match(
+                new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
+            );
+            return match ? decodeURIComponent(match[1]) : '';
+        };
+        const getToken = () => readCookie('token') || '';
+
+        const postApi = async (payload) => {
+            const res = await fetch('/api', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            return res.json();
+        };
+
+        // ---- Загрузка файла → base64 ----
+        if (avatarFile) {
+            // В режиме создания аватар нельзя выбрать — поле disabled
+            if (MODE === 'create') {
+                avatarFile.disabled = true;
+            }
+
+            avatarFile.addEventListener('change', () => {
+                if (MODE === 'create') {
+                    showToast('Сначала создайте магазин', 'error');
+                    avatarFile.value = '';
+                    return;
+                }
+
+                const file = avatarFile.files && avatarFile.files[0];
+                if (!file) return;
+
+                if (!file.type.startsWith('image/')) {
+                    showToast('Выберите изображение', 'error');
+                    avatarFile.value = '';
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast('Файл больше 5 МБ', 'error');
+                    avatarFile.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = () => {
+                    avatarBase64 = reader.result;
+                    avatarChanged = true;
+                    if (avatarPreview) avatarPreview.src = avatarBase64;
+                };
+                reader.onerror = () => {
+                    showToast('Не удалось прочитать файл', 'error');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ---- Отправка аватара отдельным запросом ----
+        const uploadAvatar = async (sellerId, token) => {
+            if (!avatarChanged || !avatarBase64) return true;
+
+            try {
+                const data = await postApi({
+                    mode: 'seller_avatar',
+                    token: token,
+                    sid: Number(sellerId),
+                    avatar_base64: avatarBase64
+                });
+                return !!(data && data.ok);
+            } catch (err) {
+                console.error('seller_avatar error:', err);
+                return false;
+            }
+        };
+
+        // ---- Отправка формы ----
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const nameEl = document.getElementById('storeName');
+            const store_name = (nameEl && nameEl.value || '').trim();
+
+            if (!store_name) {
+                showToast('Введите название магазина', 'error');
+                return;
+            }
+
+            const token = getToken();
+            if (!token) {
+                showToast('Войдите в аккаунт', 'error');
+                return;
+            }
+
+            const original = submitBtn ? submitBtn.textContent : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = MODE === 'create' ? 'Создание…' : 'Сохранение…';
+            }
+
+            try {
+                // 1) Создание или обновление магазина (без аватара)
+                const payload = {
+                    mode: MODE === 'create' ? 'seller_create' : 'seller_update',
+                    token: token,
+                    store_name: store_name
+                };
+                if (MODE === 'update' && SELLER_ID) {
+                    payload.sid = Number(SELLER_ID);
+                }
+
+                const data = await postApi(payload);
+
+                if (!data || !data.ok) {
+                    showToast('Не удалось сохранить магазин', 'error');
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = original;
+                    }
+                    return;
+                }
+
+                // 2) Если выбран новый аватар — отправляем отдельно
+                let sellerId = MODE === 'update' ? SELLER_ID : (data.seller && data.seller.id);
+
+                if (avatarChanged && avatarBase64) {
+                    if (!sellerId) {
+                        showToast('Магазин создан, но не удалось получить его ID', 'error');
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = original;
+                        }
+                        return;
+                    }
+
+                    if (submitBtn) submitBtn.textContent = 'Загрузка фото…';
+                    const okAvatar = await uploadAvatar(sellerId, token);
+                    if (!okAvatar) {
+                        showToast('Магазин сохранён, но аватар загрузить не удалось', 'error');
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            submitBtn.textContent = original;
+                        }
+                        return;
+                    }
+                }
+
+                showToast(
+                    MODE === 'create'
+                        ? 'Магазин создан и отправлен на модерацию'
+                        : 'Магазин обновлён',
+                    'success'
+                );
+                setTimeout(() => location.reload(), 800);
+            } catch (err) {
+                console.error('seller save error:', err);
+                showToast('Ошибка сети', 'error');
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = original;
+                }
+            }
+        });
+    })();
+</script>
+{% endblock %}

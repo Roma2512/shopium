@@ -153,7 +153,7 @@ def remove_user(user_id):
 # Продавцы (Seller)
 # =========================
 
-def add_seller(uid, store_name, avatar=None, status="pending"):
+def add_seller(uid, store_name, avatar="", status="pending"):
     session = SESSION()
     try:
         if session.query(Seller).filter_by(uid=uid).first():
@@ -221,7 +221,8 @@ def get_sellers(limit=-1, offset=0):
 
 def update_seller(seller_id, store_name=None, status=None, avatar=None):
     session = SESSION()
-    try:
+    if True:
+    #try:
         seller = session.query(Seller).filter_by(id=seller_id).first()
         if not seller:
             return False
@@ -233,11 +234,11 @@ def update_seller(seller_id, store_name=None, status=None, avatar=None):
             seller.avatar = avatar
         session.commit()
         return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
+    #except Exception:
+    #    session.rollback()
+    #    return False
+    #finally:
+    #    session.close()
 
 
 def remove_seller(seller_id):

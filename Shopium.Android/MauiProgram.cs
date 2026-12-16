@@ -12,7 +12,7 @@ namespace Shopium;
 
 public static class MauiProgram
 {
-    // переключалка заглушек у клода спросил, крч ток тут менять надо
+    // Единственный переключатель заглушек. В релизе они выключены.
 #if DEBUG
     private static readonly bool UseMocks = true;
 #else
@@ -61,8 +61,11 @@ public static class MauiProgram
         .AddTransient<LoginPage>().AddTransient<LoginViewModel>()
         .AddTransient<CustomerRegisterPage>().AddTransient<CustomerRegisterViewModel>()
         .AddTransient<SellerRegisterPage>().AddTransient<SellerRegisterViewModel>()
+        .AddTransient<HomePage>().AddTransient<HomeViewModel>()
         .AddTransient<CatalogPage>().AddTransient<CatalogViewModel>()
         .AddTransient<CategoryPage>().AddTransient<CategoryViewModel>()
+        .AddTransient<ProductDetailsPage>().AddTransient<ProductDetailsViewModel>()
+        .AddTransient<StorePage>().AddTransient<StoreViewModel>()
         .AddTransient<ProfilePage>().AddTransient<ProfileViewModel>()
         .AddTransient<SellerDashboardPage>().AddTransient<SellerDashboardViewModel>()
         .AddTransient<StatesDemoPage>();

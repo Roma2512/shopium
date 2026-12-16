@@ -43,6 +43,9 @@ public class MockDatabase
         AddProduct(office, 4, "Подставка для ноутбука", "Алюминиевая, складная", 27.90m, 8, 30);
         AddProduct(office, 4, "Сетевой фильтр", "Пять розеток, два порта USB", 19.90m, 25, 44);
 
+        foreach (var id in new[] { 2, 6, 10, 13 })
+            Products[id - 1].IsFeatured = true;
+
         AddProduct(office, 4, "Органайзер", "Ещё не опубликован", 12m, 10, 0, ProductStatus.Draft);
     }
 

@@ -65,4 +65,13 @@
   <data name="ShowLoading" xml:space="preserve"><value>Näytä lataus</value></data>
   <data name="ShowError" xml:space="preserve"><value>Näytä virhe</value></data>
   <data name="ShowEmpty" xml:space="preserve"><value>Näytä tyhjä lista</value></data>
+  <data name="ProductTitle" xml:space="preserve"><value>Tuote</value></data>
+  <data name="Address" xml:space="preserve"><value>Osoite</value></data>
+  <data name="OpenStore" xml:space="preserve"><value>Avaa kauppa</value></data>
+  <data name="StoreProducts" xml:space="preserve"><value>Kaupan tuotteet</value></data>
+  <data name="Greeting" xml:space="preserve"><value>Hei, {0}!</value></data>
+  <data name="SectionCategories" xml:space="preserve"><value>Kategoriat</value></data>
+  <data name="SectionPopular" xml:space="preserve"><value>Suosituimmat</value></data>
+  <data name="SectionNew" xml:space="preserve"><value>Uutuudet</value></data>
+  <data name="SectionRecommended" xml:space="preserve"><value>Suosittelemme</value></data>
 </root>
