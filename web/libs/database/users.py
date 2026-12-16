@@ -1,4 +1,6 @@
-from sqlalchemy import or_
+import re
+
+from sqlalchemy import and_, case, desc, func, or_
 from sqlalchemy.orm import selectinload
 
 from .forms import *
@@ -101,6 +103,85 @@ def get_users(limit=-1, offset=0):
         users = query.all()
         for u in users:
             session.expunge(u)
+        return users
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
+def search_user(prompt: str, role=None, limit: int = -1, offset: int = 0):
+    session = SESSION()
+    try:
+        if not prompt or not prompt.strip():
+            query = session.query(User)
+            if role is not None:
+                query = query.filter(User.role == role)
+            if limit > 0:
+                query = query.limit(limit)
+            if offset > 0:
+                query = query.offset(offset)
+            users = query.all()
+            for u in users:
+                session.expunge(u)
+            return users
+
+        cleaned_prompt = prompt.strip()
+
+        # поиск по ID: "#5" или "№5"
+        id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
+        if id_match:
+            user_id = int(id_match.group(1))
+            query = session.query(User).filter(User.id == user_id)
+            if role is not None:
+                query = query.filter(User.role == role)
+            user = query.first()
+            if user:
+                session.expunge(user)
+                return [user]
+            return []
+
+        keywords = [kw.strip().lower() for kw in cleaned_prompt.split() if kw.strip()]
+
+        conditions = []
+        score_parts = []
+
+        for keyword in keywords:
+            pattern = f"%{keyword}%"
+            cond = or_(
+                func.lower(User.username).like(pattern),
+                func.lower(User.email).like(pattern),
+                func.lower(User.role).like(pattern),
+            )
+            conditions.append(cond)
+            score_parts.append(case((func.lower(User.username).like(pattern), 10), else_=0))
+            score_parts.append(case((func.lower(User.email).like(pattern), 6), else_=0))
+            score_parts.append(case((func.lower(User.role).like(pattern), 2), else_=0))
+
+        final_filter = and_(*conditions) if conditions else True
+        relevance = sum(score_parts)
+
+        query = session.query(
+            User,
+            relevance.label("relevance_score"),
+        ).filter(final_filter)
+
+        if role is not None:
+            query = query.filter(User.role == role)
+
+        query = query.order_by(desc("relevance_score"))
+
+        if limit > 0:
+            query = query.limit(limit)
+        if offset > 0:
+            query = query.offset(offset)
+
+        results = query.all()
+
+        users = []
+        for user, _score in results:
+            session.expunge(user)
+            users.append(user)
         return users
     except Exception:
         return []
@@ -212,6 +293,83 @@ def get_sellers(limit=-1, offset=0):
         sellers = query.all()
         for s in sellers:
             session.expunge(s)
+        return sellers
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
+def search_seller(prompt: str, status=None, limit: int = -1, offset: int = 0):
+    session = SESSION()
+    try:
+        if not prompt or not prompt.strip():
+            query = session.query(Seller)
+            if status is not None:
+                query = query.filter(Seller.status == status)
+            if limit > 0:
+                query = query.limit(limit)
+            if offset > 0:
+                query = query.offset(offset)
+            sellers = query.all()
+            for s in sellers:
+                session.expunge(s)
+            return sellers
+
+        cleaned_prompt = prompt.strip()
+
+        # поиск по ID: "#5" или "№5"
+        id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
+        if id_match:
+            seller_id = int(id_match.group(1))
+            query = session.query(Seller).filter(Seller.id == seller_id)
+            if status is not None:
+                query = query.filter(Seller.status == status)
+            seller = query.first()
+            if seller:
+                session.expunge(seller)
+                return [seller]
+            return []
+
+        keywords = [kw.strip().lower() for kw in cleaned_prompt.split() if kw.strip()]
+
+        conditions = []
+        score_parts = []
+
+        for keyword in keywords:
+            pattern = f"%{keyword}%"
+            cond = or_(
+                func.lower(Seller.store_name).like(pattern),
+                func.lower(Seller.status).like(pattern),
+            )
+            conditions.append(cond)
+            score_parts.append(case((func.lower(Seller.store_name).like(pattern), 10), else_=0))
+            score_parts.append(case((func.lower(Seller.status).like(pattern), 2), else_=0))
+
+        final_filter = and_(*conditions) if conditions else True
+        relevance = sum(score_parts)
+
+        query = session.query(
+            Seller,
+            relevance.label("relevance_score"),
+        ).filter(final_filter)
+
+        if status is not None:
+            query = query.filter(Seller.status == status)
+
+        query = query.order_by(desc("relevance_score"))
+
+        if limit > 0:
+            query = query.limit(limit)
+        if offset > 0:
+            query = query.offset(offset)
+
+        results = query.all()
+
+        sellers = []
+        for seller, _score in results:
+            session.expunge(seller)
+            sellers.append(seller)
         return sellers
     except Exception:
         return []

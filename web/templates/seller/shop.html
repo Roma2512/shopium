@@ -306,7 +306,6 @@
             </form>
 
         {% else %}
-            {# ================== РЕДАКТОР / ЗАБЛОКИРОВАННАЯ ФОРМА ================== #}
             {% set is_active = status == 'active' %}
             {% set is_pending = status == 'pending' %}
             {% set is_blocked = status == 'blocked' %}
@@ -371,7 +370,7 @@
                     <button type="submit" class="btn btn-primary" id="shopSubmitBtn">
                         Сохранить изменения
                     </button>
-                    <a href="/panel/products" class="btn btn-outline">
+                    <a href="/shop/products" class="btn btn-outline">
                         📦 Редактировать товары
                     </a>
                 </div>
@@ -481,7 +480,7 @@
                     mode: 'seller_avatar',
                     token: token,
                     sid: Number(sellerId),
-                    avatar_base64: avatarBase64
+                    avatar: avatarBase64
                 });
                 return !!(data && data.ok);
             } catch (err) {

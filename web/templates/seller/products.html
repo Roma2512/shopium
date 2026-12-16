@@ -34,6 +34,133 @@
         flex-wrap: wrap;
     }
 
+    .sp-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: nowrap;
+        width: min(480px, 100%);
+    }
+
+    .sp-toolbar .sp-search {
+        flex: 1 1 auto;
+        width: auto;
+        min-width: 0;
+    }
+
+    .sp-toolbar .sp-btn-primary {
+        flex-shrink: 0;
+    }
+
+    /* ===== Профиль магазина ===== */
+    .sp-shop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 16px;
+        padding: 16px 20px;
+        margin-bottom: 20px;
+        box-sizing: border-box;
+    }
+
+    .sp-shop-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+    }
+
+    .sp-shop-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--global);
+        border: 2px solid var(--global);
+        box-shadow: 0 0 0 1px rgba(16, 24, 40, .06);
+        flex-shrink: 0;
+    }
+
+    .sp-shop-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sp-shop-meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+    }
+
+    .sp-shop-link {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--global-dark);
+        text-decoration: none;
+    }
+
+    .sp-shop-link:hover {
+        color: var(--primary);
+        text-decoration: underline;
+    }
+
+    .sp-shop-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .sp-btn-link {
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* ===== Блокировка страницы ===== */
+    .sp-lock {
+        background: #fff;
+        border: 1px solid rgba(16, 24, 40, .06);
+        border-radius: 16px;
+        padding: 56px 24px;
+        text-align: center;
+    }
+
+    .sp-lock-icon {
+        font-size: 42px;
+        line-height: 1;
+        margin-bottom: 14px;
+    }
+
+    .sp-lock-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0 0 8px;
+    }
+
+    .sp-lock-text {
+        max-width: 460px;
+        margin: 0 auto 20px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--global-dark);
+    }
+
+    .sp-status-pending  { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .sp-status-blocked  { background: rgba(231, 76, 60, .15); color: #c0392b; }
+    .sp-status-none     { background: rgba(16, 24, 40, .08); color: var(--global-dark); }
+
     .sp-search {
         display: flex;
         align-items: center;
@@ -406,19 +533,128 @@
 
     .sp-btn-outline:hover { border-color: var(--primary); }
 
+    .sp-image-upload {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: 1px solid rgba(16, 24, 40, .12);
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--primary);
+        cursor: pointer;
+        transition: border-color .15s, background .15s, opacity .15s;
+        background: #fff;
+    }
+
+    .sp-image-upload:hover {
+        border-color: var(--primary);
+        background: rgba(29, 53, 87, .04);
+    }
+
+    .sp-image-upload.disabled {
+        opacity: .5;
+        pointer-events: none;
+        cursor: not-allowed;
+    }
+
+    .sp-image-upload input[type="file"] {
+        display: none;
+    }
+
+    .sp-images-drop {
+        border: 2px dashed rgba(16, 24, 40, .12);
+        border-radius: 12px;
+        padding: 12px;
+        background: #fff;
+        transition: border-color .15s, background .15s;
+    }
+
+    .sp-images-drop.dragover {
+        border-color: var(--primary);
+        background: rgba(29, 53, 87, .04);
+    }
+
+    .sp-images-drop-empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 72px;
+        font-size: 13px;
+        color: var(--global-dark);
+        text-align: center;
+    }
+
     .sp-images-preview {
         display: flex;
         gap: 8px;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 8px 8px 4px 0;
+        scrollbar-width: thin;
     }
 
-    .sp-images-preview img {
-        width: 56px;
-        height: 56px;
+    .sp-images-preview::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .sp-images-preview::-webkit-scrollbar-thumb {
+        background: rgba(16, 24, 40, .18);
+        border-radius: 4px;
+    }
+
+    .sp-images-preview::-webkit-scrollbar-track {
+        background: rgba(16, 24, 40, .04);
+        border-radius: 4px;
+    }
+
+    .sp-image-item {
+        position: relative;
+        width: 72px;
+        height: 72px;
+        flex-shrink: 0;
+    }
+
+    .sp-image-item img {
+        width: 72px;
+        height: 72px;
         border-radius: 8px;
         object-fit: cover;
         background: var(--global);
         border: 1px solid rgba(16, 24, 40, .06);
+        display: block;
+    }
+
+    .sp-images-upload-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .sp-image-remove {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        width: 20px;
+        height: 20px;
+        border: none;
+        border-radius: 50%;
+        background: #c0392b;
+        color: #fff;
+        font-size: 12px;
+        line-height: 1;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+    }
+
+    .sp-image-remove:hover {
+        background: #a93226;
     }
 
     @media (max-width: 900px) {
@@ -440,14 +676,54 @@
 {% block menu %}{% endblock %}
 
 {% block body %}
+{% set shop = seller if seller else (user.seller if user else None) %}
 {% set products = seller.products if seller and seller.products else [] %}
+{% set shop_status = shop.status if shop else 'none' %}
+{% set is_pending = shop and shop_status == 'pending' %}
 
 <div class="sp-page">
+
+    {% if shop %}
+    <div class="sp-shop">
+        <div class="sp-shop-info">
+            <img class="sp-shop-avatar"
+                 src="/avatar/{{ shop.avatar or 'default.png' }}"
+                 alt=""
+                 onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+            <div style="min-width:0">
+                <div class="sp-shop-name">{{ shop.store_name or 'Мой магазин' }}</div>
+                <div class="sp-shop-meta">
+                    <span class="sp-status sp-status-{{ shop_status }}">
+                        {% if shop_status == 'pending' %}На модерации
+                        {% elif shop_status == 'active' %}Активен
+                        {% elif shop_status == 'blocked' %}Заблокирован
+                        {% else %}{{ shop_status }}{% endif %}
+                    </span>
+                    <a class="sp-shop-link" href="/seller/{{ shop.id }}">Профиль магазина</a>
+                </div>
+            </div>
+        </div>
+        <div class="sp-shop-actions">
+            <a class="sp-btn-primary sp-btn-link" href="/shop/shop">Редактировать магазин</a>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if is_pending %}
+    <div class="sp-lock">
+        <div class="sp-lock-icon">🔒</div>
+        <h2 class="sp-lock-title">Магазин на модерации</h2>
+        <p class="sp-lock-text">
+            Пока администратор не одобрит магазин, управление товарами недоступно.
+        </p>
+        <a class="sp-btn-outline sp-btn-link" href="/shop/shop">Профиль магазина</a>
+    </div>
+    {% else %}
 
     <div class="sp-header">
         <h1 class="sp-title">Мои товары</h1>
 
-        <div class="sp-actions">
+        <div class="sp-actions sp-toolbar">
             <form class="sp-search" id="spSearchForm">
                 <input type="text" id="spSearchInput"
                        placeholder="Поиск по названию…"
@@ -534,8 +810,11 @@
     </div>
     {% endif %}
 
+    {% endif %}
+
 </div>
 
+{% if not is_pending %}
 <!-- ===== Модалка создания/редактирования ===== -->
 <div class="sp-modal-overlay" id="spModalOverlay">
     <div class="sp-modal">
@@ -573,11 +852,23 @@
             </div>
 
             <div class="sp-form-group">
-                <label class="sp-form-label" for="spImages">Изображения (URL через запятую)</label>
-                <input type="text" id="spImages" class="sp-form-input"
-                       placeholder="/static/images/placeholder.png, ...">
-                <div class="sp-form-hint">Список URL, разделённых запятой.</div>
-                <div class="sp-images-preview" id="spImagesPreview"></div>
+                <label class="sp-form-label">Изображения</label>
+                <input type="hidden" id="spImages">
+                <div class="sp-images-drop" id="spImagesDrop">
+                    <div class="sp-images-drop-empty" id="spImagesDropEmpty">
+                        Перетащите изображения сюда
+                    </div>
+                    <div class="sp-images-preview" id="spImagesPreview"></div>
+                </div>
+                <div class="sp-images-upload-row">
+                    <label class="sp-image-upload" id="spImageUploadLabel">
+                        <span>📷 Выбрать файлы</span>
+                        <input type="file" id="spImageFile" accept="image/*" multiple>
+                    </label>
+                    <span class="sp-form-hint" id="spImageUploadHint">
+                        PNG, JPG, WEBP. До 5 МБ.
+                    </span>
+                </div>
             </div>
 
             <div class="sp-form-actions">
@@ -616,8 +907,17 @@
         const stockEl      = document.getElementById('spStock');
         const imagesEl     = document.getElementById('spImages');
         const imagesPrevEl = document.getElementById('spImagesPreview');
+        const imagesDropEl = document.getElementById('spImagesDrop');
+        const imagesDropEmptyEl = document.getElementById('spImagesDropEmpty');
+        const imageFileEl  = document.getElementById('spImageFile');
+        const imageUploadLabel = document.getElementById('spImageUploadLabel');
+        const imageUploadHint  = document.getElementById('spImageUploadHint');
         const saveBtn      = document.getElementById('spSaveBtn');
         const cancelBtn    = document.getElementById('spCancelBtn');
+
+        const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+        const uploadedImages = new Set(); // загруженные в этой сессии (ещё не сохранённые)
+        let uploadingImages = false;
 
         // ---- Утилиты ----
         const showToast = (message, type = 'success') => {
@@ -647,18 +947,165 @@
             return res.json();
         };
 
+        const getImageList = () => (imagesEl.value || '')
+            .split(',')
+            .map(s => s.trim())
+            .filter(Boolean);
+
         const updateImagesPreview = () => {
-            const raw = (imagesEl.value || '').split(',').map(s => s.trim()).filter(Boolean);
-            imagesPrevEl.innerHTML = raw.map(url =>
-                `<img src="${url.replace(/"/g, '&quot;')}" alt=""
-                      onerror="this.onerror=null;this.src='/static/images/placeholder.png'">`
+            const raw = getImageList();
+            if (imagesDropEmptyEl) {
+                imagesDropEmptyEl.style.display = raw.length ? 'none' : 'flex';
+            }
+            imagesPrevEl.style.display = raw.length ? 'flex' : 'none';
+            imagesPrevEl.innerHTML = raw.map((url, index) => `
+                <div class="sp-image-item">
+                    <img src="${url.replace(/"/g, '&quot;')}" alt=""
+                         onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+                    <button type="button" class="sp-image-remove"
+                            data-index="${index}" aria-label="Удалить">×</button>
+                </div>`
             ).join('');
         };
 
-        imagesEl.addEventListener('input', updateImagesPreview);
+        const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error('read error'));
+            reader.readAsDataURL(file);
+        });
+
+        const uploadProductImage = async (file, token) => {
+            const imageBase64 = await readFileAsDataURL(file);
+            const data = await postApi({
+                mode: 'product_image',
+                token: token,
+                pid: productIdEl.value ? Number(productIdEl.value) : null,
+                image: imageBase64
+            });
+            if (!data || !data.ok) return '';
+            return data.image || data.url || '';
+        };
+
+        const deleteProductImage = async (image, token) => {
+            try {
+                const data = await postApi({
+                    mode: 'seller_product_image_delete',
+                    token: token,
+                    image: image
+                });
+                return !!(data && data.ok);
+            } catch (err) {
+                console.error('seller_product_image_delete error:', err);
+                return false;
+            }
+        };
+
+        imagesPrevEl.addEventListener('click', async (e) => {
+            const btn = e.target.closest('.sp-image-remove');
+            if (!btn) return;
+            const index = Number(btn.dataset.index);
+            const list = getImageList();
+            if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
+            const [removed] = list.splice(index, 1);
+            imagesEl.value = list.join(', ');
+            updateImagesPreview();
+
+            if (removed && uploadedImages.has(removed)) {
+                uploadedImages.delete(removed);
+                const token = getToken();
+                if (token) deleteProductImage(removed, token);
+            }
+        });
+
+        // ---- Загрузка изображений ----
+        const handleImageFiles = async (files) => {
+            const list = Array.from(files || []);
+            if (!list.length || uploadingImages) return;
+
+            const token = getToken();
+            if (!token) {
+                showToast('Войдите в аккаунт', 'error');
+                return;
+            }
+
+            uploadingImages = true;
+            if (imageUploadLabel) imageUploadLabel.classList.add('disabled');
+
+            const urls = [];
+            try {
+                for (let i = 0; i < list.length; i++) {
+                    const file = list[i];
+                    if (!file.type.startsWith('image/')) {
+                        showToast('Можно загрузить только изображения', 'error');
+                        continue;
+                    }
+                    if (file.size > MAX_IMAGE_SIZE) {
+                        showToast('Файл больше 5 МБ', 'error');
+                        continue;
+                    }
+                    if (imageUploadHint) {
+                        imageUploadHint.textContent = `Загрузка ${i + 1} из ${list.length}…`;
+                    }
+                    try {
+                        const url = await uploadProductImage(file, token);
+                        if (url) {
+                            urls.push(url);
+                            uploadedImages.add(url);
+                        } else {
+                            showToast('Не удалось загрузить изображение', 'error');
+                        }
+                    } catch (err) {
+                        console.error('seller_product_image_upload error:', err);
+                        showToast('Ошибка загрузки изображения', 'error');
+                    }
+                }
+
+                if (urls.length) {
+                    const current = getImageList();
+                    imagesEl.value = current.concat(urls).join(', ');
+                    updateImagesPreview();
+                    showToast('Изображения загружены', 'success');
+                }
+            } finally {
+                uploadingImages = false;
+                if (imageUploadLabel) imageUploadLabel.classList.remove('disabled');
+                if (imageUploadHint) imageUploadHint.textContent = 'PNG, JPG, WEBP. До 5 МБ.';
+            }
+        };
+
+        if (imageFileEl) {
+            imageFileEl.addEventListener('change', () => {
+                const files = Array.from(imageFileEl.files || []);
+                imageFileEl.value = '';
+                handleImageFiles(files);
+            });
+        }
+
+        if (imagesDropEl) {
+            ['dragenter', 'dragover'].forEach(evt => {
+                imagesDropEl.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    imagesDropEl.classList.add('dragover');
+                });
+            });
+            ['dragleave', 'drop'].forEach(evt => {
+                imagesDropEl.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    imagesDropEl.classList.remove('dragover');
+                });
+            });
+            imagesDropEl.addEventListener('drop', (e) => {
+                const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
+                if (files.length) handleImageFiles(files);
+            });
+        }
 
         // ---- Модалка ----
         const openModal = (data = null) => {
+            uploadedImages.clear();
             if (data) {
                 modalTitle.textContent = 'Редактировать товар';
                 productIdEl.value = data.pid || '';
@@ -674,7 +1121,7 @@
                 form.reset();
                 priceEl.value = 0;
                 stockEl.value = 0;
-                imagesPrevEl.innerHTML = '';
+                updateImagesPreview();
             }
             modalOverlay.classList.add('active');
             setTimeout(() => titleEl.focus(), 50);
@@ -684,7 +1131,8 @@
             modalOverlay.classList.remove('active');
             form.reset();
             productIdEl.value = '';
-            imagesPrevEl.innerHTML = '';
+            updateImagesPreview();
+            uploadedImages.clear();
         };
 
         // ---- Сохранение ----
@@ -870,4 +1318,5 @@
         });
     })();
 </script>
+{% endif %}
 {% endblock %}

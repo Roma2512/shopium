@@ -168,7 +168,7 @@ def get_products(seller_id=None, status=None, category_id=None,
         session.close()
 
 
-def search_products(prompt: str, status="active", limit: int = -1, offset: int = 0):
+def search_products(prompt: str, status=None, limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
         base_options = (selectinload(Product.seller),)
@@ -251,7 +251,7 @@ def search_products(prompt: str, status="active", limit: int = -1, offset: int =
 
 
 def update_product(product_id, title=None, description=None, price=None, stock=None,
-                   image=None, status=None, seller_id=None, category_id=None):
+                   images=None, status=None, seller_id=None, category_id=None):
     session = SESSION()
     try:
         product = session.query(Product).filter_by(id=product_id).first()
@@ -265,8 +265,8 @@ def update_product(product_id, title=None, description=None, price=None, stock=N
             product.price = price
         if stock is not None:
             product.stock = stock
-        if image is not None:
-            product.image = image
+        if images is not None:
+            product.images = images
         if status is not None:
             product.status = status
         if seller_id is not None:
@@ -408,12 +408,93 @@ def get_orders(uid=None, status=None, limit=-1, offset=0):
         session.close()
 
 
+def search_order(prompt: str, status=None, limit: int = -1, offset: int = 0):
+    session = SESSION()
+    try:
+        base_options = (selectinload(Order.items),)
+
+        if not prompt or not prompt.strip():
+            query = session.query(Order).options(*base_options)
+            if status is not None:
+                query = query.filter(Order.status == status)
+            if limit > 0:
+                query = query.limit(limit)
+            if offset > 0:
+                query = query.offset(offset)
+            orders = query.all()
+            for o in orders:
+                session.expunge(o)
+            return orders
+
+        cleaned_prompt = prompt.strip()
+
+        # поиск по ID: "#5" или "№5"
+        id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
+        if id_match:
+            order_id = int(id_match.group(1))
+            query = session.query(Order).options(*base_options).filter(
+                Order.id == order_id
+            )
+            if status is not None:
+                query = query.filter(Order.status == status)
+            order = query.first()
+            if order:
+                session.expunge(order)
+                return [order]
+            return []
+
+        keywords = [kw.strip().lower() for kw in cleaned_prompt.split() if kw.strip()]
+
+        conditions = []
+        score_parts = []
+
+        for keyword in keywords:
+            pattern = f"%{keyword}%"
+            cond = or_(
+                func.lower(Order.address).like(pattern),
+                func.lower(Order.status).like(pattern),
+            )
+            conditions.append(cond)
+            score_parts.append(case((func.lower(Order.address).like(pattern), 10), else_=0))
+            score_parts.append(case((func.lower(Order.status).like(pattern), 3), else_=0))
+
+        final_filter = and_(*conditions) if conditions else True
+        relevance = sum(score_parts)
+
+        query = session.query(
+            Order,
+            relevance.label("relevance_score"),
+        ).filter(final_filter)
+
+        if status is not None:
+            query = query.filter(Order.status == status)
+
+        query = query.options(*base_options)
+        query = query.order_by(desc("relevance_score"))
+
+        if limit > 0:
+            query = query.limit(limit)
+        if offset > 0:
+            query = query.offset(offset)
+
+        results = query.all()
+
+        orders = []
+        for order, _score in results:
+            session.expunge(order)
+            orders.append(order)
+        return orders
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
 def update_order_status(order_id, status):
     session = SESSION()
     try:
         order = session.query(Order).filter_by(id=order_id).first()
-        if not order:
-            return False
+        if not order: return False
         order.status = status
         session.commit()
         return True
@@ -497,6 +578,94 @@ def get_reviews(product_id=None, seller_id=None, uid=None, limit=-1, offset=0):
         session.close()
 
 
+def search_review(prompt: str, product_id=None, seller_id=None, uid=None,
+                  limit: int = -1, offset: int = 0):
+    session = SESSION()
+    try:
+        if not prompt or not prompt.strip():
+            query = session.query(Review)
+            if product_id is not None:
+                query = query.filter(Review.product_id == product_id)
+            if seller_id is not None:
+                query = query.filter(Review.seller_id == seller_id)
+            if uid is not None:
+                query = query.filter(Review.uid == uid)
+            if limit > 0:
+                query = query.limit(limit)
+            if offset > 0:
+                query = query.offset(offset)
+            reviews = query.all()
+            for r in reviews:
+                session.expunge(r)
+            return reviews
+
+        cleaned_prompt = prompt.strip()
+
+        # поиск по ID: "#5" или "№5"
+        id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
+        if id_match:
+            review_id = int(id_match.group(1))
+            query = session.query(Review).filter(Review.id == review_id)
+            if product_id is not None:
+                query = query.filter(Review.product_id == product_id)
+            if seller_id is not None:
+                query = query.filter(Review.seller_id == seller_id)
+            if uid is not None:
+                query = query.filter(Review.uid == uid)
+            review = query.first()
+            if review:
+                session.expunge(review)
+                return [review]
+            return []
+
+        keywords = [kw.strip().lower() for kw in cleaned_prompt.split() if kw.strip()]
+
+        conditions = []
+        score_parts = []
+
+        for keyword in keywords:
+            pattern = f"%{keyword}%"
+            cond = or_(
+                func.lower(Review.comment).like(pattern),
+            )
+            conditions.append(cond)
+            score_parts.append(case((func.lower(Review.comment).like(pattern), 10), else_=0))
+
+        final_filter = and_(*conditions) if conditions else True
+        relevance = sum(score_parts)
+
+        query = session.query(
+            Review,
+            relevance.label("relevance_score"),
+        ).filter(final_filter)
+
+        if product_id is not None:
+            query = query.filter(Review.product_id == product_id)
+        if seller_id is not None:
+            query = query.filter(Review.seller_id == seller_id)
+        if uid is not None:
+            query = query.filter(Review.uid == uid)
+
+        query = query.order_by(desc("relevance_score"))
+
+        if limit > 0:
+            query = query.limit(limit)
+        if offset > 0:
+            query = query.offset(offset)
+
+        results = query.all()
+
+        reviews = []
+        for review, _score in results:
+            session.expunge(review)
+            reviews.append(review)
+        return reviews
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
 def update_review(review_id, rating=None, comment=None):
     session = SESSION()
     try:
@@ -529,6 +698,21 @@ def remove_review(review_id):
         return True
     except Exception:
         session.rollback()
+        return False
+    finally:
+        session.close()
+
+def get_average_rating(product_id=None, seller_id=None):
+    session = SESSION()
+    try:
+        query = session.query(func.avg(Review.rating))
+        if product_id is not None:
+            query = query.filter(Review.product_id == product_id)
+        if seller_id is not None:
+            query = query.filter(Review.seller_id == seller_id)
+        avg_rating = query.scalar()
+        return float(avg_rating) if avg_rating is not None else 0.0
+    except Exception:
         return False
     finally:
         session.close()

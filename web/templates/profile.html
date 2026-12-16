@@ -26,7 +26,12 @@
                 {% if user.cart %}
                     Позиций в корзине: <strong>{{ user.cart.items|length }}</strong><br>
                 {% endif %}
-                <a href="/shop/shop">{% if user.seller %}Ваш магазин{% else %}Стать продавцом{% endif %}</a>
+
+                {% if user.role == "admin" %}
+                    <a href="/panel/products">Админ панель</a>
+                {% else %}
+                    <a href="/shop/products">{% if user.seller %}Ваш магазин{% else %}Стать продавцом{% endif %}</a>
+                {% endif %}
             {% endif %}
         </div>
     </aside>

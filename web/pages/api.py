@@ -29,7 +29,8 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for product in search_products(data.get("prompt", ""), data.get("status", "active"), limit, offset):
+
+                    for product in search_products(data.get("prompt", ""), status=data.get("status"), limit=limit, offset=offset):
                         products.append(self._to_json(product))
 
                     return jsonify({"ok": True, "products": products})
@@ -50,7 +51,7 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for seller in get_sellers(limit, offset):
+                    for seller in search_seller(data.get("prompt", ""), data.get("status"), limit, offset):
                         sellers.append(self._to_json(seller))
 
                     return jsonify({"ok": True, "sellers": sellers})
@@ -60,7 +61,7 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for user in get_users(limit, offset):
+                    for user in search_user(data.get("prompt", ""), data.get("role"), limit, offset):
                         users.append(self._to_json(user))
 
                     return jsonify({"ok": True, "users": users})
@@ -70,7 +71,7 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for order in get_orders(limit=limit, offset=offset):
+                    for order in search_order(data.get("prompt", ""), data.get("status"), limit=limit, offset=offset):
                         orders.append(self._to_json(order))
 
                     return jsonify({"ok": True, "orders": orders})
@@ -236,7 +237,7 @@ class ApiPages:
 
                     product = get_product(data.get("pid"))
                     if not product: return jsonify({"ok": False})
-                    status = {"approve": "active", "reject": "archived", "block": "blocked", "unblock": "archived"}.get(data.get("action", ""))
+                    status = {"approve": "active", "reject": "archived", "block": "blocked", "unblock": "archived", "unarchive": "active", "archive": "archived"}.get(data.get("action", ""))
                     if not status: return jsonify({"ok": False})
                     return jsonify({"ok": update_product(product.id, status=status)})
 
@@ -276,7 +277,7 @@ class ApiPages:
 
                 case "seller_create":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role == "seller": return {"ok": False}
+                    if not user or user.role == "seller" or user.role == "admin": return {"ok": False}
 
                     store_name = data.get("store_name", "")
                     if 4 > len(store_name) > 70:
@@ -295,7 +296,7 @@ class ApiPages:
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user or not user.seller: return jsonify({"ok": False})
 
-                    data_url = data.get("avatar_base64", "")
+                    data_url = data.get("avatar", "")
                     if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
                         return jsonify({"ok": False})
 
@@ -309,7 +310,8 @@ class ApiPages:
                             if img.mode != "RGBA":
                                 img = img.convert("RGBA")
                             out = io.BytesIO()
-                            img.save(out, format="WEBP", quality=85)
+                            img.resize((512,512))
+                            img.save(out, format="WEBP", quality=90)
                             webp = out.getvalue()
 
                         fname = hashlib.sha256(webp).hexdigest()
@@ -319,6 +321,41 @@ class ApiPages:
                             f.write(webp)
 
                         return jsonify({"ok": bool(update_seller(user.seller.id, avatar=fname, status="pending"))})
+                    except Exception:
+                        return jsonify({"ok": False})
+
+                case "product_image":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or not user.seller: return jsonify({"ok": False})
+                    product = get_product(data.get("pid"))
+                    if not product: return jsonify({"ok": False})
+
+                    data_url = data.get("image", "")
+                    if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
+                        return jsonify({"ok": False})
+
+                    try:
+                        _header, b64 = data_url.split(",", 1)
+                        raw = base64.b64decode(b64)
+                        if not raw:
+                            return jsonify({"ok": False})
+
+                        with Image.open(io.BytesIO(raw)) as img:
+                            if img.mode != "RGBA":
+                                img = img.convert("RGBA")
+                            out = io.BytesIO()
+                            img.resize((1024, 1024))
+                            img.save(out, format="WEBP", quality=90)
+                            webp = out.getvalue()
+
+                        fname = hashlib.sha256(webp).hexdigest()
+                        path = os.path.join("assets", "products", fname)
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        with open(path, "wb") as f:
+                            f.write(webp)
+                        product.images.append(fname)
+
+                        return jsonify({"ok": bool(update_product(user.seller.id, images=product.images, status="draft"))})
                     except Exception:
                         return jsonify({"ok": False})
 
