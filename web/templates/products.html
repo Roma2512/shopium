@@ -1,68 +1,7 @@
 {% extends "index.html" %}
 {% block title %}Каталог{% endblock %}
 {% block head %}
-<style>
-    .products-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 22px;
-        padding: 22px;
-    }
-    .product-card {
-        border: 1px solid #e5e5e5;
-        border-radius: 14px;
-        overflow: hidden;
-        background: #fff;
-        transition: .2s;
-        display: flex;
-        flex-direction: column;
-    }
-    .product-card:hover {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(29, 53, 87, .12);
-    }
-    .product-card img {
-        width: 100%;
-        height: 240px;
-        object-fit: cover;
-        background: #f3f3f3;
-        display: block;
-    }
-    .product-card .info {
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        flex: 1;
-    }
-    .product-card .title {
-        font-weight: 600;
-        font-size: 17px;
-        line-height: 1.35;
-        color: #222;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        min-height: 46px;
-    }
-    .product-card .price {
-        color: #e53935;
-        font-weight: 700;
-        font-size: 20px;
-        margin-top: auto;
-    }
-    .product-card .stock {
-        color: #777;
-        font-size: 13px;
-    }
-
-    #loader { display: none; text-align: center; padding: 26px; color: #888; font-size: 15px; }
-    #loader.active { display: block; }
-    #end { display: none; text-align: center; padding: 26px; color: #aaa; }
-    #end.active { display: block; }
-    #sentinel { height: 1px; }
-</style>
+<link rel="stylesheet" href="/static/css/products.css">
 {% endblock %}
 {% block menu %}
 <form class="search" role="search" id="searchForm">

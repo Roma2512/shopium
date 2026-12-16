@@ -124,6 +124,27 @@ body {
 .avatar:hover {
     box-shadow: 0 0 0 3px rgba(29, 53, 87, .15);
 }
+.toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    padding: 14px 22px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
+    z-index: 1000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+    max-width: 320px;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.success { background: #27ae60; }
+.toast.error   { background: #c0392b; }
 
 /* Адаптив */
 @media (max-width: 640px) {
