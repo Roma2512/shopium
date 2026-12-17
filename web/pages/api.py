@@ -95,9 +95,7 @@ class ApiPages:
 
                     products = []
                     for item in cart.items:
-                        out = self._to_json(get_product(item.product_id))
-                        out["quantity"] = item.quantity
-                        products.append(out)
+                        products.append({"product": self._to_json(get_product(item.product_id)), "quantity": item.quantity})
 
                     return jsonify({"ok": True, "cart": products})
 
@@ -361,6 +359,15 @@ class ApiPages:
 
                         out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
                     return jsonify({"ok": bool(out)})
+
+                case "seller_submit":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
+                    product = get_product(data.get("pid"))
+                    if not product: return jsonify({"ok": False})
+
+                    return jsonify({"ok": bool(update_product(product.id, status="pending"))})
+
                 case _:
                     return jsonify({"ok": False,"message":"Mode not found"})
         #except:

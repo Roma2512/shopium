@@ -51,7 +51,7 @@ class Product(DataBase):
     price = db.Column(db.Float, nullable=False, default=0.0)
     stock = db.Column(db.Integer, nullable=False, default=0)
     images = db.Column(db.JSON, nullable=False, default=[])
-    status = db.Column(db.String(20), nullable=False, default="draft")  # draft / active / archived
+    status = db.Column(db.String(20), nullable=False, default="draft")  # draft / active / archived / pending
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     data = db.Column(db.JSON, nullable=False, default={})
 

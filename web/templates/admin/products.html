@@ -177,9 +177,10 @@
     }
 
     .status-draft    { background: rgba(245, 158, 11, .15); color: #b45309; }
+    .status-pending  { background: rgba(245, 158, 11, .15); color: #b45309; }
     .status-active   { background: rgba(46, 204, 113, .15); color: #27ae60; }
     .status-archived { background: rgb(131 131 131 / 0.15); color: #bababa; }
-    .status-blocked { background: rgba(231, 76, 60, .15); color: #c0392b; }
+    .status-blocked  { background: rgba(231, 76, 60, .15); color: #c0392b; }
 
     .action-buttons {
         display: flex;
@@ -214,6 +215,12 @@
 
     .btn-unblock  { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
     .btn-unblock:hover:not(:disabled)  { background: rgba(59, 130, 246, .3); }
+
+    .btn-archive  { background: rgba(131, 131, 131, .15); color: #6b7280; }
+    .btn-archive:hover:not(:disabled)  { background: rgba(131, 131, 131, .3); }
+
+    .btn-unarchive { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
+    .btn-unarchive:hover:not(:disabled) { background: rgba(59, 130, 246, .3); }
 
     .admin-empty {
         text-align: center;
@@ -283,6 +290,7 @@
         <div class="admin-header">
             <h1 class="admin-title">
                 {% if product_filter == 'draft' %}Товары на модерации
+                {% elif product_filter == 'pending' %}Товары на проверке
                 {% elif product_filter == 'active' %}Активные товары
                 {% elif product_filter == 'blocked' %}Заблокированные товары
                 {% elif product_filter == 'archived' %}Архивированные товары
@@ -301,6 +309,7 @@
         <div class="admin-filters">
             <a href="/panel/products" class="filter-chip {% if not product_filter %}active{% endif %}">Все</a>
             <a href="/panel/products?status=draft" class="filter-chip {% if product_filter == 'draft' %}active{% endif %}">На модерации</a>
+            <a href="/panel/products?status=pending" class="filter-chip {% if product_filter == 'pending' %}active{% endif %}">На проверке</a>
             <a href="/panel/products?status=active" class="filter-chip {% if product_filter == 'active' %}active{% endif %}">Активные</a>
             <a href="/panel/products?status=blocked" class="filter-chip {% if product_filter == 'blocked' %}active{% endif %}">Заблокированные</a>
             <a href="/panel/products?status=archived" class="filter-chip {% if product_filter == 'archived' %}active{% endif %}">Архивированные</a>
@@ -379,6 +388,7 @@
 
     const statusLabel = (s) => ({
         'draft': 'На модерации',
+        'pending': 'На проверке',
         'active': 'Активен',
         'blocked': 'Заблокирован',
         'archived': 'Архивирован'
@@ -404,6 +414,12 @@
         if (st === 'draft') {
             return `
                 <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Принять</button>
+                <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
+            `;
+        }
+        if (st === 'pending') {
+            return `
+                <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Подтвердить</button>
                 <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
             `;
         }
