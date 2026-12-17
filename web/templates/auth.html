@@ -7,7 +7,7 @@
 {% endblock %}
 {% block body %}
 
-<div class="auth-wrap">
+<div class="auth-wrap" data-mode="{{ mode|default('login') }}">
     <div class="auth-card">
         <div class="auth-tabs" id="authTabs">
             <button type="button" class="auth-tab" data-tab="login">Вход</button>
@@ -19,17 +19,17 @@
 
         <!-- Вход -->
         <form id="loginForm">
-            <div class="auth-field">
-                <label for="loginIdentifier">Email или имя пользователя</label>
-                <input type="text" id="loginIdentifier" name="identifier" required
+            <div class="auth-field form-group">
+                <label class="form-label" for="loginIdentifier">Email или имя пользователя</label>
+                <input type="text" id="loginIdentifier" name="identifier" class="form-input" required
                        autocomplete="username" placeholder="you@example.com или ваше имя">
             </div>
-            <div class="auth-field">
-                <label for="loginPassword">Пароль</label>
-                <input type="password" id="loginPassword" name="password" required
+            <div class="auth-field form-group">
+                <label class="form-label" for="loginPassword">Пароль</label>
+                <input type="password" id="loginPassword" name="password" class="form-input" required
                        autocomplete="current-password" placeholder="••••••••">
             </div>
-            <button type="submit" class="auth-submit" id="loginBtn">Войти</button>
+            <button type="submit" class="btn btn-primary btn-block auth-submit" id="loginBtn">Войти</button>
             <div class="auth-foot">
                 Нет аккаунта? <a href="/auth/reg" data-tab-link="reg">Зарегистрироваться</a>
             </div>
@@ -37,27 +37,27 @@
 
         <!-- Регистрация -->
         <form id="registerForm" class="auth-hide">
-            <div class="auth-field">
-                <label for="regUsername">Имя пользователя</label>
-                <input type="text" id="regUsername" name="username" required maxlength="32"
+            <div class="auth-field form-group">
+                <label class="form-label" for="regUsername">Имя пользователя</label>
+                <input type="text" id="regUsername" name="username" class="form-input" required maxlength="32"
                        autocomplete="username" placeholder="Ваше имя">
             </div>
-            <div class="auth-field">
-                <label for="regEmail">Email</label>
-                <input type="email" id="regEmail" name="email" required
+            <div class="auth-field form-group">
+                <label class="form-label" for="regEmail">Email</label>
+                <input type="email" id="regEmail" name="email" class="form-input" required
                        autocomplete="email" placeholder="you@example.com">
             </div>
-            <div class="auth-field">
-                <label for="regPassword">Пароль</label>
-                <input type="password" id="regPassword" name="password" required minlength="6"
+            <div class="auth-field form-group">
+                <label class="form-label" for="regPassword">Пароль</label>
+                <input type="password" id="regPassword" name="password" class="form-input" required minlength="6"
                        autocomplete="new-password" placeholder="Минимум 6 символов">
             </div>
-            <div class="auth-field">
-                <label for="regPassword2">Повтор пароля</label>
-                <input type="password" id="regPassword2" name="password2" required minlength="6"
+            <div class="auth-field form-group">
+                <label class="form-label" for="regPassword2">Повтор пароля</label>
+                <input type="password" id="regPassword2" name="password2" class="form-input" required minlength="6"
                        autocomplete="new-password" placeholder="Повторите пароль">
             </div>
-            <button type="submit" class="auth-submit" id="registerBtn">Зарегистрироваться</button>
+            <button type="submit" class="btn btn-primary btn-block auth-submit" id="registerBtn">Зарегистрироваться</button>
             <div class="auth-foot">
                 Уже есть аккаунт? <a href="/auth" data-tab-link="login">Войти</a>
             </div>

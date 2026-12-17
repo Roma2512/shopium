@@ -3,280 +3,7 @@
 {% block title %}Админ — Товары{% endblock %}
 
 {% block head %}
-<style>
-    .admin-layout {
-        display: flex;
-        gap: 24px;
-        width: 100%;
-        margin: 32px 0;
-        padding: 0 28px;
-        align-items: flex-start;
-        box-sizing: border-box;
-    }
-
-    .admin-content {
-        flex: 1;
-        min-width: 0;
-    }
-
-    .admin-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    }
-
-    .admin-title {
-        font-size: 24px;
-        font-weight: 700;
-        color: var(--primary);
-        margin: 0;
-    }
-
-    .admin-filters {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-    }
-
-    .filter-chip {
-        padding: 8px 16px;
-        border-radius: 20px;
-        border: 1px solid rgba(16, 24, 40, .08);
-        background: #fff;
-        color: var(--global-dark);
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        text-decoration: none;
-        transition: all .15s;
-    }
-
-    .filter-chip:hover {
-        border-color: var(--primary);
-        color: var(--primary);
-    }
-
-    .filter-chip.active {
-        background: var(--primary);
-        border-color: var(--primary);
-        color: #fff;
-    }
-
-    .admin-search {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: #fff;
-        border: 1px solid rgba(16, 24, 40, .08);
-        border-radius: 10px;
-        padding: 4px 6px 4px 14px;
-        width: min(360px, 100%);
-        box-sizing: border-box;
-    }
-
-    .admin-search input {
-        flex: 1;
-        min-width: 0;
-        border: none;
-        outline: none;
-        background: transparent;
-        font-size: 14px;
-        color: var(--primary);
-        padding: 8px 0;
-    }
-
-    .admin-search button {
-        width: 34px;
-        height: 34px;
-        border: none;
-        border-radius: 8px;
-        background: var(--primary);
-        color: #fff;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
-    .admin-table {
-        width: 100%;
-        border-collapse: collapse;
-        background: #fff;
-        border: 1px solid rgba(16, 24, 40, .06);
-        border-radius: 14px;
-        overflow: hidden;
-        font-size: 14px;
-    }
-
-    .admin-table th {
-        text-align: left;
-        padding: 14px 16px;
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .5px;
-        color: var(--global-dark);
-        background: var(--global);
-        border-bottom: 1px solid rgba(16, 24, 40, .06);
-        white-space: nowrap;
-    }
-
-    .admin-table td {
-        padding: 14px 16px;
-        border-bottom: 1px solid rgba(16, 24, 40, .04);
-        vertical-align: middle;
-    }
-
-    .admin-table tr:last-child td {
-        border-bottom: none;
-    }
-
-    .admin-table tr:hover td {
-        background: rgba(29, 53, 87, .02);
-    }
-
-    .product-cell {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        min-width: 0;
-    }
-
-    .product-cell img {
-        width: 48px;
-        height: 48px;
-        border-radius: 8px;
-        object-fit: cover;
-        background: var(--global);
-        flex-shrink: 0;
-    }
-
-    .product-cell-title {
-        font-weight: 600;
-        color: var(--primary);
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        max-width: 320px;
-    }
-
-    .product-cell-id {
-        font-size: 12px;
-        color: var(--global-dark);
-    }
-
-    .status-badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .status-draft    { background: rgb(17 17 17 / 0.15); color: #494949; }
-    .status-pending  { background: rgba(245, 158, 11, .15); color: #b45309; }
-    .status-active   { background: rgba(46, 204, 113, .15); color: #27ae60; }
-    .status-archived { background: rgb(131 131 131 / 0.15); color: #bababa; }
-    .status-blocked  { background: rgba(231, 76, 60, .15); color: #c0392b; }
-
-    .action-buttons {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-
-    .btn-action {
-        padding: 6px 12px;
-        border: none;
-        border-radius: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-        transition: opacity .15s, background .15s;
-        white-space: nowrap;
-    }
-
-    .btn-action:disabled {
-        opacity: .5;
-        cursor: not-allowed;
-    }
-
-    .btn-approve  { background: rgba(46, 204, 113, .15); color: #27ae60; }
-    .btn-approve:hover:not(:disabled)  { background: rgba(46, 204, 113, .3); }
-
-    .btn-reject   { background: rgba(231, 76, 60, .15); color: #c0392b; }
-    .btn-reject:hover:not(:disabled)   { background: rgba(231, 76, 60, .3); }
-
-    .btn-block    { background: rgba(245, 158, 11, .15); color: #b45309; }
-    .btn-block:hover:not(:disabled)    { background: rgba(245, 158, 11, .3); }
-
-    .btn-unblock  { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
-    .btn-unblock:hover:not(:disabled)  { background: rgba(59, 130, 246, .3); }
-
-    .btn-archive  { background: rgba(131, 131, 131, .15); color: #6b7280; }
-    .btn-archive:hover:not(:disabled)  { background: rgba(131, 131, 131, .3); }
-
-    .btn-unarchive { background: rgba(59, 130, 246, .15); color: #1d4ed8; }
-    .btn-unarchive:hover:not(:disabled) { background: rgba(59, 130, 246, .3); }
-
-    .admin-empty {
-        text-align: center;
-        padding: 60px 20px;
-        color: var(--global-dark);
-        background: #fff;
-        border: 1px dashed rgba(16, 24, 40, .1);
-        border-radius: 14px;
-        font-size: 15px;
-    }
-
-    .admin-loader {
-        text-align: center;
-        padding: 24px;
-        color: var(--global-dark);
-        font-size: 14px;
-        display: none;
-    }
-
-    .admin-loader.active { display: block; }
-
-    .admin-toast {
-        position: fixed;
-        bottom: 24px;
-        right: 24px;
-        padding: 14px 22px;
-        background: var(--primary);
-        color: #fff;
-        border-radius: 10px;
-        font-size: 14px;
-        font-weight: 500;
-        box-shadow: 0 8px 24px rgba(16, 24, 40, .2);
-        z-index: 1000;
-        opacity: 0;
-        transform: translateY(10px);
-        transition: opacity .2s, transform .2s;
-        pointer-events: none;
-        max-width: 320px;
-    }
-
-    .admin-toast.show { opacity: 1; transform: translateY(0); }
-    .admin-toast.success { background: #27ae60; }
-    .admin-toast.error   { background: #c0392b; }
-
-    @media (max-width: 900px) {
-        .admin-layout {
-            flex-direction: column;
-            padding: 0 14px;
-            margin: 20px 0;
-        }
-        .admin-table {
-            display: block;
-            overflow-x: auto;
-        }
-    }
-</style>
+<link rel="stylesheet" href="/static/css/admin/admin.css">
 {% endblock %}
 
 {% block menu %}{% endblock %}
@@ -288,7 +15,7 @@
 
     <main class="admin-content">
         <div class="admin-header">
-            <h1 class="admin-title">
+            <h1 class="page-title">
                 {% if product_filter == 'draft' %}Черновики
                 {% elif product_filter == 'pending' %}Товары на проверке
                 {% elif product_filter == 'active' %}Активные товары
@@ -297,7 +24,7 @@
                 {% else %}Все товары{% endif %}
             </h1>
 
-            <form class="admin-search" id="adminSearchForm">
+            <form class="search-box admin-search" id="adminSearchForm" role="search">
                 <input type="text" id="adminSearchInput"
                        placeholder="Поиск по названию…"
                        value="{{ search_prompt or '' }}"
@@ -307,15 +34,15 @@
         </div>
 
         <div class="admin-filters">
-            <a href="/panel/products" class="filter-chip {% if not product_filter %}active{% endif %}">Все</a>
-            <a href="/panel/products?status=draft" class="filter-chip {% if product_filter == 'draft' %}active{% endif %}">Черновики</a>
-            <a href="/panel/products?status=pending" class="filter-chip {% if product_filter == 'pending' %}active{% endif %}">На проверке</a>
-            <a href="/panel/products?status=active" class="filter-chip {% if product_filter == 'active' %}active{% endif %}">Активные</a>
-            <a href="/panel/products?status=blocked" class="filter-chip {% if product_filter == 'blocked' %}active{% endif %}">Заблокированные</a>
-            <a href="/panel/products?status=archived" class="filter-chip {% if product_filter == 'archived' %}active{% endif %}">Архивированные</a>
+            <a href="/panel/products" class="chip {% if not product_filter %}active{% endif %}">Все</a>
+            <a href="/panel/products?status=draft" class="chip {% if product_filter == 'draft' %}active{% endif %}">Черновики</a>
+            <a href="/panel/products?status=pending" class="chip {% if product_filter == 'pending' %}active{% endif %}">На проверке</a>
+            <a href="/panel/products?status=active" class="chip {% if product_filter == 'active' %}active{% endif %}">Активные</a>
+            <a href="/panel/products?status=blocked" class="chip {% if product_filter == 'blocked' %}active{% endif %}">Заблокированные</a>
+            <a href="/panel/products?status=archived" class="chip {% if product_filter == 'archived' %}active{% endif %}">Архивированные</a>
         </div>
 
-        <table class="admin-table">
+        <table class="data-table admin-table">
             <thead>
                 <tr>
                     <th>Товар</th>
@@ -325,329 +52,27 @@
                     <th>Действия</th>
                 </tr>
             </thead>
-           <tbody id="adminProductsBody" data-status="{{ product_filter or '' }}">
+            <tbody id="adminProductsBody"
+                   data-status="{{ product_filter or '' }}"
+                   data-prompt="{{ search_prompt or '' }}">
+            </tbody>
         </table>
 
-        <div class="admin-empty" id="adminEmpty" style="display: none;">
+        <div class="empty-state hidden" id="adminEmpty">
             Товаров не найдено
         </div>
 
-        <div class="admin-loader" id="adminLoader">Загрузка…</div>
+        <div class="loader" id="adminLoader">Загрузка…</div>
 
-        <div style="text-align: center; margin-top: 18px;">
-            <button class="filter-chip" id="adminLoadMoreBtn" type="button" style="display: none;">
+        <div class="admin-more">
+            <button class="btn btn-outline hidden" id="adminLoadMoreBtn" type="button">
                 Показать ещё
             </button>
         </div>
     </main>
 </div>
 
-<div class="admin-toast" id="adminToast"></div>
+<div class="toast" id="toast"></div>
 
-<script>
-    const PAGE_SIZE = 20;
-    const INITIAL_STATUS = {{ (product_filter or '')|tojson }};
-    const INITIAL_PROMPT = {{ (search_prompt or '')|tojson }};
-
-    const tbody       = document.getElementById('adminProductsBody');
-    const emptyEl     = document.getElementById('adminEmpty');
-    const loaderEl    = document.getElementById('adminLoader');
-    const moreBtn     = document.getElementById('adminLoadMoreBtn');
-    const searchForm  = document.getElementById('adminSearchForm');
-    const searchInput = document.getElementById('adminSearchInput');
-    const toastEl     = document.getElementById('adminToast');
-
-    let status   = INITIAL_STATUS || '';
-    let prompt   = INITIAL_PROMPT || '';
-    let offset   = 0;
-    let loading  = false;
-    let finished = false;
-
-    // ---- Утилиты ----
-    const readCookie = (name) => {
-        const match = document.cookie.match(
-            new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
-        );
-        return match ? decodeURIComponent(match[1]) : '';
-    };
-    const getToken = () => readCookie('token') || '';
-
-    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-
-    const showToast = (message, type = 'success') => {
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.className = 'admin-toast show ' + type;
-        clearTimeout(toastEl._timeout);
-        toastEl._timeout = setTimeout(() => {
-            toastEl.className = 'admin-toast ' + type;
-        }, 3000);
-    };
-
-    const statusLabel = (s) => ({
-        'draft': 'Черновик',
-        'pending': 'На проверке',
-        'active': 'Активен',
-        'blocked': 'Заблокирован',
-        'archived': 'Архивирован'
-    }[s] || s || '—');
-
-    // Product.images — JSON-список; Product.image — на случай старого поля
-    const productImg = (p) => {
-        if (Array.isArray(p.images) && p.images.length && p.images[0]) return p.images[0];
-        if (typeof p.images === 'string' && p.images) return p.images;
-        if (p.image) return p.image;
-        return '/static/images/placeholder.png';
-    };
-
-    // В ответе /api mode=products нет seller_name — показываем id как fallback
-    const sellerDisplay = (p) => {
-        if (p.seller_name) return p.seller_name;
-        if (p.seller && p.seller.store_name) return p.seller.store_name;
-        if (p.seller_id != null) return '#' + p.seller_id;
-        return '-';
-    };
-
-    const renderActionsHtml = (st, pid) => {
-        if (st === 'draft') {
-            return `
-                <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Принять</button>
-                <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
-            `;
-        }
-        if (st === 'pending') {
-            return `
-                <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Подтвердить</button>
-                <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
-            `;
-        }
-        if (st === 'active') {
-            return `
-                <button class="btn-action btn-block" data-action="block" data-pid="${pid}">Заблокировать</button>
-                <button class="btn-action btn-archive" data-action="archive" data-pid="${pid}">Заархивировать</button>
-            `;
-        }
-        if (st === 'blocked') {
-            return `<button class="btn-action btn-unblock" data-action="unblock" data-pid="${pid}">Разблокировать</button>`;
-        }
-        if (st === 'archived') {
-            return `<button class="btn-action btn-unarchive" data-action="unarchive" data-pid="${pid}">Разархивировать</button>`;
-        }
-        return '—';
-    };
-
-    const renderRow = (p) => {
-        const tr = document.createElement('tr');
-        tr.dataset.pid = p.id;
-        tr.dataset.status = p.status || '';
-
-        const img = productImg(p);
-        const price = Number(p.price || 0).toFixed(2);
-
-        tr.innerHTML = `
-            <td>
-                <div class="product-cell">
-                    <img src="${escapeHtml(img)}"
-                         alt=""
-                         loading="lazy"
-                         onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
-                    <div style="min-width:0">
-                        <div class="product-cell-title" title="${escapeHtml(p.title || '')}">
-                            ${escapeHtml(p.title || 'Без названия')}
-                        </div>
-                        <div class="product-cell-id">#${p.id}</div>
-                    </div>
-                </div>
-            </td>
-            <td>${escapeHtml(sellerDisplay(p))}</td>
-            <td>${price} ₽</td>
-            <td>
-                <span class="status-badge status-${escapeHtml(p.status || 'draft')}">
-                    ${escapeHtml(statusLabel(p.status))}
-                </span>
-            </td>
-            <td>
-                <div class="action-buttons">${renderActionsHtml(p.status, p.id)}</div>
-            </td>
-        `;
-        return tr;
-    };
-
-    // ---- Загрузка списка ----
-    const loadProducts = async () => {
-        if (loading || finished) return;
-        loading = true;
-        loaderEl.classList.add('active');
-        moreBtn.disabled = true;
-
-        // «Все» → status = null, чтобы бекенд не фильтровал
-        const payload = {
-            mode: 'products',
-            prompt: prompt || '',
-            limit: PAGE_SIZE,
-            offset: offset
-        };
-        if (status) payload.status = status;
-
-        try {
-            const res = await fetch('/api', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await res.json();
-
-            if (!data || !data.ok) {
-                finished = true;
-                moreBtn.style.display = 'none';
-                showToast('Не удалось загрузить товары', 'error');
-                return;
-            }
-
-            const items = Array.isArray(data.products) ? data.products : [];
-
-            if (items.length === 0) {
-                finished = true;
-                moreBtn.style.display = 'none';
-                if (offset === 0) emptyEl.style.display = 'block';
-                return;
-            }
-
-            if (emptyEl.style.display !== 'none') emptyEl.style.display = 'none';
-
-            const fragment = document.createDocumentFragment();
-            items.forEach(p => fragment.appendChild(renderRow(p)));
-            tbody.appendChild(fragment);
-
-            offset += items.length;
-
-            if (items.length < PAGE_SIZE) {
-                finished = true;
-                moreBtn.style.display = 'none';
-            } else {
-                moreBtn.style.display = 'inline-block';
-            }
-        } catch (err) {
-            console.error('products load error:', err);
-            showToast('Ошибка сети', 'error');
-            finished = true;
-            moreBtn.style.display = 'none';
-        } finally {
-            loading = false;
-            loaderEl.classList.remove('active');
-            moreBtn.disabled = false;
-        }
-    };
-
-    const reload = () => {
-        tbody.innerHTML = '';
-        emptyEl.style.display = 'none';
-        moreBtn.style.display = 'none';
-        offset = 0;
-        finished = false;
-        loading = false;
-        loadProducts();
-    };
-
-    // ---- Действия ----
-    const ACTION_TO_STATUS = {
-        approve: 'active',
-        reject: 'archived',
-        block: 'blocked',
-        unblock: 'active',
-        archive: 'archived',
-        unarchive: 'active'
-    };
-
-    const doAction = async (action, pid, btn) => {
-        const newStatus = ACTION_TO_STATUS[action];
-        if (!newStatus) return;
-
-        const original = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '…';
-
-        try {
-            const res = await fetch('/api', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'product_action',
-                    token: getToken(),
-                    pid: pid,
-                    action: action
-                })
-            });
-
-            const data = await res.json();
-
-            if (data && data.ok) {
-                showToast('Статус обновлён', 'success');
-
-                const tr = tbody.querySelector(`tr[data-pid="${pid}"]`);
-                if (tr) {
-                    if (status && status !== newStatus) {
-                        tr.remove();
-                    } else {
-                        tr.dataset.status = newStatus;
-                        const badge = tr.querySelector('.status-badge');
-                        if (badge) {
-                            badge.className = 'status-badge status-' + newStatus;
-                            badge.textContent = statusLabel(newStatus);
-                        }
-                        const actionsEl = tr.querySelector('.action-buttons');
-                        if (actionsEl) actionsEl.innerHTML = renderActionsHtml(newStatus, pid);
-                    }
-                }
-            } else {
-                showToast('Не удалось обновить статус', 'error');
-                btn.disabled = false;
-                btn.textContent = original;
-            }
-        } catch (err) {
-            console.error('product_action error:', err);
-            showToast('Ошибка сети', 'error');
-            btn.disabled = false;
-            btn.textContent = original;
-        }
-    };
-
-    // ---- Делегирование кликов ----
-    tbody.addEventListener('click', (e) => {
-        const btn = e.target.closest('.btn-action');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const pid = Number(btn.dataset.pid);
-        if (!action || !pid) return;
-        doAction(action, pid, btn);
-    });
-
-    // ---- Поиск ----
-    if (searchForm) {
-        searchForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            prompt = (searchInput.value || '').trim();
-            reload();
-        });
-    }
-
-    // ---- «Показать ещё» ----
-    if (moreBtn) moreBtn.addEventListener('click', loadProducts);
-
-    // ---- Автоподгрузка ----
-    if ('IntersectionObserver' in window && moreBtn) {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting && !loading && !finished) loadProducts();
-            });
-        }, { rootMargin: '200px' });
-        io.observe(moreBtn);
-    }
-
-    // ---- Старт ----
-    loadProducts();
-</script>
+<script src="/static/scripts/admin/products.js"></script>
 {% endblock %}

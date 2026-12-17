@@ -3,275 +3,19 @@
 {% block title %}{{ seller.store_name if seller else "Магазин не найден" }} — профиль магазина{% endblock %}
 
 {% block head %}
-<style>
-    .seller-page {
-        margin: 40px auto;
-        padding: 0 28px;
-    }
-
-    /* ===== Верхний блок ===== */
-    .seller-header {
-        display: flex;
-        align-items: center;
-        gap: 24px;
-        padding: 24px;
-        background: #fff;
-        border: 1px solid rgba(16, 24, 40, .06);
-        border-radius: 16px;
-        margin-bottom: 24px;
-    }
-
-    .seller-avatar {
-        width: 96px;
-        height: 96px;
-        border-radius: 50%;
-        object-fit: cover;
-        background: var(--global-dark);
-        border: 2px solid var(--global);
-        box-shadow: 0 0 0 1px rgba(16, 24, 40, .06);
-        flex-shrink: 0;
-    }
-
-    .seller-info {
-        min-width: 0;
-    }
-
-    .seller-info h1 {
-        margin: 0 0 8px;
-        font-size: 22px;
-        font-weight: 700;
-        color: var(--primary);
-        word-break: break-word;
-    }
-
-    .seller-rating {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 15px;
-        color: var(--global-dark);
-    }
-
-    .seller-rating .stars {
-        color: #F59E0B;
-        font-size: 18px;
-        letter-spacing: 2px;
-        line-height: 1;
-    }
-
-    .seller-rating .rating-value {
-        font-weight: 700;
-        color: var(--primary);
-    }
-
-    .seller-rating .rating-count {
-        color: var(--global-dark);
-        font-size: 13px;
-    }
-
-    /* ===== Вкладки ===== */
-    .seller-tabs {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 24px;
-        border-bottom: 1px solid rgba(16, 24, 40, .08);
-        overflow-x: auto;
-    }
-
-    .seller-tab {
-        padding: 12px 20px;
-        background: none;
-        border: none;
-        border-bottom: 2px solid transparent;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--global-dark);
-        cursor: pointer;
-        transition: color .15s, border-color .15s;
-        white-space: nowrap;
-    }
-
-    .seller-tab:hover {
-        color: var(--primary);
-    }
-
-    .seller-tab.active {
-        color: var(--primary);
-        border-bottom-color: var(--primary);
-    }
-
-    /* ===== Панели ===== */
-    .seller-panel {
-        display: none;
-        animation: fadeIn .25s ease;
-    }
-
-    .seller-panel.active {
-        display: block;
-    }
-
-    /* ===== Товары — стиль как в products.html ===== */
-    .products-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 22px;
-    }
-
-    .product-card {
-        border: 1px solid #e5e5e5;
-        border-radius: 14px;
-        overflow: hidden;
-        background: #fff;
-        transition: .2s;
-        display: flex;
-        flex-direction: column;
-        cursor: pointer;
-    }
-
-    .product-card:hover {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(29, 53, 87, .12);
-    }
-
-    .product-card img {
-        width: 100%;
-        height: 240px;
-        object-fit: cover;
-        background: #f3f3f3;
-        display: block;
-    }
-
-    .product-card .info {
-        padding: 16px;
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        flex: 1;
-    }
-
-    .product-card .title {
-        font-weight: 600;
-        font-size: 17px;
-        line-height: 1.35;
-        color: #222;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        min-height: 46px;
-    }
-
-    .product-card .price {
-        color: #e53935;
-        font-weight: 700;
-        font-size: 20px;
-        margin-top: auto;
-    }
-
-    .product-card .stock {
-        color: #777;
-        font-size: 13px;
-    }
-
-    /* ===== Отзывы ===== */
-    .review-list {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-    }
-
-    .review-card {
-        background: #fff;
-        border: 1px solid rgba(16, 24, 40, .06);
-        border-radius: 12px;
-        padding: 20px;
-        transition: border-color .2s, box-shadow .2s;
-    }
-
-    .review-card:hover {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px rgba(29, 53, 87, .08);
-    }
-
-    .review-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-bottom: 8px;
-    }
-
-    .review-user {
-        font-weight: 700;
-        color: var(--primary);
-        font-size: 15px;
-    }
-
-    .review-stars {
-        color: #F59E0B;
-        font-size: 16px;
-        letter-spacing: 1px;
-        line-height: 1;
-        white-space: nowrap;
-    }
-
-    .review-text {
-        color: #334155;
-        font-size: 14px;
-        line-height: 1.5;
-        word-break: break-word;
-    }
-
-    .review-product {
-        margin-top: 8px;
-        font-size: 12px;
-        color: var(--global-dark);
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-        color: var(--global-dark);
-        background: #fff;
-        border-radius: 12px;
-        border: 1px dashed rgba(16, 24, 40, .1);
-    }
-
-    .reviews-loader {
-        text-align: center;
-        padding: 18px;
-        color: var(--global-dark);
-        font-size: 14px;
-        display: none;
-    }
-
-    .reviews-loader.active {
-        display: block;
-    }
-
-    /* ===== Адаптив ===== */
-    @media (max-width: 640px) {
-        .seller-page {
-            margin: 20px auto;
-            padding: 0 14px;
-        }
-        .seller-header {
-            flex-direction: column;
-            text-align: center;
-        }
-        .seller-rating {
-            justify-content: center;
-        }
-        .products-grid {
-            padding: 0;
-        }
-    }
-</style>
+<link rel="stylesheet" href="/static/css/seller/profile.css">
 {% endblock %}
 
 {% block menu %}{% endblock %}
 
 {% block body %}
+{% macro cover_url(images) -%}
+  {%- set items = images.split(',') if images is string else (images if images else []) -%}
+  {%- set raw = items[0]|trim if items|length > 0 and items[0] else '' -%}
+  {%- if not raw -%}/static/images/placeholder.png
+  {%- elif raw.startswith('http://') or raw.startswith('https://') or raw.startswith('/') -%}{{ raw }}
+  {%- else -%}/cover/{{ raw }}{%- endif -%}
+{%- endmacro %}
 {% if not seller %}
 <div class="seller-page">
     <div class="empty-state">Магазин не найден</div>
@@ -283,9 +27,8 @@
     <!-- Верхний блок: аватар, имя, средний рейтинг -->
     <div class="seller-header">
         <img class="seller-avatar"
-             src="/avatar/{{ seller.avatar }}"
-             alt="{{ seller.store_name }}"
-             onerror="this.src='/static/images/placeholder.png'">
+             src="/avatar/{{ seller.avatar or 'default' }}"
+             alt="{{ seller.store_name }}">
         <div class="seller-info">
             <h1>{{ seller.store_name }}</h1>
             <div class="seller-rating">
@@ -298,8 +41,8 @@
 
     <!-- Вкладки -->
     <div class="seller-tabs">
-        <button class="seller-tab active" data-tab="products">Товары</button>
-        <button class="seller-tab" data-tab="reviews">Отзывы</button>
+        <button class="seller-tab active" data-tab="products" type="button">Товары</button>
+        <button class="seller-tab" data-tab="reviews" type="button">Отзывы</button>
     </div>
 
     <!-- Панель товаров -->
@@ -308,17 +51,16 @@
         {% if active_products %}
         <div class="products-grid">
             {% for product in active_products %}
-            <div class="product-card" onclick="window.location.href='/product/{{ product.id }}'">
-                <img src="{{ product.images[0] if product.images else '/static/images/placeholder.png' }}"
+            <a class="product-card" href="/product/{{ product.id }}">
+                <img src="{{ cover_url(product.images) }}"
                      alt="{{ product.title }}"
-                     loading="lazy"
-                     onerror="this.src='/static/images/placeholder.png'">
+                     loading="lazy">
                 <div class="info">
                     <div class="title">{{ product.title }}</div>
                     <div class="stock">В наличии: {{ product.stock if product.stock is defined else 0 }}</div>
                     <div class="price">{{ "%.2f"|format(product.price) }} ₽</div>
                 </div>
-            </div>
+            </a>
             {% endfor %}
         </div>
         {% else %}
@@ -330,18 +72,17 @@
     <div class="seller-panel" id="panel-reviews">
         <div class="review-list" id="reviewsList"></div>
 
-        <div class="empty-state" id="reviewsEmpty" style="display: none;">
+        <div class="empty-state hidden" id="reviewsEmpty">
             У магазина пока нет отзывов
         </div>
 
-        <div class="reviews-loader" id="reviewsLoader">Загрузка отзывов…</div>
+        <div class="loader" id="reviewsLoader">Загрузка отзывов…</div>
 
-        <div style="text-align: center; margin-top: 18px;">
+        <div class="reviews-more">
             <button
-                class="seller-tab"
+                class="btn btn-outline hidden"
                 id="loadMoreReviewsBtn"
                 type="button"
-                style="display: none; border: 1px solid rgba(16,24,40,.12); border-radius: 10px;"
             >
                 Показать ещё
             </button>

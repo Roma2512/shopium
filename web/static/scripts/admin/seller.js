@@ -10,63 +10,30 @@
     const moreBtn     = document.getElementById('adminLoadMoreBtn');
     const searchForm  = document.getElementById('adminSearchForm');
     const searchInput = document.getElementById('adminSearchInput');
-    const toastEl     = document.getElementById('adminToast');
 
-    const INITIAL_STATUS = new URLSearchParams(location.search).get('status') || tbody?.dataset.status || '';
-    const INITIAL_PROMPT = tbody?.dataset.prompt || '';
+    if (!tbody) return;
 
-    let status   = INITIAL_STATUS || '';
-    let prompt   = INITIAL_PROMPT || '';
-    let offset   = 0;
-    let loading  = false;
-    let finished = false;
+    let status = new URLSearchParams(location.search).get('status')
+        || tbody.dataset.status
+        || '';
+    let prompt = tbody.dataset.prompt
+        || (searchInput && searchInput.value)
+        || '';
 
-    // ---- Утилиты ----
-    const readCookie = (name) => {
-        const match = document.cookie.match(
-            new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
-        );
-        return match ? decodeURIComponent(match[1]) : '';
-    };
-    const getToken = () => readCookie('token') || '';
-
-    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-
-    const showToast = (message, type = 'success') => {
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.className = 'admin-toast show ' + type;
-        clearTimeout(toastEl._timeout);
-        toastEl._timeout = setTimeout(() => {
-            toastEl.className = 'admin-toast ' + type;
-        }, 3000);
-    };
-
-    const statusLabel = (s) => ({
-        'pending': 'На модерации',
-        'active': 'Активен',
-        'blocked': 'Заблокирован'
-    }[s] || s || '—');
-
-    const sellerAvatar = (s) => {
-        if (s.avatar) return '/avatar/' + s.avatar;
-        return '/static/images/placeholder.png';
-    };
+    const sellerAvatar = (s) => Shopium.avatarUrl(s.avatar);
 
     const renderActionsHtml = (st, sid) => {
         if (st === 'pending') {
             return `
-                <button class="btn-action btn-approve" data-action="approve" data-sid="${sid}">Принять</button>
-                <button class="btn-action btn-reject"  data-action="reject"  data-sid="${sid}">Отклонить</button>
+                <button class="btn btn-sm btn-soft-success btn-action" data-action="approve" data-sid="${sid}">Принять</button>
+                <button class="btn btn-sm btn-soft-danger btn-action" data-action="reject" data-sid="${sid}">Отклонить</button>
             `;
         }
         if (st === 'active') {
-            return `<button class="btn-action btn-block" data-action="block" data-sid="${sid}">Заблокировать</button>`;
+            return `<button class="btn btn-sm btn-soft-warning btn-action" data-action="block" data-sid="${sid}">Заблокировать</button>`;
         }
         if (st === 'blocked') {
-            return `<button class="btn-action btn-unblock" data-action="unblock" data-sid="${sid}">Разблокировать</button>`;
+            return `<button class="btn btn-sm btn-soft-info btn-action" data-action="unblock" data-sid="${sid}">Разблокировать</button>`;
         }
         return '—';
     };
@@ -81,207 +48,89 @@
         const productsCount = (typeof s.products_count === 'number')
             ? s.products_count
             : (Array.isArray(s.products) ? s.products.length : '—');
+        const st = s.status || 'pending';
 
         tr.innerHTML = `
             <td>
-                <div class="seller-cell">
-                    <img src="${escapeHtml(avatar)}"
-                         alt=""
-                         loading="lazy"
-                         onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
-                    <div style="min-width:0">
-                        <div class="seller-cell-name" title="${escapeHtml(s.store_name || '')}">
-                            ${escapeHtml(s.store_name || 'Без названия')}
+                <div class="entity-cell">
+                    <img class="entity-cell-media round" src="${Shopium.escapeHtml(avatar)}" alt="" loading="lazy">
+                    <div class="entity-cell-body">
+                        <div class="entity-cell-title" title="${Shopium.escapeHtml(s.store_name || '')}">
+                            ${Shopium.escapeHtml(s.store_name || 'Без названия')}
                         </div>
-                        <div class="seller-cell-id">#${s.id}</div>
+                        <div class="entity-cell-sub">#${s.id}</div>
                     </div>
                 </div>
             </td>
-            <td>${escapeHtml(owner)}</td>
-            <td>${escapeHtml(productsCount)}</td>
+            <td>${Shopium.escapeHtml(owner)}</td>
+            <td>${Shopium.escapeHtml(productsCount)}</td>
             <td>
-                <span class="status-badge status-${escapeHtml(s.status || 'pending')}">
-                    ${escapeHtml(statusLabel(s.status))}
+                <span class="status-badge status-${Shopium.escapeHtml(st)}">
+                    ${Shopium.escapeHtml(Shopium.sellerStatusLabel(st))}
                 </span>
             </td>
             <td>
-                <div class="action-buttons">${renderActionsHtml(s.status, s.id)}</div>
+                <div class="action-buttons">${renderActionsHtml(st, s.id)}</div>
             </td>
         `;
         return tr;
     };
 
-    // ---- Загрузка ----
-    const loadSellers = async () => {
-        if (loading || finished) return;
-        loading = true;
-        loaderEl.classList.add('active');
-        moreBtn.disabled = true;
-
-        const payload = {
+    const list = Shopium.createPagedList({
+        container: tbody,
+        emptyEl: emptyEl,
+        loaderEl: loaderEl,
+        moreBtn: moreBtn,
+        pageSize: PAGE_SIZE,
+        itemsKey: 'sellers',
+        buildPayload: ({ offset, limit }) => ({
             mode: 'sellers',
             status: status || null,
             prompt: prompt || '',
-            limit: PAGE_SIZE,
+            limit: limit,
             offset: offset
-        };
-
-        try {
-            const res = await fetch('/api', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            });
-
-            const data = await res.json();
-
-            if (!data || !data.ok) {
-                finished = true;
-                moreBtn.style.display = 'none';
-                showToast('Не удалось загрузить магазины', 'error');
-                return;
-            }
-
-            const items = Array.isArray(data.sellers)
-                ? data.sellers
-                : (Array.isArray(data.products) ? data.products : []);
-
-            if (items.length === 0) {
-                finished = true;
-                moreBtn.style.display = 'none';
-                if (offset === 0) emptyEl.style.display = 'block';
-                return;
-            }
-
-            if (emptyEl.style.display !== 'none') emptyEl.style.display = 'none';
-
-            const fragment = document.createDocumentFragment();
-            items.forEach(s => fragment.appendChild(renderRow(s)));
-            tbody.appendChild(fragment);
-
-            offset += items.length;
-
-            if (items.length < PAGE_SIZE) {
-                finished = true;
-                moreBtn.style.display = 'none';
+        }),
+        renderRow: renderRow,
+        onError: (data) => {
+            if (data && data.ok === false) {
+                Shopium.showToast('Не удалось загрузить магазины', 'error');
             } else {
-                moreBtn.style.display = 'inline-block';
+                Shopium.showToast('Ошибка сети', 'error');
             }
-        } catch (err) {
-            console.error('sellers load error:', err);
-            showToast('Ошибка сети', 'error');
-            finished = true;
-            moreBtn.style.display = 'none';
-        } finally {
-            loading = false;
-            loaderEl.classList.remove('active');
-            moreBtn.disabled = false;
-        }
-    };
-
-    const reload = () => {
-        tbody.innerHTML = '';
-        emptyEl.style.display = 'none';
-        moreBtn.style.display = 'none';
-        offset = 0;
-        finished = false;
-        loading = false;
-        loadSellers();
-    };
-
-    // ---- Действия ----
-    const ACTION_TO_STATUS = {
-        approve: 'active',
-        reject: 'blocked',
-        block: 'blocked',
-        unblock: 'active'
-    };
-
-    const doAction = async (action, sid, btn) => {
-        const newStatus = ACTION_TO_STATUS[action];
-        if (!newStatus) return;
-
-        const original = btn.textContent;
-        btn.disabled = true;
-        btn.textContent = '…';
-
-        try {
-            const res = await fetch('/api', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    mode: 'seller_action',
-                    token: getToken(),
-                    sid: sid,
-                    action: action
-                })
-            });
-
-            const data = await res.json();
-
-            if (data && data.ok) {
-                showToast('Статус обновлён', 'success');
-
-                const tr = tbody.querySelector(`tr[data-sid="${sid}"]`);
-                if (tr) {
-                    if (status && status !== newStatus) {
-                        tr.remove();
-                    } else {
-                        tr.dataset.status = newStatus;
-                        const badge = tr.querySelector('.status-badge');
-                        if (badge) {
-                            badge.className = 'status-badge status-' + newStatus;
-                            badge.textContent = statusLabel(newStatus);
-                        }
-                        const actionsEl = tr.querySelector('.action-buttons');
-                        if (actionsEl) actionsEl.innerHTML = renderActionsHtml(newStatus, sid);
-                    }
-                }
-            } else {
-                showToast('Не удалось обновить статус', 'error');
-                btn.disabled = false;
-                btn.textContent = original;
-            }
-        } catch (err) {
-            console.error('seller_action error:', err);
-            showToast('Ошибка сети', 'error');
-            btn.disabled = false;
-            btn.textContent = original;
-        }
-    };
-
-    // ---- Делегирование кликов ----
-    tbody.addEventListener('click', (e) => {
-        const btn = e.target.closest('.btn-action');
-        if (!btn) return;
-        const action = btn.dataset.action;
-        const sid = Number(btn.dataset.sid);
-        if (!action || !sid) return;
-        doAction(action, sid, btn);
+        },
+        errorLog: 'sellers load error'
     });
 
-    // ---- Поиск ----
-    if (searchForm) {
-        searchForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            prompt = (searchInput.value || '').trim();
-            reload();
-        });
-    }
+    if (!list) return;
 
-    // ---- «Показать ещё» ----
-    if (moreBtn) moreBtn.addEventListener('click', loadSellers);
+    Shopium.bindRowActions({
+        tbody: tbody,
+        dataKey: 'sid',
+        actionToState: {
+            approve: 'active',
+            reject: 'blocked',
+            block: 'blocked',
+            unblock: 'active'
+        },
+        buildPayload: ({ action, id }) => ({
+            mode: 'seller_action',
+            token: Shopium.getToken(),
+            sid: id,
+            action: action
+        }),
+        getCurrentFilter: () => status,
+        stateLabel: Shopium.sellerStatusLabel,
+        badgeClass: (s) => 'status-badge status-' + s,
+        renderActions: renderActionsHtml,
+        successMessage: 'Статус обновлён',
+        errorMessage: 'Не удалось обновить статус',
+        errorLog: 'seller_action error'
+    });
 
-    // ---- Автоподгрузка ----
-    if ('IntersectionObserver' in window && moreBtn) {
-        const io = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting && !loading && !finished) loadSellers();
-            });
-        }, { rootMargin: '200px' });
-        io.observe(moreBtn);
-    }
+    Shopium.bindSearch(searchForm, searchInput, (q) => {
+        prompt = q;
+        list.reload();
+    });
 
-    // ---- Старт ----
-    loadSellers();
+    list.load();
 })();

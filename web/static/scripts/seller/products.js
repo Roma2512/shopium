@@ -2,7 +2,11 @@
 //  МОИ ТОВАРЫ — список через /api (mode: "products")
 // =====================================================
 (function () {
-    const SHOP_ID = {{ shop_id if shop_id else 'null' }};
+    const pageEl = document.querySelector('.sp-page');
+    const rawShopId = pageEl && pageEl.dataset.shopId;
+    const SHOP_ID = rawShopId
+        ? (/^\d+$/.test(rawShopId) ? Number(rawShopId) : rawShopId)
+        : null;
 
     const listWrap     = document.getElementById('spListWrap');
     const pagination   = document.getElementById('spPagination');
@@ -13,7 +17,6 @@
     const searchForm   = document.getElementById('spSearchForm');
     const searchInput  = document.getElementById('spSearchInput');
     const addBtn       = document.getElementById('spAddBtn');
-    const toastEl      = document.getElementById('spToast');
 
     const modalOverlay = document.getElementById('spModalOverlay');
     const modalTitle   = document.getElementById('spModalTitle');
@@ -36,6 +39,8 @@
     const submitBtn    = document.getElementById('spSubmitBtn');
     const cancelBtn    = document.getElementById('spCancelBtn');
 
+    if (!listWrap || !form) return;
+
     const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
     const PAGE_SIZE = 20;
 
@@ -47,100 +52,40 @@
     const uploadedImages = new Set();
     let uploadingImages = false;
 
-    // ---- Утилиты ----
-    const showToast = (message, type = 'success') => {
-        if (!toastEl) return;
-        toastEl.textContent = message;
-        toastEl.className = 'sp-toast show ' + type;
-        clearTimeout(toastEl._timeout);
-        toastEl._timeout = setTimeout(() => {
-            toastEl.className = 'sp-toast ' + type;
-        }, 3000);
-    };
-
-    const readCookie = (name) => {
-        const match = document.cookie.match(
-            new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
-        );
-        return match ? decodeURIComponent(match[1]) : '';
-    };
-    const getToken = () => readCookie('token') || '';
-
-    const postApi = async (payload) => {
-        const res = await fetch('/api', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        return res.json();
-    };
-
-    const escapeHtml = (s) => String(s == null ? '' : s)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-    const statusLabel = (st) => ({
-        draft: 'Черновик',
-        pending: 'На проверке',
-        active: 'Активен',
-        archived: 'Архив'
-    }[st] || st || 'Черновик');
-
-    const productImageUrl = (name) => {
-        if (!name) return '/static/images/product.png';
-        if (/^https?:\/\//.test(name) || name.startsWith('/')) return name;
-        return '/cover/' + name;
-    };
-
-    const normalizeImages = (imgs) => {
-        if (Array.isArray(imgs)) return imgs;
-        if (typeof imgs === 'string' && imgs.trim()) {
-            try {
-                const parsed = JSON.parse(imgs);
-                if (Array.isArray(parsed)) return parsed;
-            } catch (e) {}
-            return imgs.split(',').map(s => s.trim()).filter(Boolean);
-        }
-        return [];
-    };
+    const statusLabel = (st) => Shopium.productStatusLabel(st);
+    const escapeHtml = Shopium.escapeHtml;
+    const getToken = Shopium.getToken;
+    const postApi = Shopium.api;
+    const showToast = Shopium.showToast;
 
     const getImageList = () => (imagesEl.value || '')
         .split(',')
-        .map(s => s.trim())
+        .map((s) => s.trim())
         .filter(Boolean);
 
     const updateImagesPreview = () => {
         const raw = getImageList();
         if (imagesDropEmptyEl) {
-            imagesDropEmptyEl.style.display = raw.length ? 'none' : 'flex';
+            imagesDropEmptyEl.classList.toggle('hidden', raw.length > 0);
         }
-        imagesPrevEl.style.display = raw.length ? 'flex' : 'none';
+        imagesPrevEl.classList.toggle('hidden', raw.length === 0);
         imagesPrevEl.innerHTML = raw.map((url, index) => `
             <div class="sp-image-item">
-                <img src="${escapeHtml(productImageUrl(url))}" alt=""
-                     onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
+                <img src="${escapeHtml(Shopium.productImageUrl(url))}" alt="">
                 <button type="button" class="sp-image-remove"
                         data-index="${index}" aria-label="Удалить">×</button>
             </div>`
         ).join('');
     };
 
-    const readFileAsDataURL = (file) => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('read error'));
-        reader.readAsDataURL(file);
-    });
-
     const uploadProductImage = async (file, token) => {
-        const imageBase64 = await readFileAsDataURL(file);
+        const imageBase64 = await Shopium.readFileAsDataURL(file);
         const data = await postApi({
             mode: 'product_image',
             token: token,
             pid: productIdEl.value ? Number(productIdEl.value) : null,
             image: imageBase64
         });
-        console.log(data);
         if (!data || !data.ok) return '';
         return data.image || data.url || '';
     };
@@ -150,7 +95,8 @@
             const data = await postApi({
                 mode: 'del_product_image',
                 token: token,
-                image: image
+                image: image,
+                pid: productIdEl.value ? Number(productIdEl.value) : null
             });
             return !!(data && data.ok);
         } catch (err) {
@@ -162,54 +108,69 @@
     imagesPrevEl.addEventListener('click', async (e) => {
         const btn = e.target.closest('.sp-image-remove');
         if (!btn) return;
+
+        if (productStatusEl.value === 'pending') {
+            showToast('Товар на проверке — редактирование недоступно', 'error');
+            return;
+        }
+
         const index = Number(btn.dataset.index);
         const list = getImageList();
         if (!Number.isInteger(index) || index < 0 || index >= list.length) return;
-        const [removed] = list.splice(index, 1);
-        imagesEl.value = list.join(', ');
-        updateImagesPreview();
 
-        if (removed && uploadedImages.has(removed)) {
-            uploadedImages.delete(removed);
-            const token = getToken();
-            if (token) deleteProductImage(removed, token);
-        }
-    });
+        const removed = list[index];
+        const token = getToken();
 
-    // ---- Доступность блока изображений ----
-    // Загрузка изображений разрешена только при редактировании существующего
-    // товара, который НЕ на проверке.
-    const setImageBlockEnabled = (enabled, reason = '') => {
-        const drop = imagesDropEl;
-        const label = imageUploadLabel;
-        const input = imageFileEl;
-
-        if (drop) drop.classList.toggle('disabled', !enabled);
-        if (label) label.classList.toggle('disabled', !enabled);
-        if (input) input.disabled = !enabled;
-
-        if (imageUploadHint) {
-            if (enabled) {
-                imageUploadHint.textContent = 'PNG, JPG, WEBP. До 5 МБ.';
-            } else {
-                imageUploadHint.textContent = reason || 'Недоступно';
+        if (token && removed) {
+            btn.disabled = true;
+            try {
+                const ok = await deleteProductImage(removed, token);
+                if (!ok) {
+                    showToast('Не удалось удалить изображение', 'error');
+                    btn.disabled = false;
+                    return;
+                }
+                uploadedImages.delete(removed);
+            } catch (err) {
+                console.error('del_product_image error:', err);
+                showToast('Ошибка сети', 'error');
+                btn.disabled = false;
+                return;
             }
         }
 
-        // Кнопки удаления на превью
-        imagesPrevEl.querySelectorAll('.sp-image-remove').forEach(b => {
-            b.style.display = enabled ? '' : 'none';
+        const freshList = getImageList();
+        const freshIndex = freshList.indexOf(removed);
+        if (freshIndex !== -1) freshList.splice(freshIndex, 1);
+
+        imagesEl.value = freshList.join(', ');
+        updateImagesPreview();
+        showToast('Изображение удалено', 'success');
+    });
+
+    // ---- Доступность блока изображений ----
+    const setImageBlockEnabled = (enabled, reason = '') => {
+        if (imagesDropEl) imagesDropEl.classList.toggle('disabled', !enabled);
+        if (imageUploadLabel) imageUploadLabel.classList.toggle('disabled', !enabled);
+        if (imageFileEl) imageFileEl.disabled = !enabled;
+
+        if (imageUploadHint) {
+            imageUploadHint.textContent = enabled
+                ? 'PNG, JPG, WEBP. До 5 МБ.'
+                : (reason || 'Недоступно');
+        }
+
+        imagesPrevEl.querySelectorAll('.sp-image-remove').forEach((b) => {
+            b.classList.toggle('hidden', !enabled);
         });
     };
 
     // ---- Загрузка изображений ----
     const handleImageFiles = async (files) => {
-        // Нельзя загружать на новый товар
         if (!productIdEl.value) {
             showToast('Сначала сохраните товар, затем загрузите изображения', 'error');
             return;
         }
-        // Нельзя, если товар на проверке
         if (productStatusEl.value === 'pending') {
             showToast('Товар на проверке — редактирование недоступно', 'error');
             return;
@@ -277,22 +238,38 @@
         });
     }
 
+    // ---- Drag & Drop ----
     if (imagesDropEl) {
-        ['dragenter', 'dragover'].forEach(evt => {
-            imagesDropEl.addEventListener(evt, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                imagesDropEl.classList.add('dragover');
-            });
+        let dragDepth = 0;
+
+        imagesDropEl.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragDepth++;
+            imagesDropEl.classList.add('dragover');
         });
-        ['dragleave', 'drop'].forEach(evt => {
-            imagesDropEl.addEventListener(evt, (e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                imagesDropEl.classList.remove('dragover');
-            });
+
+        imagesDropEl.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.dataTransfer) {
+                try { e.dataTransfer.dropEffect = 'copy'; } catch (_) { /* noop */ }
+            }
+            imagesDropEl.classList.add('dragover');
         });
+
+        imagesDropEl.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) imagesDropEl.classList.remove('dragover');
+        });
+
         imagesDropEl.addEventListener('drop', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dragDepth = 0;
+            imagesDropEl.classList.remove('dragover');
             const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []);
             if (files.length) handleImageFiles(files);
         });
@@ -301,59 +278,62 @@
     // ---- Рендер списка ----
     const renderProducts = (items) => {
         if (!items || !items.length) {
-            listWrap.innerHTML = `<div class="sp-empty">Товаров не найдено.</div>`;
-            pagination.style.display = 'none';
+            listWrap.innerHTML = '<div class="empty-state">Товаров не найдено.</div>';
+            pagination.classList.add('hidden');
             productsCache = new Map();
             return;
         }
 
-        const rows = items.map(p => {
-            const imgs = normalizeImages(p.images);
-            const img0 = imgs.length ? productImageUrl(imgs[0]) : '/static/images/placeholder.png';
+        const rows = items.map((p) => {
+            const imgs = Shopium.normalizeImages(p.images);
+            const img0 = imgs.length
+                ? Shopium.productImageUrl(imgs[0])
+                : '/static/images/placeholder.png';
             const st = p.status || 'draft';
             const isPending = st === 'pending';
             const isArchived = st === 'archived';
 
-            // Кнопка "Редактировать": недоступна для pending
             const editBtn = isPending
-                ? `<button class="sp-btn sp-btn-pending" data-action="edit-locked" data-pid="${p.id}" disabled title="Товар на проверке — редактирование недоступно">На проверке</button>`
-                : `<button class="sp-btn sp-btn-edit" data-action="edit" data-pid="${p.id}">Редактировать</button>`;
+                ? `<button class="btn btn-sm btn-soft-muted" data-action="edit-locked" data-pid="${p.id}" disabled title="Товар на проверке — редактирование недоступно">На проверке</button>`
+                : `<button class="btn btn-sm btn-soft-info" data-action="edit" data-pid="${p.id}">Редактировать</button>`;
 
-            // В архив — только для active
             const archiveBtn = st === 'active'
-                ? `<button class="sp-btn sp-btn-archive" data-action="archive" data-pid="${p.id}">В архив</button>`
+                ? `<button class="btn btn-sm btn-soft-warning" data-action="archive" data-pid="${p.id}">В архив</button>`
                 : '';
 
-            // Удалить — нельзя для pending (чтобы не удалить то, что на проверке)
+            const unarchiveBtn = isArchived
+                ? `<button class="btn btn-sm btn-soft-success" data-action="unarchive" data-pid="${p.id}">Разархивировать</button>`
+                : '';
+
             const deleteBtn = isPending
                 ? ''
-                : `<button class="sp-btn sp-btn-delete" data-action="delete" data-pid="${p.id}">Удалить</button>`;
+                : `<button class="btn btn-sm btn-soft-danger" data-action="delete" data-pid="${p.id}">Удалить</button>`;
 
             return `
             <tr data-pid="${p.id}" data-status="${escapeHtml(st)}">
                 <td>
-                    <div class="sp-product">
-                        <img src="${escapeHtml(img0)}" alt="" loading="lazy"
-                             onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
-                        <div style="min-width:0">
-                            <div class="sp-product-title" title="${escapeHtml(p.title || '')}">
+                    <div class="entity-cell">
+                        <img class="entity-cell-media" src="${escapeHtml(img0)}" alt="" loading="lazy">
+                        <div class="entity-cell-body">
+                            <div class="entity-cell-title" title="${escapeHtml(p.title || '')}">
                                 ${escapeHtml(p.title || 'Без названия')}
                             </div>
-                            <div class="sp-product-id">#${p.id}</div>
+                            <div class="entity-cell-sub">#${p.id}</div>
                         </div>
                     </div>
                 </td>
                 <td class="sp-price">${Number(p.price || 0).toFixed(2)} ₽</td>
                 <td class="sp-stock">${Number(p.stock || 0)} шт.</td>
                 <td>
-                    <span class="sp-status sp-status-${escapeHtml(st)}">
+                    <span class="status-badge status-${escapeHtml(st)}">
                         ${escapeHtml(statusLabel(st))}
                     </span>
                 </td>
                 <td>
-                    <div class="sp-row-actions">
+                    <div class="action-buttons">
                         ${editBtn}
                         ${archiveBtn}
+                        ${unarchiveBtn}
                         ${deleteBtn}
                     </div>
                 </td>
@@ -361,7 +341,7 @@
         }).join('');
 
         listWrap.innerHTML = `
-            <table class="sp-table">
+            <table class="data-table">
                 <thead>
                     <tr>
                         <th>Товар</th>
@@ -374,22 +354,22 @@
                 <tbody id="spBody">${rows}</tbody>
             </table>`;
 
-        productsCache = new Map(items.map(p => [String(p.id), p]));
+        productsCache = new Map(items.map((p) => [String(p.id), p]));
 
         const hasNext = items.length === PAGE_SIZE;
-        pagination.style.display = (currentPage > 0 || hasNext) ? 'flex' : 'none';
+        pagination.classList.toggle('hidden', !(currentPage > 0 || hasNext));
         prevBtn.disabled = currentPage === 0;
         nextBtn.disabled = !hasNext;
         pageInfo.textContent = `Страница ${currentPage + 1}`;
     };
 
     const loadProducts = async () => {
-        listWrap.innerHTML = `<div class="sp-empty">Загрузка товаров…</div>`;
-        pagination.style.display = 'none';
+        listWrap.innerHTML = '<div class="empty-state">Загрузка товаров…</div>';
+        pagination.classList.add('hidden');
 
         const token = getToken();
         if (!token) {
-            listWrap.innerHTML = `<div class="sp-empty">Войдите в аккаунт.</div>`;
+            listWrap.innerHTML = '<div class="empty-state">Войдите в аккаунт.</div>';
             return;
         }
 
@@ -405,13 +385,13 @@
             });
 
             if (!data || !data.ok) {
-                listWrap.innerHTML = `<div class="sp-empty">Не удалось загрузить товары.</div>`;
+                listWrap.innerHTML = '<div class="empty-state">Не удалось загрузить товары.</div>';
                 return;
             }
             renderProducts(data.products || []);
         } catch (err) {
             console.error('products load error:', err);
-            listWrap.innerHTML = `<div class="sp-empty">Ошибка сети.</div>`;
+            listWrap.innerHTML = '<div class="empty-state">Ошибка сети.</div>';
         }
     };
 
@@ -420,7 +400,6 @@
         uploadedImages.clear();
 
         if (data) {
-            // Защита: нельзя редактировать товар на проверке
             if (data.status === 'pending') {
                 showToast('Товар на проверке — редактирование недоступно', 'error');
                 return;
@@ -435,14 +414,10 @@
             stockEl.value = data.stock || 0;
             imagesEl.value = data.images || '';
             updateImagesPreview();
-
-            // Изображения доступны при редактировании (товар не pending)
             setImageBlockEnabled(true);
 
-            // Кнопка "Отправить на проверку" — только при редактировании,
-            // и только если товар не archived/pending
             const canSubmit = data.status !== 'pending' && data.status !== 'archived';
-            submitBtn.style.display = canSubmit ? '' : 'none';
+            submitBtn.classList.toggle('hidden', !canSubmit);
         } else {
             modalTitle.textContent = 'Новый товар';
             productIdEl.value = '';
@@ -453,11 +428,8 @@
             imagesEl.value = '';
             updateImagesPreview();
 
-            // Новый товар: загрузка изображений запрещена до сохранения
             setImageBlockEnabled(false, 'Сначала сохраните товар, затем загрузите изображения');
-
-            // На новом товаре кнопки "Отправить на проверку" нет
-            submitBtn.style.display = 'none';
+            submitBtn.classList.add('hidden');
         }
 
         modalOverlay.classList.add('active');
@@ -473,7 +445,7 @@
         updateImagesPreview();
         uploadedImages.clear();
         setImageBlockEnabled(false, 'Сначала сохраните товар, затем загрузите изображения');
-        submitBtn.style.display = 'none';
+        submitBtn.classList.add('hidden');
     };
 
     // ---- Сохранение ----
@@ -499,7 +471,7 @@
             title: title,
             description: (descEl.value || '').trim(),
             price: Number(priceEl.value) || 0,
-            stock: Number(stockEl.value) || 0,
+            stock: Number(stockEl.value) || 0
         };
 
         const original = saveBtn.textContent;
@@ -580,63 +552,54 @@
             return;
         }
 
-        if (action === 'archive') {
-            const original = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '…';
-            try {
-                const data = await postApi({
-                    mode: 'seller_archive',
-                    token: token,
-                    pid: pid
-                });
-                if (data && data.ok) {
-                    showToast('Товар перемещён в архив', 'success');
-                    loadProducts();
-                } else {
-                    showToast('Не удалось архивировать', 'error');
-                    btn.disabled = false;
-                    btn.textContent = original;
-                }
-            } catch (err) {
-                console.error('seller_archive error:', err);
-                showToast('Ошибка сети', 'error');
-                btn.disabled = false;
-                btn.textContent = original;
+        const config = {
+            archive: {
+                mode: 'seller_archive',
+                success: 'Товар перемещён в архив',
+                error: 'Не удалось архивировать'
+            },
+            unarchive: {
+                mode: 'seller_unarchive',
+                success: 'Товар возвращён из архива',
+                error: 'Не удалось разархивировать'
+            },
+            delete: {
+                mode: 'seller_delete',
+                success: 'Товар удалён',
+                error: 'Не удалось удалить товар'
             }
-            return;
-        }
+        };
+        const cfg = config[action];
+        if (!cfg) return;
+        if (action === 'delete' && !confirm('Удалить товар? Действие необратимо.')) return;
 
-        if (action === 'delete') {
-            if (!confirm('Удалить товар? Действие необратимо.')) return;
-            const original = btn.textContent;
-            btn.disabled = true;
-            btn.textContent = '…';
-            try {
-                const data = await postApi({
-                    mode: 'seller_delete',
-                    token: token,
-                    pid: pid
-                });
-                if (data && data.ok) {
-                    showToast('Товар удалён', 'success');
-                    loadProducts();
-                } else {
-                    showToast('Не удалось удалить товар', 'error');
-                    btn.disabled = false;
-                    btn.textContent = original;
-                }
-            } catch (err) {
-                console.error('seller_delete error:', err);
-                showToast('Ошибка сети', 'error');
+        const original = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = '…';
+        try {
+            const data = await postApi({
+                mode: cfg.mode,
+                token: token,
+                pid: pid
+            });
+            if (data && data.ok) {
+                showToast(cfg.success, 'success');
+                loadProducts();
+            } else {
+                showToast(cfg.error, 'error');
                 btn.disabled = false;
                 btn.textContent = original;
             }
+        } catch (err) {
+            console.error(cfg.mode + ' error:', err);
+            showToast('Ошибка сети', 'error');
+            btn.disabled = false;
+            btn.textContent = original;
         }
     };
 
     listWrap.addEventListener('click', (e) => {
-        const btn = e.target.closest('.sp-btn');
+        const btn = e.target.closest('[data-action]');
         if (!btn) return;
         const action = btn.dataset.action;
         const pid = Number(btn.dataset.pid);
@@ -654,7 +617,7 @@
                 showToast('Товар на проверке — редактирование недоступно', 'error');
                 return;
             }
-            const imgs = normalizeImages(p.images);
+            const imgs = Shopium.normalizeImages(p.images);
             openModal({
                 pid: p.id,
                 status: p.status || 'draft',
@@ -670,19 +633,16 @@
     });
 
     // ---- Поиск (серверный) ----
-    if (searchForm) {
-        searchForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            currentQuery = (searchInput.value || '').trim();
-            currentPage = 0;
-            loadProducts();
-        });
-    }
+    Shopium.bindSearch(searchForm, searchInput, (q) => {
+        currentQuery = q;
+        currentPage = 0;
+        loadProducts();
+    });
 
     // ---- Фильтры (серверные) ----
-    document.querySelectorAll('.sp-chip[data-status]').forEach(chip => {
+    document.querySelectorAll('.chip[data-status]').forEach((chip) => {
         chip.addEventListener('click', () => {
-            document.querySelectorAll('.sp-chip[data-status]').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.chip[data-status]').forEach((c) => c.classList.remove('active'));
             chip.classList.add('active');
             currentStatus = chip.dataset.status || '';
             currentPage = 0;

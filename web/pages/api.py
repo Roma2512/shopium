@@ -30,10 +30,26 @@ class ApiPages:
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
 
-                    for product in search_products(data.get("prompt", ""), status=data.get("status"), seller_id=data.get("sid"), limit=limit, offset=offset):
+                    for product in search_products(
+                        data.get("prompt", ""),
+                        status=data.get("status"),
+                        seller_id=data.get("sid"),
+                        limit=limit,
+                        offset=offset,
+                        category=data.get("category")
+                    ):
                         products.append(self._to_json(product))
 
                     return jsonify({"ok": True, "products": products})
+
+                case "categories":
+                    categories = []
+                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    if limit > 100 or limit < 1:
+                        return jsonify({"ok": False})
+                    for category in search_categories(data.get("prompt", ""), limit=limit, offset=offset):
+                        categories.append(self._to_json(category))
+                    return jsonify({"ok": True, "categories": categories})
 
                 case "reviews":
                     reviews = []
@@ -42,8 +58,40 @@ class ApiPages:
                         return jsonify({"ok": False})
                     pid = data.get("pid")
                     sid = data.get("sid")
-                    for review in get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid, limit=limit, offset=offset):
-                        reviews.append(self._to_json(review))
+                    raw_reviews = get_reviews(
+                        product_id=pid,
+                        uid=data.get("uid"),
+                        seller_id=sid,
+                        limit=limit,
+                        offset=offset
+                    )
+
+                    review_user_ids = {r.uid for r in raw_reviews if r.uid is not None}
+                    review_product_ids = {r.product_id for r in raw_reviews if r.product_id is not None}
+                    review_users = {}
+                    review_products = {}
+                    if review_user_ids or review_product_ids:
+                        db_session = SESSION()
+                        try:
+                            if review_user_ids:
+                                for user_obj in db_session.query(User).filter(User.id.in_(review_user_ids)).all():
+                                    review_users[user_obj.id] = {
+                                        "username": user_obj.username,
+                                        "avatar": user_obj.avatar
+                                    }
+                            if review_product_ids:
+                                for product in db_session.query(Product).filter(Product.id.in_(review_product_ids)).all():
+                                    review_products[product.id] = product.title
+                        finally:
+                            db_session.close()
+
+                    for review in raw_reviews:
+                        item = self._to_json(review)
+                        user_info = review_users.get(review.uid) or {}
+                        item["username"] = user_info.get("username")
+                        item["avatar"] = user_info.get("avatar")
+                        item["product_title"] = review_products.get(review.product_id)
+                        reviews.append(item)
                     return jsonify({"ok": True, "reviews": reviews})
 
                 case "sellers":
@@ -71,8 +119,47 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    for order in search_order(data.get("prompt", ""), data.get("status"), data.get("sid"), data.get("pid"), limit=limit, offset=offset):
-                        orders.append(self._to_json(order))
+                    raw_orders = search_order(
+                        data.get("prompt", ""),
+                        data.get("status"),
+                        data.get("sid"),
+                        data.get("pid"),
+                        limit=limit,
+                        offset=offset
+                    )
+
+                    product_ids = {o.product_id for o in raw_orders if o.product_id is not None}
+                    user_ids = {o.uid for o in raw_orders if o.uid is not None}
+                    products_map = {}
+                    users_map = {}
+                    if product_ids or user_ids:
+                        db_session = SESSION()
+                        try:
+                            if product_ids:
+                                for product in db_session.query(Product).filter(Product.id.in_(product_ids)).all():
+                                    products_map[product.id] = product.title
+                            if user_ids:
+                                for user_obj in db_session.query(User).filter(User.id.in_(user_ids)).all():
+                                    users_map[user_obj.id] = {
+                                        "username": user_obj.username,
+                                        "avatar": user_obj.avatar
+                                    }
+                        finally:
+                            db_session.close()
+
+                    for order in raw_orders:
+                        item = self._to_json(order)
+                        product_title = products_map.get(order.product_id)
+                        user_info = users_map.get(order.uid) or {}
+                        item["username"] = user_info.get("username")
+                        item["user_avatar"] = user_info.get("avatar")
+                        item["product_title"] = product_title
+                        item["items"] = [{
+                            "product_id": order.product_id,
+                            "product_title": product_title,
+                            "quantity": order.quantity
+                        }]
+                        orders.append(item)
 
                     return jsonify({"ok": True, "orders": orders})
 
@@ -82,11 +169,22 @@ class ApiPages:
                     cart = get_or_create_cart(user.id)
                     product = get_product(data.get("pid"))
                     if not product: return jsonify({"ok": False})
-                    cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
+                    try:
+                        quantity = int(data.get("quantity", 1))
+                    except (TypeError, ValueError):
+                        quantity = 1
+                    if quantity < 1:
+                        return jsonify({"ok": False})
+
+                    cart_item = next((pr for pr in cart.items if pr.product_id == product.id), None)
                     if cart_item:
-                        return jsonify({"ok": update_cart_item(cart_item.id, cart_item.quantity+1)})
-                    add_cart_item(user.id, product.id)
-                    return jsonify({"ok": True})
+                        ok = update_cart_item(cart_item.id, cart_item.quantity + quantity)
+                        return jsonify({"ok": bool(ok), "cid": cart_item.id})
+                    if not add_cart_item(user.id, product.id, quantity):
+                        return jsonify({"ok": False})
+                    cart = get_cart(user.id)
+                    new_item = next((pr for pr in cart.items if pr.product_id == product.id), None) if cart else None
+                    return jsonify({"ok": True, "cid": new_item.id if new_item else None})
 
                 case "cart":
                     user = self.auth.auth_user(data.get("token", ""))
@@ -95,7 +193,11 @@ class ApiPages:
 
                     products = []
                     for item in cart.items:
-                        products.append({"product": self._to_json(get_product(item.product_id)), "quantity": item.quantity})
+                        products.append({
+                            "cid": item.id,
+                            "product": self._to_json(get_product(item.product_id)),
+                            "quantity": item.quantity
+                        })
 
                     return jsonify({"ok": True, "cart": products})
 
@@ -105,11 +207,11 @@ class ApiPages:
                     cart = get_cart(user.id)
                     if not cart: return jsonify({"ok": False})
                     quantity = data.get("quantity")
-                    if not quantity is not None: return jsonify({"ok": False})
-                    if data.get("quantity", 0) < 1:
-                        return {"ok": remove_cart_item(data.get("cid", 0))}
+                    if quantity is None: return jsonify({"ok": False})
+                    if quantity < 1:
+                        return jsonify({"ok": bool(remove_cart_item(data.get("cid", 0)))})
 
-                    return {"ok": update_cart_item(data.get("cid", 0), quantity)}
+                    return jsonify({"ok": bool(update_cart_item(data.get("cid", 0), quantity))})
 
                 case "order":
                     user = self.auth.auth_user(data.get("token", ""))
@@ -172,6 +274,40 @@ class ApiPages:
                     if not user: return jsonify({"ok": False})
                     return jsonify({"ok": update_user(user.id, email=data.get("email", user.email), username=data.get("username", user.username))})
 
+                case "avatar":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False})
+
+                    data_url = data.get("avatar", "")
+                    if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
+                        return jsonify({"ok": False})
+
+                    try:
+                        _header, b64 = data_url.split(",", 1)
+                        raw = base64.b64decode(b64)
+                        if not raw:
+                            return jsonify({"ok": False})
+
+                        with Image.open(io.BytesIO(raw)) as img:
+                            if img.mode != "RGBA":
+                                img = img.convert("RGBA")
+                            img = img.resize((512, 512))
+                            out = io.BytesIO()
+                            img.save(out, format="WEBP", quality=90)
+                            webp = out.getvalue()
+
+                        fname = hashlib.sha256(webp).hexdigest()
+                        path = os.path.join("assets", "avatars", fname)
+                        os.makedirs(os.path.dirname(path), exist_ok=True)
+                        with open(path, "wb") as f:
+                            f.write(webp)
+
+                        if not update_user(user.id, avatar=fname):
+                            return jsonify({"ok": False})
+                        return jsonify({"ok": True, "avatar": fname})
+                    except Exception:
+                        return jsonify({"ok": False})
+
                 case "password":
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user: return jsonify({"ok": False})
@@ -231,6 +367,28 @@ class ApiPages:
                     status = {"approve": "active", "reject": "draft", "block": "blocked", "unblock": "draft", "unarchive": "active", "archive": "archived"}.get(data.get("action", ""))
                     if not status: return jsonify({"ok": False})
                     return jsonify({"ok": update_product(product.id, status=status)})
+
+                case "category_add":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin": return jsonify({"ok": False})
+                    name = (data.get("name") or "").strip()
+                    if not name or len(name) > 255: return jsonify({"ok": False})
+                    return jsonify({"ok": bool(add_category(name))})
+
+                case "category_update":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin": return jsonify({"ok": False})
+                    cid = data.get("cid", data.get("id"))
+                    name = (data.get("name") or "").strip()
+                    if not cid or not name or len(name) > 255: return jsonify({"ok": False})
+                    return jsonify({"ok": bool(update_category(cid, name=name))})
+
+                case "category_delete":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin": return jsonify({"ok": False})
+                    cid = data.get("cid", data.get("id"))
+                    if not cid: return jsonify({"ok": False})
+                    return jsonify({"ok": bool(remove_category(cid))})
 
                 case "seller_action":
                     user = self.auth.auth_user(data.get("token", ""))
@@ -344,6 +502,28 @@ class ApiPages:
 
                     return jsonify({"ok": bool(update_seller(user.seller.id, avatar=fname, status="pending"))})
 
+                case "seller_save":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
+                    product = get_product(data.get("pid"))
+                    if not product:
+                        out = add_product(seller_id=user.seller.id , title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"))
+                    else:
+                        if not user.seller.id == product.seller_id: return jsonify({"ok": False})
+
+                        out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
+                    return jsonify({"ok": bool(out)})
+
+                case "seller_order":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or not user.seller: return jsonify({"ok": False})
+                    order = get_order(data.get("oid"))
+                    if not order or order.seller_id != user.seller.id: return jsonify({"ok": False})
+
+                    status = {"send": "sent", "deliver": "delivered", "cancel": "cancelled"}.get(data.get("action", ""))
+                    if not status: return jsonify({"ok": False})
+                    return jsonify({"ok": update_order_status(order.id, status)})
+
                 case "product_image":
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user or not user.seller: return jsonify({"ok": False})
@@ -377,18 +557,6 @@ class ApiPages:
                     out = update_product(product.id, images=product.images, status="draft")
                     if not out: return jsonify({"ok": False})
                     return jsonify({"ok": True, "url": fname})
-
-                case "seller_save":
-                    user = self.auth.auth_user(data.get("token", ""))
-                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
-                    product = get_product(data.get("pid"))
-                    if not product:
-                        out = add_product(seller_id=user.seller.id , title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"))
-                    else:
-                        if not user.seller.id == product.seller_id: return jsonify({"ok": False})
-
-                        out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
-                    return jsonify({"ok": bool(out)})
 
                 case "del_product_image":
                     user = self.auth.auth_user(data.get("token", ""))

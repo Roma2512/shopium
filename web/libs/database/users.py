@@ -430,7 +430,9 @@ def get_or_create_cart(uid):
             cart = Cart(uid=uid)
             session.add(cart)
             session.commit()
-            session.refresh(cart)
+            cart = session.query(Cart).options(
+                selectinload(Cart.items)
+            ).filter_by(uid=uid).first()
         session.expunge(cart)
         return cart
     except Exception:

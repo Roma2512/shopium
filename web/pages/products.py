@@ -10,7 +10,11 @@ class ProductsPages:
         self.app.add_url_rule("/cover/<image>", view_func=self.coverTool)
 
     def productsPage(self):
-        return render_template("products.html", user=self.auth.auth_user(request.cookies.get("token")))
+        return render_template(
+            "products.html",
+            user=self.auth.auth_user(request.cookies.get("token")),
+            categories=get_categories()
+        )
 
     def productPage(self, product_id):
         product = get_product(product_id)
@@ -22,4 +26,4 @@ class ProductsPages:
         image = f"assets/products/{image}"
         if not os.path.exists(image):
             return send_file("static/images/product.png")
-        return send_file(image)
+        return send_file(image, mimetype=image_mimetype(image))

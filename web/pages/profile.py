@@ -30,4 +30,4 @@ class ProfilePages:
         avatar = f"assets/avatars/{avatar}"
         if not os.path.exists(avatar):
             return send_file("static/images/avatar.png")
-        return send_file(avatar)
+        return send_file(avatar, mimetype=image_mimetype(avatar))

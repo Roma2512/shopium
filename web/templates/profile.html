@@ -7,20 +7,34 @@
 {% endblock %}
 
 {% block body %}
+{% macro product_image(images) -%}
+  {%- set items = images.split(',') if images is string else (images if images else []) -%}
+  {%- set raw = items[0]|trim if items|length > 0 and items[0] else '' -%}
+  {%- if not raw -%}/static/images/placeholder.png
+  {%- elif raw.startswith('http://') or raw.startswith('https://') or raw.startswith('/') -%}{{ raw }}
+  {%- else -%}/cover/{{ raw }}{%- endif -%}
+{%- endmacro %}
+
 <div class="profile-container">
     <!-- Левая колонка: Профиль -->
     <aside class="user-card">
         <div class="user-avatar-lg">
-            {{ user.username[0]|upper if user and user.username else '?' }}
+            {% if user %}
+                <img id="profileAvatar"
+                     src="/avatar/{{ user.avatar or 'default' }}"
+                     alt="Аватар"
+                     data-fallback-text="{{ user.username[0]|upper if user.username else '?' }}">
+            {% else %}
+                ?
+            {% endif %}
         </div>
         <div class="user-name">{{ user.username if user else 'Гость' }}</div>
         <div class="user-email">{{ user.email if user else '' }}</div>
 
         <div class="user-meta">
             {% if user %}
-                <button class="btn-logout" id="btnLogout" type="button">Выйти из аккаунта</button>
+                <button class="btn btn-danger-outline btn-logout" id="btnLogout" type="button">Выйти из аккаунта</button>
             {% endif %}
-            Роль: <strong>{{ user.role|capitalize if user else '-' }}</strong><br>
             ID: #{{ user.id if user else '-' }}<br>
             {% if user %}
                 {% if user.cart %}
@@ -42,13 +56,13 @@
         <!-- Строка вкладок + кнопка «Заказать всё» -->
         <div class="tabs-row">
             <div class="tabs">
-                <button class="tab-btn active" onclick="switchTab('orders', this)">📦 Мои заказы / Корзина</button>
-                <button class="tab-btn" onclick="switchTab('reviews', this)">⭐ Отзывы</button>
-                <button class="tab-btn" onclick="switchTab('settings', this)">⚙️ Настройки</button>
+                <button class="tab-btn active" type="button" data-tab="orders">📦 Мои заказы / Корзина</button>
+                <button class="tab-btn" type="button" data-tab="reviews">⭐ Отзывы</button>
+                <button class="tab-btn" type="button" data-tab="settings">⚙️ Настройки</button>
             </div>
 
             {% if cart and cart|length > 0 %}
-                <button class="btn-checkout" id="btnOrderAll" type="button">
+                <button class="btn btn-success btn-checkout" id="btnOrderAll" type="button">
                     🛒 Заказать всё
                 </button>
             {% endif %}
@@ -69,20 +83,27 @@
                          data-cid="{{ cid }}"
                          data-price="{{ prod.price if prod else 0 }}"
                          data-stock="{{ stock }}">
-                        <div class="card-main">
-                            <div class="card-title">
-                                {% if prod %}
-                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
-                                {% else %}
-                                    Товар недоступен
-                                {% endif %}
-                            </div>
-                            <div class="card-desc">
-                                {% if prod %}
-                                    {{ prod.description }}
-                                {% else %}
-                                    Товар недоступен или удалён
-                                {% endif %}
+                        <div class="card-main cart-item-main">
+                            {% if prod %}
+                            <a class="cart-item-thumb" href="/product/{{ prod.id }}">
+                                <img src="{{ product_image(prod.images) }}" alt="" loading="lazy">
+                            </a>
+                            {% endif %}
+                            <div class="cart-item-body">
+                                <div class="card-title">
+                                    {% if prod %}
+                                        <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                    {% else %}
+                                        Товар недоступен
+                                    {% endif %}
+                                </div>
+                                <div class="card-desc">
+                                    {% if prod %}
+                                        {{ prod.description }}
+                                    {% else %}
+                                        Товар недоступен или удалён
+                                    {% endif %}
+                                </div>
                             </div>
                         </div>
                         <div class="card-side">
@@ -100,7 +121,6 @@
                                         class="qty-btn qty-minus"
                                         type="button"
                                         aria-label="Уменьшить"
-                                        {{ 'disabled' if item.quantity <= 1 }}
                                     >−</button>
                                     <div class="qty-value" id="item-quantity-{{ cid }}">{{ item.quantity }}</div>
                                     <button
@@ -112,13 +132,24 @@
                                 </div>
 
                                 <button
-                                    class="btn-buy"
+                                    class="btn btn-primary btn-buy"
                                     type="button"
-                                    onclick="buySingle({{ prod.id }}, {{ cid }}, this)"
+                                    data-action="buy"
+                                    data-pid="{{ prod.id }}"
+                                    data-cid="{{ cid }}"
                                 >
                                     Купить
                                 </button>
                             {% endif %}
+
+                            <button
+                                class="btn btn-danger-outline btn-sm btn-remove-cart"
+                                type="button"
+                                data-action="remove-cart"
+                                data-cid="{{ cid }}"
+                            >
+                                Удалить
+                            </button>
                         </div>
                     </div>
                     {% endfor %}
@@ -134,43 +165,76 @@
                 </div>
             {% endif %}
 
-            <div class="section-title" style="margin-top: 28px;">Заказы</div>
+            <div class="section-title section-title--spaced">Заказы</div>
 
             {% if orders and orders|length > 0 %}
-                <div class="item-list" id="ordersList">
+                <div class="profile-orders" id="ordersList">
                     {% set status_labels = {
-                        'created': 'Создан',
+                        'created': 'Новый',
                         'sent': 'Отправлен',
-                        'delivered': 'Доставлен'
+                        'delivered': 'Доставлен',
+                        'cancelled': 'Отменён'
                     } %}
                     {% for entry in orders %}
                     {% set ord = entry.order %}
                     {% set prod = entry.product %}
-                    <div class="list-card order-item" data-oid="{{ ord.id }}">
-                        <div class="card-main">
-                            <div class="card-title">
-                                Заказ #{{ ord.id }} —
-                                {% if prod %}
-                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
-                                {% else %}
-                                    Товар #{{ ord.product_id }}
-                                {% endif %}
+                    <article class="profile-order-card" data-oid="{{ ord.id }}">
+                        <div class="profile-order-header">
+                            <div class="profile-order-heading">
+                                <div class="profile-order-number">Заказ #{{ ord.id }}</div>
+                                <div class="profile-order-date">
+                                    {{ ord.create.strftime('%d.%m.%Y %H:%M') if ord.create else 'Дата не указана' }}
+                                </div>
                             </div>
-                            <div class="card-desc">
-                                Статус: <strong>{{ status_labels.get(ord.status, ord.status) }}</strong> ·
-                                Кол-во: {{ ord.quantity }} шт. ·
-                                Адрес: {{ ord.address }}
+                            <span class="status-badge status-{{ ord.status or 'created' }}">
+                                {{ status_labels.get(ord.status, ord.status or 'Неизвестно') }}
+                            </span>
+                        </div>
+
+                        <div class="profile-order-body">
+                            <div class="profile-order-product">
+                                <span class="profile-order-label">Товар</span>
+                                <div class="profile-order-product-row">
+                                    {% if prod %}
+                                    <a class="profile-order-thumb" href="/product/{{ prod.id }}">
+                                        <img src="{{ product_image(prod.images) }}" alt="{{ prod.title }}" loading="lazy">
+                                    </a>
+                                    {% else %}
+                                    <span class="profile-order-thumb">
+                                        <img src="/static/images/placeholder.png" alt="">
+                                    </span>
+                                    {% endif %}
+                                    <div class="profile-order-product-title">
+                                        {% if prod %}
+                                            <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                        {% else %}
+                                            Товар #{{ ord.product_id }} (недоступен)
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="profile-order-facts">
+                                <div class="profile-order-fact">
+                                    <span class="profile-order-label">Количество</span>
+                                    <span class="profile-order-value">{{ ord.quantity }} шт.</span>
+                                </div>
+                                <div class="profile-order-fact">
+                                    <span class="profile-order-label">Цена за шт.</span>
+                                    <span class="profile-order-value">{{ "%.2f"|format(ord.price or 0) }} ₽</span>
+                                </div>
+                                <div class="profile-order-fact">
+                                    <span class="profile-order-label">Сумма заказа</span>
+                                    <span class="profile-order-value profile-order-total">{{ "%.2f"|format(ord.total) }} ₽</span>
+                                </div>
+                            </div>
+
+                            <div class="profile-order-address">
+                                <span class="profile-order-label">Адрес доставки</span>
+                                <span class="profile-order-value">{{ ord.address or 'Не указан' }}</span>
                             </div>
                         </div>
-                        <div class="card-side">
-                            <div class="card-price">
-                                {{ "%.2f"|format(ord.total) }} ₽
-                            </div>
-                            <div style="font-size: 13px; color: var(--global-dark); white-space: nowrap;">
-                                📅 {{ ord.create.strftime('%d.%m.%Y') if ord.create else '' }}
-                            </div>
-                        </div>
-                    </div>
+                    </article>
                     {% endfor %}
                 </div>
             {% else %}
@@ -190,7 +254,7 @@
                         <div class="card-main">
                             <div class="card-title">
                                 Отзыв к товару #{{ review.product_id }}
-                                <span style="color: #F59E0B; margin-left: 8px;">
+                                <span class="review-rating">
                                     {{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}
                                 </span>
                             </div>
@@ -198,7 +262,7 @@
                                 {{ review.comment or 'Без комментария' }}
                             </div>
                         </div>
-                        <div style="font-size: 13px; color: var(--global-dark); white-space: nowrap;">
+                        <div class="date-muted">
                             📅 {{ review.create.strftime('%d.%m.%Y') if review.create else '' }}
                         </div>
                     </div>
@@ -213,6 +277,25 @@
         <div id="tab-settings" class="tab-content">
             <form class="settings-form" id="settingsForm">
                 <div class="form-group">
+                    <label class="form-label">Аватар профиля</label>
+                    <div class="avatar-settings">
+                        <img class="avatar-settings-preview"
+                             id="settingsAvatarPreview"
+                             src="/avatar/{{ user.avatar or 'default' }}"
+                             alt="Аватар">
+                        <div class="avatar-settings-controls">
+                            <div class="avatar-settings-buttons">
+                                <label class="btn btn-outline btn-sm avatar-settings-choose" id="settingsAvatarChooseLabel">
+                                    <span id="settingsAvatarChooseText">📷 Выбрать изображение</span>
+                                    <input type="file" id="settingsAvatarFile" accept="image/*" hidden>
+                                </label>
+                            </div>
+                            <div class="form-hint">PNG, JPG, WEBP. До 5 МБ. Аватар загрузится сразу после выбора.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
                     <label class="form-label" for="setUsername">Имя пользователя</label>
                     <input type="text" name="username" id="setUsername"
                            class="form-input" value="{{ user.username }}">
@@ -223,7 +306,7 @@
                            class="form-input" value="{{ user.email }}">
                 </div>
 
-                <div class="section-title" style="font-size: 14px; margin-top: 24px;">
+                <div class="section-title section-title--sm">
                     Смена пароля
                 </div>
 
@@ -238,7 +321,7 @@
                            class="form-input" placeholder="••••••••" autocomplete="new-password">
                 </div>
 
-                <button type="submit" class="btn-save">Сохранить изменения</button>
+                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
             </form>
         </div>
 

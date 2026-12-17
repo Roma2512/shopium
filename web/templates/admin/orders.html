@@ -3,20 +3,19 @@
 {% block title %}Админ — Заказы{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/admin/orders.css">
+<link rel="stylesheet" href="/static/css/admin/admin.css">
 {% endblock %}
 
 {% block menu %}{% endblock %}
 
 {% block body %}
-<div class="admin-layout" data-status="{{ product_filter or '' }}"
-       data-prompt="{{ search_prompt or '' }}">
+<div class="admin-layout">
 
     {% include "admin/sidebar.html" %}
 
     <main class="admin-content">
         <div class="admin-header">
-            <h1 class="admin-title">
+            <h1 class="page-title">
                 {% if product_filter == 'created' %}Новые заказы
                 {% elif product_filter == 'sent' %}Отправленные
                 {% elif product_filter == 'delivered' %}Доставленные
@@ -24,7 +23,7 @@
                 {% else %}Все заказы{% endif %}
             </h1>
 
-            <form class="admin-search" id="adminSearchForm">
+            <form class="search-box admin-search" id="adminSearchForm" role="search">
                 <input type="text" id="adminSearchInput"
                        placeholder="Поиск по номеру или пользователю…"
                        value="{{ search_prompt or '' }}"
@@ -34,14 +33,14 @@
         </div>
 
         <div class="admin-filters">
-            <a href="/panel/orders" class="filter-chip {% if not product_filter %}active{% endif %}">Все</a>
-            <a href="/panel/orders?status=created" class="filter-chip {% if product_filter == 'created' %}active{% endif %}">Новые</a>
-            <a href="/panel/orders?status=sent" class="filter-chip {% if product_filter == 'sent' %}active{% endif %}">Отправленные</a>
-            <a href="/panel/orders?status=delivered" class="filter-chip {% if product_filter == 'delivered' %}active{% endif %}">Доставленные</a>
-            <a href="/panel/orders?status=cancelled" class="filter-chip {% if product_filter == 'cancelled' %}active{% endif %}">Отменённые</a>
+            <a href="/panel/orders" class="chip {% if not product_filter %}active{% endif %}">Все</a>
+            <a href="/panel/orders?status=created" class="chip {% if product_filter == 'created' %}active{% endif %}">Новые</a>
+            <a href="/panel/orders?status=sent" class="chip {% if product_filter == 'sent' %}active{% endif %}">Отправленные</a>
+            <a href="/panel/orders?status=delivered" class="chip {% if product_filter == 'delivered' %}active{% endif %}">Доставленные</a>
+            <a href="/panel/orders?status=cancelled" class="chip {% if product_filter == 'cancelled' %}active{% endif %}">Отменённые</a>
         </div>
 
-        <table class="admin-table">
+        <table class="data-table admin-table">
             <thead>
                 <tr>
                     <th>Заказ</th>
@@ -53,24 +52,27 @@
                     <th>Действия</th>
                 </tr>
             </thead>
-            <tbody id="adminOrdersBody" data-status="{{ product_filter or '' }}">
+            <tbody id="adminOrdersBody"
+                   data-status="{{ product_filter or '' }}"
+                   data-prompt="{{ search_prompt or '' }}">
+            </tbody>
         </table>
 
-        <div class="admin-empty" id="adminEmpty" style="display: none;">
+        <div class="empty-state hidden" id="adminEmpty">
             Заказов не найдено
         </div>
 
-        <div class="admin-loader" id="adminLoader">Загрузка…</div>
+        <div class="loader" id="adminLoader">Загрузка…</div>
 
-        <div style="text-align: center; margin-top: 18px;">
-            <button class="filter-chip" id="adminLoadMoreBtn" type="button" style="display: none;">
+        <div class="admin-more">
+            <button class="btn btn-outline hidden" id="adminLoadMoreBtn" type="button">
                 Показать ещё
             </button>
         </div>
     </main>
 </div>
 
-<div class="admin-toast" id="adminToast"></div>
+<div class="toast" id="toast"></div>
 
 <script src="/static/scripts/admin/orders.js"></script>
 {% endblock %}

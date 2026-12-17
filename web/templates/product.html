@@ -21,15 +21,24 @@
 {% endblock %}
 
 {% block body %}
+    {% macro cover_url(img) -%}
+      {%- if not img -%}/static/images/placeholder.png
+      {%- elif img.startswith('http://') or img.startswith('https://') or img.startswith('/') -%}{{ img }}
+      {%- else -%}/cover/{{ img }}{%- endif -%}
+    {%- endmacro %}
     {% if product %}
+        {% set raw_images = product.images.split(',') if product.images is string else (product.images if product.images and product.images is iterable else []) %}
         {% set gallery = [] %}
-        {% if product.images and product.images is iterable %}
-            {% for img in product.images %}
-                {% if img %}{% set _ = gallery.append(img) %}{% endif %}
-            {% endfor %}
-        {% endif %}
-        {% if product.image and product.image not in gallery %}
-            {% set _ = gallery.append(product.image) %}
+        {% for img in raw_images %}
+            {% set img_name = img|trim if img is string else img %}
+            {% if img_name %}
+                {% set img_url = cover_url(img_name)|trim %}
+                {% if img_url not in gallery %}{% set _ = gallery.append(img_url) %}{% endif %}
+            {% endif %}
+        {% endfor %}
+        {% if product.image %}
+            {% set image_url = cover_url(product.image)|trim %}
+            {% if image_url not in gallery %}{% set _ = gallery.append(image_url) %}{% endif %}
         {% endif %}
         {% if not gallery %}
             {% set _ = gallery.append('/static/images/placeholder.png') %}
@@ -42,7 +51,6 @@
                     src="{{ gallery[0] }}"
                     alt="{{ product.title }}"
                     class="product-main-img"
-                    onerror="this.onerror=null;this.src='/static/images/placeholder.png'"
                 >
 
                 {% if gallery|length > 1 %}
@@ -53,7 +61,6 @@
                                 alt="{{ product.title }} — фото {{ loop.index }}"
                                 class="product-thumb {% if loop.first %}active{% endif %}"
                                 data-index="{{ loop.index0 }}"
-                                onerror="this.onerror=null;this.src='/static/images/placeholder.png'"
                             >
                         {% endfor %}
                     </div>
@@ -116,7 +123,10 @@
                 {% if product.seller %}
                     <a class="seller-card" href="/seller/{{ product.seller.id }}">
                         <div class="seller-avatar">
-                            {{ product.seller.store_name[0] if product.seller.store_name else 'S' }}
+                            <img src="/avatar/{{ product.seller.avatar or 'default' }}"
+                                 alt=""
+                                 loading="lazy"
+                                 data-fallback-text="{{ product.seller.store_name[0] if product.seller.store_name else 'S' }}">
                         </div>
                         <div>
                             <div class="seller-label">Продавец</div>
@@ -126,19 +136,50 @@
                     </a>
                 {% endif %}
 
-                <div style="display: flex; gap: 10px; margin-top: 32px">
+                <div class="product-actions">
                     <button
-                        class="btn-cart"
-                        onclick="addToCart({{ product.id }}, 'Товар добавлен в корзину')"
+                        class="btn btn-primary btn-cart"
+                        id="addToCartBtn"
+                        type="button"
                         {{ 'disabled' if product.stock <= 0 }}
                     >
                         {{ 'Добавить в корзину' if product.stock > 0 else 'Нет в наличии' }}
                     </button>
 
+                    {% if product.stock > 0 %}
+                    <div class="product-qty-block hidden" id="productQtyBlock">
+                        <span class="product-qty-label">Количество</span>
+                        <div class="product-qty-stepper" id="productQtyStepper" data-max="{{ product.stock }}">
+                            <button
+                                class="product-qty-btn"
+                                id="productQtyMinus"
+                                type="button"
+                                aria-label="Уменьшить количество"
+                            >−</button>
+                            <input
+                                class="product-qty-input"
+                                id="productQtyInput"
+                                type="number"
+                                value="1"
+                                min="1"
+                                max="{{ product.stock }}"
+                                inputmode="numeric"
+                                aria-label="Количество товара"
+                            >
+                            <button
+                                class="product-qty-btn"
+                                id="productQtyPlus"
+                                type="button"
+                                aria-label="Увеличить количество"
+                            >+</button>
+                        </div>
+                    </div>
+                    {% endif %}
+
                     <button
-                        class="btn-cart"
+                        class="btn btn-outline btn-cart"
                         id="orderBtn"
-                        onclick="orderProduct({{ product.id }}, 1)"
+                        type="button"
                         {{ 'disabled' if product.stock <= 0 }}
                     >
                         {{ 'Заказать' if product.stock > 0 else 'Нет в наличии' }}
@@ -155,7 +196,7 @@
 
                 <div class="reviews-header">
                     <h2 class="reviews-title">Отзывы</h2>
-                    <div class="reviews-summary" id="reviewsSummary" style="display: none;">
+                    <div class="reviews-summary hidden" id="reviewsSummary">
                         <span class="reviews-summary-rating" id="reviewsAvg">0.0</span>
                         <div>
                             <div class="reviews-summary-stars" id="reviewsAvgStars"></div>
@@ -165,7 +206,7 @@
                 </div>
 
                  {# ===== ФОРМА ОТЗЫВА (показывается только авторизованным) ===== #}
-                <div class="review-form-card" id="reviewFormCard" style="display: none;">
+                <div class="review-form-card hidden" id="reviewFormCard">
                     <div class="review-form-title">Оставить отзыв</div>
 
                     <div class="rating-input" id="ratingInput" aria-label="Оценка">
@@ -175,31 +216,30 @@
                     </div>
 
                     <textarea
-                        class="review-textarea"
+                        class="form-textarea review-textarea"
                         id="reviewText"
                         placeholder="Расскажите о товаре…"
                         rows="4"
                     ></textarea>
 
-                    <button class="review-submit-btn" id="reviewSubmitBtn">
+                    <button class="btn btn-primary" id="reviewSubmitBtn" type="button">
                         Отправить отзыв
                     </button>
                 </div>
 
                 <div class="reviews-list" id="reviewsList"></div>
 
-                <div class="reviews-empty" id="reviewsEmpty" style="display: none;">
+                <div class="empty-state hidden" id="reviewsEmpty">
                     Отзывов пока нет. Будьте первым, кто оставит отзыв!
                 </div>
 
-                <div class="reviews-loader" id="reviewsLoader">Загрузка отзывов…</div>
+                <div class="loader" id="reviewsLoader">Загрузка отзывов…</div>
 
-                <div style="text-align: center; margin-top: 18px;">
+                <div class="reviews-more">
                     <button
-                        class="review-submit-btn"
+                        class="btn btn-outline hidden"
                         id="loadMoreReviewsBtn"
                         type="button"
-                        style="display: none;"
                     >
                         Показать ещё
                     </button>
@@ -208,22 +248,12 @@
             </div>
         </div>
 
-        {# ===== TOAST ===== #}
-        <div class="toast" id="toast"></div>
-
     {% else %}
-        <div style="text-align: center; padding: 100px 20px; color: var(--global-dark);">
-            <h2 style="font-size: 28px; margin-bottom: 12px; color: var(--primary);">Товар не найден</h2>
-            <p style="margin-bottom: 24px;">Возможно, он был удален или ссылка некорректна.</p>
-            <a href="/" style="display: inline-block; padding: 14px 32px; background: var(--primary); color: #fff; border-radius: 12px; text-decoration: none; font-weight: 600;">
-                Вернуться в каталог
-            </a>
+        <div class="not-found">
+            <h2>Товар не найден</h2>
+            <p>Возможно, он был удален или ссылка некорректна.</p>
+            <a class="btn btn-primary" href="/">Вернуться в каталог</a>
         </div>
     {% endif %}
-    <script>
-        function getProductId() {
-            return {{ product.id }}
-        }
-    </script>
     <script src="/static/scripts/product.js"></script>
 {% endblock %}

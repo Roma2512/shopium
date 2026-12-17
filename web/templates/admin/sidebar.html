@@ -1,8 +1,10 @@
 {% set current_path = request.path %}
 {% set page = 'products' if current_path.startswith('/panel/products')
+           else 'categories' if current_path.startswith('/panel/categories')
            else 'seller'   if current_path.startswith('/panel/seller')
            else 'users'    if current_path.startswith('/panel/users')
            else 'orders'   if current_path.startswith('/panel/orders')
+           else 'reviews'  if current_path.startswith('/panel/reviews')
            else '' %}
 
 <aside class="admin-sidebar">
@@ -14,6 +16,10 @@
         <a href="/panel/products"
            class="admin-nav-item {% if page == 'products' %}active{% endif %}">
             <span>Товары</span>
+        </a>
+        <a href="/panel/categories"
+           class="admin-nav-item {% if page == 'categories' %}active{% endif %}">
+            <span>Категории</span>
         </a>
         <a href="/panel/seller"
            class="admin-nav-item {% if page == 'seller' %}active{% endif %}">
@@ -27,6 +33,10 @@
            class="admin-nav-item {% if page == 'orders' %}active{% endif %}">
             <span>Заказы</span>
         </a>
+        <a href="/panel/reviews"
+           class="admin-nav-item {% if page == 'reviews' %}active{% endif %}">
+            <span>Отзывы</span>
+        </a>
     </nav>
 
     <div class="admin-sidebar-footer">
@@ -36,4 +46,3 @@
         </a>
     </div>
 </aside>
-<link rel="stylesheet" href="/static/css/admin/slidebar.css">

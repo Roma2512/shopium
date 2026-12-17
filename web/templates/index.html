@@ -18,17 +18,16 @@
 
             <div class="actions">
                 {% if not user %}
-                    <a href="/auth/login" class="login" type="button">Войти</a>
+                    <a href="/auth/login" class="login">Войти</a>
                 {% else %}
-                    <div class="avatar"
-                         title="Профиль"
-                         onclick="window.location = '/profile'"
-                         style="background-image: url('/avatar/{{ user.avatar or "default" }}'); background-size: cover; background-position: center;">
-                    </div>
+                    <a class="avatar" href="/profile" title="Профиль">
+                        <img src="/avatar/{{ user.avatar or 'default' }}" alt="Профиль">
+                    </a>
                 {% endif %}
             </div>
         </header>
         {% endif %}
+        <script src="/static/scripts/common.js"></script>
 		{% block body %}{% endblock %}
 	</body>
 </html>

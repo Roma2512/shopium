@@ -60,6 +60,28 @@ def get_categories(limit=-1, offset=0):
         session.close()
 
 
+def search_categories(prompt: str = "", limit=-1, offset=0):
+    session = SESSION()
+    try:
+        query = session.query(Category)
+        if prompt and prompt.strip():
+            pattern = f"%{prompt.strip().lower()}%"
+            query = query.filter(func.lower(Category.name).like(pattern))
+        query = query.order_by(Category.id.asc())
+        if limit > 0:
+            query = query.limit(limit)
+        if offset > 0:
+            query = query.offset(offset)
+        categories = query.all()
+        for c in categories:
+            session.expunge(c)
+        return categories
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
 def update_category(category_id, name=None):
     session = SESSION()
     try:
@@ -83,6 +105,10 @@ def remove_category(category_id):
         category = session.query(Category).filter_by(id=category_id).first()
         if not category:
             return False
+        session.query(Product).filter(Product.category_id == category_id).update(
+            {Product.category_id: None},
+            synchronize_session=False
+        )
         session.delete(category)
         session.commit()
         return True
@@ -175,10 +201,25 @@ def get_products(seller_id=None, status=None, category_id=None,
         session.close()
 
 
-def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, offset: int = 0):
+def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, offset: int = 0, category=None):
     session = SESSION()
     try:
         base_options = (selectinload(Product.seller),)
+
+        def apply_category_filter(query):
+            if category is None:
+                return query
+            if isinstance(category, bool):
+                return query
+            if isinstance(category, int):
+                return query.filter(Product.category_id == category)
+            raw = str(category).strip()
+            if not raw:
+                return query
+            if raw.lstrip('-').isdigit():
+                return query.filter(Product.category_id == int(raw))
+            category_ids = session.query(Category.id).filter(func.lower(Category.name) == raw.lower())
+            return query.filter(Product.category_id.in_(category_ids))
 
         if not prompt or not prompt.strip():
             query = session.query(Product).options(*base_options)
@@ -186,6 +227,7 @@ def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, o
                 query = query.filter(Product.status == status)
             if seller_id is not None:
                 query = query.filter(Product.seller_id == seller_id)
+            query = apply_category_filter(query)
             if limit > 0:
                 query = query.limit(limit)
             if offset > 0:
@@ -206,6 +248,9 @@ def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, o
             )
             if status is not None:
                 query = query.filter(Product.status == status)
+            if seller_id is not None:
+                query = query.filter(Product.seller_id == seller_id)
+            query = apply_category_filter(query)
             product = query.first()
             if product:
                 session.expunge(product)
@@ -241,6 +286,7 @@ def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, o
         if seller_id is not None:
             query = query.filter(Product.seller_id == seller_id)
 
+        query = apply_category_filter(query)
         query = query.options(*base_options)
         query = query.order_by(desc("relevance_score"))
 
@@ -482,7 +528,7 @@ def search_order(prompt: str, status=None, seller_id=None, product_id=None, limi
             if status is not None:
                 query = query.filter(Order.status == status)
             if seller_id is not None:
-                query = query.filter(Order.product_id == seller_id)
+                query = query.filter(Order.seller_id == seller_id)
             if product_id is not None:
                 query = query.filter(Order.product_id == product_id)
 
@@ -519,7 +565,7 @@ def search_order(prompt: str, status=None, seller_id=None, product_id=None, limi
         if status is not None:
             query = query.filter(Order.status == status)
         if seller_id is not None:
-            query = query.filter(Order.product_id == seller_id)
+            query = query.filter(Order.seller_id == seller_id)
         if product_id is not None:
             query = query.filter(Order.product_id == product_id)
 

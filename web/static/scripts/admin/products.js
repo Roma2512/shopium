@@ -1,308 +1,157 @@
-const PAGE_SIZE = 20;
+// =====================================================
+//  АДМИН — ТОВАРЫ
+// =====================================================
+(function () {
+    const PAGE_SIZE = 20;
 
-const tbody       = document.getElementById('adminProductsBody');
-const emptyEl     = document.getElementById('adminEmpty');
-const loaderEl    = document.getElementById('adminLoader');
-const moreBtn     = document.getElementById('adminLoadMoreBtn');
-const searchForm  = document.getElementById('adminSearchForm');
-const searchInput = document.getElementById('adminSearchInput');
-const toastEl     = document.getElementById('adminToast');
+    const tbody       = document.getElementById('adminProductsBody');
+    const emptyEl     = document.getElementById('adminEmpty');
+    const loaderEl    = document.getElementById('adminLoader');
+    const moreBtn     = document.getElementById('adminLoadMoreBtn');
+    const searchForm  = document.getElementById('adminSearchForm');
+    const searchInput = document.getElementById('adminSearchInput');
 
-const INITIAL_STATUS = new URLSearchParams(location.search).get('status') || tbody?.dataset.status || '';
-const INITIAL_PROMPT = tbody?.dataset.prompt || '';
+    if (!tbody) return;
 
-let status   = INITIAL_STATUS || '';
-let prompt   = INITIAL_PROMPT || '';
-let offset   = 0;
-let loading  = false;
-let finished = false;
+    let status = new URLSearchParams(location.search).get('status')
+        || tbody.dataset.status
+        || '';
+    let prompt = tbody.dataset.prompt
+        || (searchInput && searchInput.value)
+        || '';
 
-console.log(status);
-console.log(prompt);
-
-// ---- Утилиты ----
-const readCookie = (name) => {
-    const match = document.cookie.match(
-        new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)')
-    );
-    return match ? decodeURIComponent(match[1]) : '';
-};
-const getToken = () => readCookie('token') || '';
-
-const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-}[c]));
-
-const showToast = (message, type = 'success') => {
-    if (!toastEl) return;
-    toastEl.textContent = message;
-    toastEl.className = 'admin-toast show ' + type;
-    clearTimeout(toastEl._timeout);
-    toastEl._timeout = setTimeout(() => {
-        toastEl.className = 'admin-toast ' + type;
-    }, 3000);
-};
-
-const statusLabel = (s) => ({
-    'draft': 'На модерации',
-    'pending': 'На проверке',
-    'active': 'Активен',
-    'blocked': 'Заблокирован',
-    'archived': 'Архивирован'
-}[s] || s || '—');
-
-// Product.images — JSON-список; Product.image — на случай старого поля
-const productImg = (p) => {
-    if (Array.isArray(p.images) && p.images.length && p.images[0]) return p.images[0];
-    if (typeof p.images === 'string' && p.images) return p.images;
-    if (p.image) return p.image;
-    return '/static/images/placeholder.png';
-};
-
-// В ответе /api mode=products нет seller_name — показываем id как fallback
-const sellerDisplay = (p) => {
-    if (p.seller_name) return p.seller_name;
-    if (p.seller && p.seller.store_name) return p.seller.store_name;
-    if (p.seller_id != null) return '#' + p.seller_id;
-    return '-';
-};
-
-const renderActionsHtml = (st, pid) => {
-    if (st === 'draft') {
-        return `
-            <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Принять</button>
-            <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
-        `;
-    }
-    if (st === 'pending') {
-        return `
-            <button class="btn-action btn-approve" data-action="approve" data-pid="${pid}">Подтвердить</button>
-            <button class="btn-action btn-reject"  data-action="reject"  data-pid="${pid}">Отклонить</button>
-        `;
-    }
-    if (st === 'active') {
-        return `
-            <button class="btn-action btn-block" data-action="block" data-pid="${pid}">Заблокировать</button>
-            <button class="btn-action btn-archive" data-action="archive" data-pid="${pid}">Заархивировать</button>
-        `;
-    }
-    if (st === 'blocked') {
-        return `<button class="btn-action btn-unblock" data-action="unblock" data-pid="${pid}">Разблокировать</button>`;
-    }
-    if (st === 'archived') {
-        return `<button class="btn-action btn-unarchive" data-action="unarchive" data-pid="${pid}">Разархивировать</button>`;
-    }
-    return '—';
-};
-
-const renderRow = (p) => {
-    const tr = document.createElement('tr');
-    tr.dataset.pid = p.id;
-    tr.dataset.status = p.status || '';
-
-    const img = productImg(p);
-    const price = Number(p.price || 0).toFixed(2);
-
-    tr.innerHTML = `
-        <td>
-            <div class="product-cell">
-                <img src="${escapeHtml(img)}"
-                     alt=""
-                     loading="lazy"
-                     onerror="this.onerror=null;this.src='/static/images/placeholder.png'">
-                <div style="min-width:0">
-                    <div class="product-cell-title" title="${escapeHtml(p.title || '')}">
-                        ${escapeHtml(p.title || 'Без названия')}
-                    </div>
-                    <div class="product-cell-id">#${p.id}</div>
-                </div>
-            </div>
-        </td>
-        <td>${escapeHtml(sellerDisplay(p))}</td>
-        <td>${price} ₽</td>
-        <td>
-            <span class="status-badge status-${escapeHtml(p.status || 'draft')}">
-                ${escapeHtml(statusLabel(p.status))}
-            </span>
-        </td>
-        <td>
-            <div class="action-buttons">${renderActionsHtml(p.status, p.id)}</div>
-        </td>
-    `;
-    return tr;
-};
-
-// ---- Загрузка списка ----
-const loadProducts = async () => {
-    if (loading || finished) return;
-    loading = true;
-    loaderEl.classList.add('active');
-    moreBtn.disabled = true;
-
-    // «Все» → status = null, чтобы бекенд не фильтровал
-    const payload = {
-        mode: 'products',
-        prompt: prompt || '',
-        limit: PAGE_SIZE,
-        offset: offset
+    const renderActionsHtml = (st, pid) => {
+        if (st === 'draft' || st === 'pending') {
+            const label = st === 'draft' ? 'Принять' : 'Подтвердить';
+            return `
+                <button class="btn btn-sm btn-soft-success btn-action" data-action="approve" data-pid="${pid}">${label}</button>
+                <button class="btn btn-sm btn-soft-danger btn-action" data-action="reject" data-pid="${pid}">Отклонить</button>
+            `;
+        }
+        if (st === 'active') {
+            return `
+                <button class="btn btn-sm btn-soft-warning btn-action" data-action="block" data-pid="${pid}">Заблокировать</button>
+                <button class="btn btn-sm btn-soft-muted btn-action" data-action="archive" data-pid="${pid}">Заархивировать</button>
+            `;
+        }
+        if (st === 'blocked') {
+            return `<button class="btn btn-sm btn-soft-info btn-action" data-action="unblock" data-pid="${pid}">Разблокировать</button>`;
+        }
+        if (st === 'archived') {
+            return `<button class="btn btn-sm btn-soft-info btn-action" data-action="unarchive" data-pid="${pid}">Разархивировать</button>`;
+        }
+        return '—';
     };
-    if (status) payload.status = status;
 
-    try {
-        const res = await fetch('/api', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
+    const productImg = (p) => {
+        const images = Shopium.normalizeImages(p.images);
+        if (images.length && images[0]) return Shopium.productImageUrl(images[0]);
+        if (p.image) return Shopium.productImageUrl(p.image);
+        return '/static/images/placeholder.png';
+    };
 
-        const data = await res.json();
+    const sellerDisplay = (p) => {
+        if (p.seller_name) return p.seller_name;
+        if (p.seller && p.seller.store_name) return p.seller.store_name;
+        if (p.seller_id != null) return '#' + p.seller_id;
+        return '-';
+    };
 
-        if (!data || !data.ok) {
-            finished = true;
-            moreBtn.style.display = 'none';
-            showToast('Не удалось загрузить товары', 'error');
-            return;
-        }
+    const renderRow = (p) => {
+        const tr = document.createElement('tr');
+        tr.dataset.pid = p.id;
+        tr.dataset.status = p.status || '';
 
-        const items = Array.isArray(data.products) ? data.products : [];
+        const img = productImg(p);
+        const price = Number(p.price || 0).toFixed(2);
+        const st = p.status || 'draft';
 
-        if (items.length === 0) {
-            finished = true;
-            moreBtn.style.display = 'none';
-            if (offset === 0) emptyEl.style.display = 'block';
-            return;
-        }
+        tr.innerHTML = `
+            <td>
+                <div class="entity-cell">
+                    <img class="entity-cell-media" src="${Shopium.escapeHtml(img)}" alt="" loading="lazy">
+                    <div class="entity-cell-body">
+                        <div class="entity-cell-title" title="${Shopium.escapeHtml(p.title || '')}">
+                            ${Shopium.escapeHtml(p.title || 'Без названия')}
+                        </div>
+                        <div class="entity-cell-sub">#${p.id}</div>
+                    </div>
+                </div>
+            </td>
+            <td>${Shopium.escapeHtml(sellerDisplay(p))}</td>
+            <td>${price} ₽</td>
+            <td>
+                <span class="status-badge status-${Shopium.escapeHtml(st)}">
+                    ${Shopium.escapeHtml(Shopium.productStatusLabel(st))}
+                </span>
+            </td>
+            <td>
+                <div class="action-buttons">${renderActionsHtml(st, p.id)}</div>
+            </td>
+        `;
+        return tr;
+    };
 
-        if (emptyEl.style.display !== 'none') emptyEl.style.display = 'none';
-
-        const fragment = document.createDocumentFragment();
-        items.forEach(p => fragment.appendChild(renderRow(p)));
-        tbody.appendChild(fragment);
-
-        offset += items.length;
-
-        if (items.length < PAGE_SIZE) {
-            finished = true;
-            moreBtn.style.display = 'none';
-        } else {
-            moreBtn.style.display = 'inline-block';
-        }
-    } catch (err) {
-        console.error('products load error:', err);
-        showToast('Ошибка сети', 'error');
-        finished = true;
-        moreBtn.style.display = 'none';
-    } finally {
-        loading = false;
-        loaderEl.classList.remove('active');
-        moreBtn.disabled = false;
-    }
-};
-
-const reload = () => {
-    tbody.innerHTML = '';
-    emptyEl.style.display = 'none';
-    moreBtn.style.display = 'none';
-    offset = 0;
-    finished = false;
-    loading = false;
-    loadProducts();
-};
-
-// ---- Действия ----
-const ACTION_TO_STATUS = {
-    approve: 'active',
-    reject: 'archived',
-    block: 'blocked',
-    unblock: 'active',
-    archive: 'archived',
-    unarchive: 'active'
-};
-
-const doAction = async (action, pid, btn) => {
-    const newStatus = ACTION_TO_STATUS[action];
-    if (!newStatus) return;
-
-    const original = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '…';
-
-    try {
-        const res = await fetch('/api', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                mode: 'product_action',
-                token: getToken(),
-                pid: pid,
-                action: action
-            })
-        });
-
-        const data = await res.json();
-
-        if (data && data.ok) {
-            showToast('Статус обновлён', 'success');
-
-            const tr = tbody.querySelector(`tr[data-pid="${pid}"]`);
-            if (tr) {
-                if (status && status !== newStatus) {
-                    tr.remove();
-                } else {
-                    tr.dataset.status = newStatus;
-                    const badge = tr.querySelector('.status-badge');
-                    if (badge) {
-                        badge.className = 'status-badge status-' + newStatus;
-                        badge.textContent = statusLabel(newStatus);
-                    }
-                    const actionsEl = tr.querySelector('.action-buttons');
-                    if (actionsEl) actionsEl.innerHTML = renderActionsHtml(newStatus, pid);
-                }
+    const list = Shopium.createPagedList({
+        container: tbody,
+        emptyEl: emptyEl,
+        loaderEl: loaderEl,
+        moreBtn: moreBtn,
+        pageSize: PAGE_SIZE,
+        itemsKey: 'products',
+        buildPayload: ({ offset, limit }) => {
+            const payload = {
+                mode: 'products',
+                prompt: prompt || '',
+                limit: limit,
+                offset: offset
+            };
+            if (status) payload.status = status;
+            return payload;
+        },
+        renderRow: renderRow,
+        onError: (data) => {
+            if (data && data.ok === false) {
+                Shopium.showToast('Не удалось загрузить товары', 'error');
+            } else {
+                Shopium.showToast('Ошибка сети', 'error');
             }
-        } else {
-            showToast('Не удалось обновить статус', 'error');
-            btn.disabled = false;
-            btn.textContent = original;
-        }
-    } catch (err) {
-        console.error('product_action error:', err);
-        showToast('Ошибка сети', 'error');
-        btn.disabled = false;
-        btn.textContent = original;
-    }
-};
-
-// ---- Делегирование кликов ----
-tbody.addEventListener('click', (e) => {
-    const btn = e.target.closest('.btn-action');
-    if (!btn) return;
-    const action = btn.dataset.action;
-    const pid = Number(btn.dataset.pid);
-    if (!action || !pid) return;
-    doAction(action, pid, btn);
-});
-
-// ---- Поиск ----
-if (searchForm) {
-    searchForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        prompt = (searchInput.value || '').trim();
-        reload();
+        },
+        errorLog: 'products load error'
     });
-}
 
-// ---- «Показать ещё» ----
-if (moreBtn) moreBtn.addEventListener('click', loadProducts);
+    if (!list) return;
 
-// ---- Автоподгрузка ----
-if ('IntersectionObserver' in window && moreBtn) {
-    const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            if (entry.isIntersecting && !loading && !finished) loadProducts();
-        });
-    }, { rootMargin: '200px' });
-    io.observe(moreBtn);
-}
+    Shopium.bindRowActions({
+        tbody: tbody,
+        dataKey: 'pid',
+        actionToState: {
+            approve: 'active',
+            reject: 'archived',
+            block: 'blocked',
+            unblock: 'active',
+            archive: 'archived',
+            unarchive: 'active'
+        },
+        buildPayload: ({ action, id }) => ({
+            mode: 'product_action',
+            token: Shopium.getToken(),
+            pid: id,
+            action: action
+        }),
+        getCurrentFilter: () => status,
+        stateLabel: Shopium.productStatusLabel,
+        badgeClass: (s) => 'status-badge status-' + s,
+        renderActions: renderActionsHtml,
+        successMessage: 'Статус обновлён',
+        errorMessage: 'Не удалось обновить статус',
+        errorLog: 'product_action error'
+    });
 
-// ---- Старт ----
-loadProducts();
+    Shopium.bindSearch(searchForm, searchInput, (q) => {
+        prompt = q;
+        list.reload();
+    });
+
+    list.load();
+})();

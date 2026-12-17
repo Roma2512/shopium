@@ -16,8 +16,17 @@
 {% endblock %}
 {% block body %}
 
+{% if categories %}
+<div class="category-filters" id="categoryFilters" aria-label="Категории">
+    <button class="chip active" type="button" data-category="">Все категории</button>
+    {% for category in categories %}
+        <button class="chip" type="button" data-category="{{ category.id }}">{{ category.name }}</button>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="products-grid" id="productsGrid"></div>
-<div id="loader">Загрузка…</div>
+<div class="loader" id="loader">Загрузка…</div>
 <div id="end">Товаров больше нет</div>
 <div id="sentinel"></div>
 

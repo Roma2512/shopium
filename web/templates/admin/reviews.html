@@ -1,0 +1,108 @@
+{% extends "index.html" %}
+
+{% block title %}Админ — Отзывы{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/admin/admin.css">
+{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block body %}
+<div class="admin-layout">
+
+    {% include "admin/sidebar.html" %}
+
+    <main class="admin-content">
+        <div class="admin-header">
+            <h1 class="page-title">Отзывы покупателей</h1>
+
+            <form class="search-box admin-search" id="adminSearchForm" role="search">
+                <input type="text" id="adminSearchInput"
+                       placeholder="Поиск по тексту, товару или автору…"
+                       autocomplete="off">
+                <button type="submit" aria-label="Найти">🔍</button>
+            </form>
+        </div>
+
+        <div class="admin-filters" id="reviewRatingFilters">
+            <button class="chip active" type="button" data-rating="">Все оценки</button>
+            <button class="chip" type="button" data-rating="5">5 ★</button>
+            <button class="chip" type="button" data-rating="4">4 ★</button>
+            <button class="chip" type="button" data-rating="3">3 ★</button>
+            <button class="chip" type="button" data-rating="2">2 ★</button>
+            <button class="chip" type="button" data-rating="1">1 ★</button>
+        </div>
+
+        <table class="data-table admin-table reviews-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Товар</th>
+                    <th>Автор</th>
+                    <th>Оценка</th>
+                    <th>Комментарий</th>
+                    <th>Дата</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody id="adminReviewsBody"></tbody>
+        </table>
+
+        <div class="empty-state hidden" id="adminEmpty">
+            Отзывов не найдено
+        </div>
+
+        <div class="loader" id="adminLoader">Загрузка…</div>
+
+        <div class="admin-more">
+            <button class="btn btn-outline hidden" id="adminLoadMoreBtn" type="button">
+                Показать ещё
+            </button>
+        </div>
+    </main>
+</div>
+
+<div class="admin-modal-overlay" id="reviewModalOverlay">
+    <div class="admin-modal admin-modal--wide" role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+        <div class="admin-modal-header">
+            <h2 class="admin-modal-title" id="reviewModalTitle">Редактировать отзыв</h2>
+            <button class="admin-modal-close" id="reviewModalClose" type="button" aria-label="Закрыть">×</button>
+        </div>
+
+        <form class="admin-modal-form" id="reviewEditForm">
+            <input type="hidden" id="reviewEditId">
+
+            <div class="admin-modal-context" id="reviewModalContext"></div>
+
+            <div class="form-group">
+                <label class="form-label" for="reviewEditRating">Оценка</label>
+                <select class="form-input" id="reviewEditRating" required>
+                    <option value="5">5 — Отлично</option>
+                    <option value="4">4 — Хорошо</option>
+                    <option value="3">3 — Нормально</option>
+                    <option value="2">2 — Плохо</option>
+                    <option value="1">1 — Ужасно</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="reviewEditComment">Комментарий</label>
+                <textarea class="form-textarea"
+                          id="reviewEditComment"
+                          rows="5"
+                          placeholder="Текст отзыва…"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="reviewEditCancel">Отмена</button>
+                <button type="submit" class="btn btn-primary" id="reviewEditSave">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/static/scripts/admin/reviews.js"></script>
+{% endblock %}

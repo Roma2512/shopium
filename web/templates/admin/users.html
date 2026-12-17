@@ -3,27 +3,26 @@
 {% block title %}Админ — Пользователи{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="/static/css/admin/users.css">
+<link rel="stylesheet" href="/static/css/admin/admin.css">
 {% endblock %}
 
 {% block menu %}{% endblock %}
 
 {% block body %}
-<div class="admin-layout" data-role="{{ product_filter or '' }}"
-       data-prompt="{{ search_prompt or '' }}">
+<div class="admin-layout">
 
     {% include "admin/sidebar.html" %}
 
     <main class="admin-content">
         <div class="admin-header">
-            <h1 class="admin-title">
+            <h1 class="page-title">
                 {% if product_filter == 'customer' %}Покупатели
                 {% elif product_filter == 'seller' %}Продавцы
                 {% elif product_filter == 'admin' %}Администраторы
                 {% else %}Все пользователи{% endif %}
             </h1>
 
-            <form class="admin-search" id="adminSearchForm">
+            <form class="search-box admin-search" id="adminSearchForm" role="search">
                 <input type="text" id="adminSearchInput"
                        placeholder="Поиск по имени или email…"
                        value="{{ search_prompt or '' }}"
@@ -33,13 +32,13 @@
         </div>
 
         <div class="admin-filters">
-            <a href="/panel/users" class="filter-chip {% if not product_filter %}active{% endif %}">Все</a>
-            <a href="/panel/users?status=customer" class="filter-chip {% if product_filter == 'customer' %}active{% endif %}">Покупатели</a>
-            <a href="/panel/users?status=seller" class="filter-chip {% if product_filter == 'seller' %}active{% endif %}">Продавцы</a>
-            <a href="/panel/users?status=admin" class="filter-chip {% if product_filter == 'admin' %}active{% endif %}">Администраторы</a>
+            <a href="/panel/users" class="chip {% if not product_filter %}active{% endif %}">Все</a>
+            <a href="/panel/users?status=customer" class="chip {% if product_filter == 'customer' %}active{% endif %}">Покупатели</a>
+            <a href="/panel/users?status=seller" class="chip {% if product_filter == 'seller' %}active{% endif %}">Продавцы</a>
+            <a href="/panel/users?status=admin" class="chip {% if product_filter == 'admin' %}active{% endif %}">Администраторы</a>
         </div>
 
-        <table class="admin-table">
+        <table class="data-table admin-table">
             <thead>
                 <tr>
                     <th>Пользователь</th>
@@ -48,24 +47,27 @@
                     <th>Действия</th>
                 </tr>
             </thead>
-            <tbody id="adminUsersBody" data-status="{{ product_filter or '' }}">
+            <tbody id="adminUsersBody"
+                   data-status="{{ product_filter or '' }}"
+                   data-prompt="{{ search_prompt or '' }}">
+            </tbody>
         </table>
 
-        <div class="admin-empty" id="adminEmpty" style="display: none;">
+        <div class="empty-state hidden" id="adminEmpty">
             Пользователей не найдено
         </div>
 
-        <div class="admin-loader" id="adminLoader">Загрузка…</div>
+        <div class="loader" id="adminLoader">Загрузка…</div>
 
-        <div style="text-align: center; margin-top: 18px;">
-            <button class="filter-chip" id="adminLoadMoreBtn" type="button" style="display: none;">
+        <div class="admin-more">
+            <button class="btn btn-outline hidden" id="adminLoadMoreBtn" type="button">
                 Показать ещё
             </button>
         </div>
     </main>
 </div>
 
-<div class="admin-toast" id="adminToast"></div>
+<div class="toast" id="toast"></div>
 
 <script src="/static/scripts/admin/users.js"></script>
 {% endblock %}
