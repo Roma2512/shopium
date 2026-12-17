@@ -26,7 +26,7 @@ document.querySelectorAll('.seller-tab[data-tab]').forEach(function (tab) {
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
 (function () {
-    const SELLER_ID = getSellerId;
+    const SELLER_ID = getSellerId();
     const PAGE_SIZE = 10;
 
     const listEl    = document.getElementById('reviewsList');
