@@ -165,26 +165,7 @@
                     </div>
                 </div>
 
-                <div class="reviews-list" id="reviewsList"></div>
-
-                <div class="reviews-empty" id="reviewsEmpty" style="display: none;">
-                    Отзывов пока нет. Будьте первым, кто оставит отзыв!
-                </div>
-
-                <div class="reviews-loader" id="reviewsLoader">Загрузка отзывов…</div>
-
-                <div style="text-align: center; margin-top: 18px;">
-                    <button
-                        class="review-submit-btn"
-                        id="loadMoreReviewsBtn"
-                        type="button"
-                        style="display: none;"
-                    >
-                        Показать ещё
-                    </button>
-                </div>
-
-                {# ===== ФОРМА ОТЗЫВА (показывается только авторизованным) ===== #}
+                 {# ===== ФОРМА ОТЗЫВА (показывается только авторизованным) ===== #}
                 <div class="review-form-card" id="reviewFormCard" style="display: none;">
                     <div class="review-form-title">Оставить отзыв</div>
 
@@ -203,6 +184,25 @@
 
                     <button class="review-submit-btn" id="reviewSubmitBtn">
                         Отправить отзыв
+                    </button>
+                </div>
+
+                <div class="reviews-list" id="reviewsList"></div>
+
+                <div class="reviews-empty" id="reviewsEmpty" style="display: none;">
+                    Отзывов пока нет. Будьте первым, кто оставит отзыв!
+                </div>
+
+                <div class="reviews-loader" id="reviewsLoader">Загрузка отзывов…</div>
+
+                <div style="text-align: center; margin-top: 18px;">
+                    <button
+                        class="review-submit-btn"
+                        id="loadMoreReviewsBtn"
+                        type="button"
+                        style="display: none;"
+                    >
+                        Показать ещё
                     </button>
                 </div>
 
