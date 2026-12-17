@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     body: JSON.stringify({
                         mode: 'send_review',
                         token: token,
-                        pid: getProductId,
+                        pid: getProductId(),
                         rating: selectedRating,
                         text: text
                     })
@@ -257,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
 document.addEventListener('DOMContentLoaded', () => {
-    const PRODUCT_ID = getProductId;
+    const PRODUCT_ID = getProductId();
     const PAGE_SIZE  = 10;
 
     const listEl   = document.getElementById('reviewsList');
