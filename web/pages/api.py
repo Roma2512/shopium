@@ -84,7 +84,7 @@ class ApiPages:
                     if not product: return jsonify({"ok": False})
                     cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
                     if cart_item:
-                        return jsonify({"ok": update_cart_item(data.get("cid", 0), cart_item.quantity+1)})
+                        return jsonify({"ok": update_cart_item(cart_item.id, cart_item.quantity+1)})
                     add_cart_item(user.id, product.id)
                     return jsonify({"ok": True})
 
