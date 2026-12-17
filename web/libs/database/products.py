@@ -1,8 +1,8 @@
 import re
-
-from sqlalchemy import and_, case, desc, func, or_
+from os.path import exists
+from select import select
+from sqlalchemy import and_, case, desc, func, or_, String
 from sqlalchemy.orm import selectinload
-
 from .forms import *
 from .base import *
 
@@ -14,7 +14,7 @@ from .base import *
 def add_category(name):
     session = SESSION()
     try:
-        category = Category(name=name)  # <-- поле формы
+        category = Category(name=name)
         session.add(category)
         session.commit()
         session.refresh(category)
@@ -45,7 +45,7 @@ def get_categories(limit=-1, offset=0):
     session = SESSION()
     try:
         query = session.query(Category)
-        query = query.order_by(Category.id.asc())  # <-- поле формы
+        query = query.order_by(Category.id.asc())
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
@@ -104,6 +104,10 @@ def add_product(seller_id, title, description="", price=0.0, stock=0,
         seller = session.query(Seller).filter_by(id=seller_id).first()
         if not seller:
             return False
+
+        if images is None:
+            images = []
+
         product = Product(
             seller_id=seller_id,
             title=title,
@@ -112,7 +116,7 @@ def add_product(seller_id, title, description="", price=0.0, stock=0,
             stock=stock,
             images=images,
             status=status,
-            category_id=category_id,  # <-- поле формы
+            category_id=category_id,
         )
         session.add(product)
         session.commit()
@@ -153,11 +157,14 @@ def get_products(seller_id=None, status=None, category_id=None,
             query = query.filter(Product.status == status)
         if category_id is not None:
             query = query.filter(Product.category_id == category_id)
-        query = query.order_by(Product.create.desc())  # <-- поле формы
+
+        query = query.order_by(Product.create.desc())
+
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
             query = query.offset(offset)
+
         products = query.all()
         for p in products:
             session.expunge(p)
@@ -231,6 +238,9 @@ def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, o
         if status is not None:
             query = query.filter(Product.status == status)
 
+        if seller_id is not None:
+            query = query.filter(Product.seller_id == seller_id)
+
         query = query.options(*base_options)
         query = query.order_by(desc("relevance_score"))
 
@@ -255,10 +265,11 @@ def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, o
 def update_product(product_id, title=None, description=None, price=None, stock=None,
                    images=None, status=None, seller_id=None, category_id=None):
     session = SESSION()
-    #try:
-    if True:
+    try:
         product = session.query(Product).filter_by(id=product_id).first()
-        if not product: return False
+        if not product:
+            return False
+
         if title is not None:
             product.title = title
         if description is not None:
@@ -274,14 +285,15 @@ def update_product(product_id, title=None, description=None, price=None, stock=N
         if seller_id is not None:
             product.seller_id = seller_id
         if category_id is not None:
-            product.category_id = category_id  # <-- поле формы
+            product.category_id = category_id
+
         session.commit()
         return True
-    #except Exception:
-    #    session.rollback()
-    #    return False
-    #finally:
-    #    session.close()
+    except Exception:
+        session.rollback()
+        return False
+    finally:
+        session.close()
 
 
 def remove_product(product_id):
@@ -317,48 +329,73 @@ def last_product(seller_id=None):
         session.close()
 
 
-# =========================
-# Заказы (Order / OrderItem)
-# =========================
+def find_product_image(image: str, product_id=None):
+    if not image:
+        return []
 
-def add_order(uid, address, items):
-    """items = [{"product_id": int, "quantity": int}, ...]"""
     session = SESSION()
     try:
-        if not items:
+        # json_each через SQLAlchemy: разворачиваем JSON-массив в таблицу
+        json_each = func.json_each(Product.images).table_valued("value")
+
+        query = session.query(Product).filter(
+            exists(
+                select([1]).select_from(json_each).where(json_each.c.value == image)
+            )
+        )
+
+        if product_id is not None:
+            query = query.filter(Product.id != product_id)
+
+        products = query.all()
+        for p in products:
+            session.expunge(p)
+        return products
+    except Exception:
+        return []
+    finally:
+        session.close()
+
+
+# =========================
+# Заказы (Order) - Исправлено под новую структуру forms.py
+# =========================
+
+def add_order(uid, address, product_id, quantity):
+    session = SESSION()
+    try:
+        # Проверяем существование товара
+        product = session.query(Product).filter_by(id=product_id).first()
+        if not product:
             return False
 
-        total = 0.0
-        order_items = []
+        quantity = int(quantity)
+        if quantity <= 0:
+            return False
 
-        for it in items:
-            product = session.query(Product).filter_by(id=it["product_id"]).first()
-            if not product:
-                session.rollback()
-                return False
-            qty = int(it.get("quantity", 1))
-            if qty <= 0:
-                session.rollback()
-                return False
-            price = float(product.price)
-            total += price * qty
-            order_items.append({
-                "product_id": product.id,
-                "quantity": qty,
-                "price": price,
-            })
+        # Проверка наличия товара на складе
+        if product.stock < quantity:
+            return False
 
-        order = Order(uid=uid, status="created", total=total, address=address)
+        price = float(product.price)
+        total = price * quantity
+
+        # Создаем заказ, заполняя поля непосредственно в таблице Order
+        order = Order(
+            uid=uid,
+            status="created",
+            total=total,
+            address=address,
+            product_id=product.id,  # Внимание: в forms.py product_id ссылается на sellers.id
+            seller_id=product.seller_id,
+            quantity=quantity,
+            price=price
+        )
+
         session.add(order)
-        session.flush()
 
-        for oi in order_items:
-            session.add(OrderItem(
-                order_id=order.id,
-                product_id=oi["product_id"],
-                quantity=oi["quantity"],
-                price=oi["price"],
-            ))
+        # Уменьшаем количество товара на складе
+        product.stock -= quantity
 
         session.commit()
         session.refresh(order)
@@ -374,9 +411,7 @@ def add_order(uid, address, items):
 def get_order(order_id):
     session = SESSION()
     try:
-        order = session.query(Order).options(
-            selectinload(Order.items)
-        ).filter_by(id=order_id).first()
+        order = session.query(Order).filter_by(id=order_id).first()
         if not order:
             return False
         session.expunge(order)
@@ -390,16 +425,20 @@ def get_order(order_id):
 def get_orders(uid=None, status=None, limit=-1, offset=0):
     session = SESSION()
     try:
-        query = session.query(Order).options(selectinload(Order.items))
+        # Убрали selectinload(Order.items)
+        query = session.query(Order)
         if uid is not None:
             query = query.filter(Order.uid == uid)
         if status is not None:
             query = query.filter(Order.status == status)
-        query = query.order_by(Order.create.desc())  # <-- поле формы
+
+        query = query.order_by(Order.create.desc())
+
         if limit > 0:
             query = query.limit(limit)
         if offset > 0:
             query = query.offset(offset)
+
         orders = query.all()
         for o in orders:
             session.expunge(o)
@@ -410,15 +449,18 @@ def get_orders(uid=None, status=None, limit=-1, offset=0):
         session.close()
 
 
-def search_order(prompt: str, status=None, limit: int = -1, offset: int = 0):
+def search_order(prompt: str, status=None, seller_id=None, product_id=None, limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
-        base_options = (selectinload(Order.items),)
-
         if not prompt or not prompt.strip():
-            query = session.query(Order).options(*base_options)
+            query = session.query(Order)
             if status is not None:
                 query = query.filter(Order.status == status)
+            if seller_id is not None:
+                query = query.filter(Order.seller_id == seller_id)
+            if product_id is not None:
+                query = query.filter(Order.product_id == product_id)
+
             if limit > 0:
                 query = query.limit(limit)
             if offset > 0:
@@ -434,11 +476,16 @@ def search_order(prompt: str, status=None, limit: int = -1, offset: int = 0):
         id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
         if id_match:
             order_id = int(id_match.group(1))
-            query = session.query(Order).options(*base_options).filter(
+            query = session.query(Order).filter(
                 Order.id == order_id
             )
             if status is not None:
                 query = query.filter(Order.status == status)
+            if seller_id is not None:
+                query = query.filter(Order.product_id == seller_id)
+            if product_id is not None:
+                query = query.filter(Order.product_id == product_id)
+
             order = query.first()
             if order:
                 session.expunge(order)
@@ -452,6 +499,7 @@ def search_order(prompt: str, status=None, limit: int = -1, offset: int = 0):
 
         for keyword in keywords:
             pattern = f"%{keyword}%"
+            # Ищем по адресу или статусу
             cond = or_(
                 func.lower(Order.address).like(pattern),
                 func.lower(Order.status).like(pattern),
@@ -470,8 +518,11 @@ def search_order(prompt: str, status=None, limit: int = -1, offset: int = 0):
 
         if status is not None:
             query = query.filter(Order.status == status)
+        if seller_id is not None:
+            query = query.filter(Order.product_id == seller_id)
+        if product_id is not None:
+            query = query.filter(Order.product_id == product_id)
 
-        query = query.options(*base_options)
         query = query.order_by(desc("relevance_score"))
 
         if limit > 0:
@@ -496,7 +547,8 @@ def update_order_status(order_id, status):
     session = SESSION()
     try:
         order = session.query(Order).filter_by(id=order_id).first()
-        if not order: return False
+        if not order:
+            return False
         order.status = status
         session.commit()
         return True
@@ -505,6 +557,7 @@ def update_order_status(order_id, status):
         return False
     finally:
         session.close()
+
 
 def remove_order(order_id):
     session = SESSION()
@@ -521,6 +574,11 @@ def remove_order(order_id):
     finally:
         session.close()
 
+
+# =========================
+# Отзывы (Review)
+# =========================
+
 def add_review(product_id, seller_id, uid, rating=5, comment=""):
     session = SESSION()
     try:
@@ -529,7 +587,14 @@ def add_review(product_id, seller_id, uid, rating=5, comment=""):
             return False
         if rating < 1 or rating > 5:
             return False
-        review = Review(product_id=product_id, seller_id=seller_id, uid=uid, rating=rating, comment=comment)
+
+        review = Review(
+            product_id=product_id,
+            seller_id=seller_id,
+            uid=uid,
+            rating=rating,
+            comment=comment
+        )
         session.add(review)
         session.commit()
         session.refresh(review)
@@ -627,9 +692,7 @@ def search_review(prompt: str, product_id=None, seller_id=None, uid=None,
 
         for keyword in keywords:
             pattern = f"%{keyword}%"
-            cond = or_(
-                func.lower(Review.comment).like(pattern),
-            )
+            cond = func.lower(Review.comment).like(pattern)
             conditions.append(cond)
             score_parts.append(case((func.lower(Review.comment).like(pattern), 10), else_=0))
 
@@ -704,6 +767,7 @@ def remove_review(review_id):
     finally:
         session.close()
 
+
 def get_average_rating(product_id=None, seller_id=None):
     session = SESSION()
     try:
@@ -715,6 +779,6 @@ def get_average_rating(product_id=None, seller_id=None):
         avg_rating = query.scalar()
         return float(avg_rating) if avg_rating is not None else 0.0
     except Exception:
-        return False
+        return 0.0
     finally:
         session.close()

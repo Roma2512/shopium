@@ -22,7 +22,6 @@
 
 {% block body %}
     {% if product %}
-        {# ---- Собираем список изображений: product.images (если есть) + product.image ---- #}
         {% set gallery = [] %}
         {% if product.images and product.images is iterable %}
             {% for img in product.images %}
@@ -221,6 +220,10 @@
             </a>
         </div>
     {% endif %}
-
+    <script>
+        function getProductId() {
+            return {{ product.id }}
+        }
+    </script>
     <script src="/static/scripts/product.js"></script>
 {% endblock %}

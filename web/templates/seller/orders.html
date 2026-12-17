@@ -1,10 +1,355 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Title</title>
-</head>
-<body>
+{% extends "index.html" %}
 
-</body>
-</html>
+{% block title %}Заказы магазина{% endblock %}
+
+{% block head %}
+<style>
+    /* Дополнительные стили специфичные для таблицы заказов */
+    .orders-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 0 20px;
+    }
+
+    .orders-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+
+    .orders-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+
+    .filters {
+        display: flex;
+        gap: 10px;
+        background: #fff;
+        padding: 6px;
+        border-radius: 12px;
+        border: 1px solid rgba(16, 24, 40, .08);
+    }
+
+    .filter-btn {
+        padding: 8px 16px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--global-dark);
+        cursor: pointer;
+        transition: all .2s;
+    }
+
+    .filter-btn.active {
+        background: var(--primary);
+        color: #fff;
+    }
+
+    .orders-table-wrapper {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(16, 24, 40, .06);
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(16, 24, 40, .04);
+    }
+
+    .orders-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+    }
+
+    .orders-table th {
+        text-align: left;
+        padding: 16px 20px;
+        background: #F8F9FA;
+        color: var(--global-dark);
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-bottom: 1px solid rgba(16, 24, 40, .06);
+    }
+
+    .orders-table td {
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(16, 24, 40, .04);
+        vertical-align: middle;
+        color: #2c3e50;
+    }
+
+    .orders-table tr:last-child td { border-bottom: none; }
+    .orders-table tr:hover td { background: #fcfcfd; }
+
+    /* Статусы */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .status-created { background: #eef2ff; color: #4f46e5; }
+    .status-sent { background: #fff7ed; color: #ea580c; }
+    .status-delivered { background: #ecfdf5; color: #059669; }
+    .status-cancelled { background: #fef2f2; color: #dc2626; }
+
+    /* Кнопки действий */
+    .action-select {
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid rgba(16, 24, 40, .1);
+        font-size: 13px;
+        background: #fff;
+        cursor: pointer;
+        outline: none;
+    }
+    .action-select:focus { border-color: var(--primary); }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--global-dark);
+    }
+    .empty-state span { font-size: 40px; display: block; margin-bottom: 12px; }
+
+    /* Адаптив */
+    @media (max-width: 768px) {
+        .orders-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+        .filters { width: 100%; overflow-x: auto; }
+        .orders-table-wrapper { overflow-x: auto; }
+        .orders-table { min-width: 700px; }
+    }
+</style>
+{% endblock %}
+
+{% block menu %}{% endblock %}
+
+{% block body %}
+{% set shop = seller if seller else (user.seller if user else None) %}
+{% set is_pending = shop and shop.status == 'pending' %}
+
+<div class="orders-container">
+    {% if not shop %}
+        <div class="empty-state">
+            <span>🔒</span>
+            <h2>Доступ запрещен</h2>
+            <p>Эта страница доступна только для продавцов.</p>
+        </div>
+    {% elif is_pending %}
+        <div class="empty-state">
+            <span>⏳</span>
+            <h2>Магазин на модерации</h2>
+            <p>Управление заказами станет доступно после одобрения магазина.</p>
+        </div>
+    {% else %}
+        <!-- Заголовок и фильтры -->
+        <div class="orders-header">
+            <h1 class="orders-title">Заказы магазина «{{ shop.store_name }}»</h1>
+
+            <div class="filters" id="statusFilters">
+                <button class="filter-btn active" data-status="all">Все</button>
+                <button class="filter-btn" data-status="created">Новые</button>
+                <button class="filter-btn" data-status="sent">Отправленные</button>
+                <button class="filter-btn" data-status="delivered">Доставленные</button>
+                <button class="filter-btn" data-status="cancelled">Отменённые</button>
+            </div>
+        </div>
+
+        <!-- Таблица заказов -->
+        <div class="orders-table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>№ Заказа</th>
+                        <th>Дата</th>
+                        <th>Покупатель</th>
+                        <th>Товары</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody">
+                    <!-- Сюда JS будет рендерить заказы -->
+                    <tr>
+                        <td colspan="7" class="empty-state">
+                            <span>📦</span>
+                            Загрузка заказов...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Пагинация (опционально) -->
+        <div style="display:flex; justify-content:center; gap:10px; margin-top:24px;">
+            <button class="filter-btn" id="prevPage">← Назад</button>
+            <button class="filter-btn" id="nextPage">Вперёд →</button>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Конфигурация API и состояния
+const API_URL = '/api';
+let currentStatus = 'all';
+let currentPage = 0;
+const LIMIT = 30;
+
+// Инициализация при загрузке
+document.addEventListener('DOMContentLoaded', () => {
+    if (!document.getElementById('ordersBody')) return;
+
+    loadOrders();
+    initFilters();
+});
+
+// Загрузка заказов через API
+async function loadOrders() {
+    const tbody = document.getElementById('ordersBody');
+    tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><span>⏳</span>Загрузка...</td></tr>';
+
+    try {
+        // ВАЖНО: Бэкенд должен поддерживать mode:"seller_orders" или аналогичный
+        // Передаем sid (seller_id) текущего продавца для фильтрации
+        const payload = {
+            mode: "orders",
+            status: currentStatus === 'all' ? null : currentStatus,
+            sid: {{ shop.id if shop else 0 }},
+            limit: LIMIT,
+            offset: currentPage * LIMIT
+        };
+
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+
+        if (!data.ok) throw new Error(data.message || 'Ошибка загрузки');
+
+        renderOrders(data.orders || []);
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" class="empty-state"><span>❌</span>${err.message}</td></tr>`;
+    }
+}
+
+// Рендеринг таблицы
+function renderOrders(orders) {
+    const tbody = document.getElementById('ordersBody');
+
+    if (!orders.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><span>📭</span>Заказов не найдено</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = orders.map(order => {
+        const date = new Date(order.create).toLocaleDateString('ru-RU');
+        const statusClass = `status-${order.status}`;
+        const statusLabels = {
+            'created': 'Новый', 'sent': 'Отправлен',
+            'delivered': 'Доставлен', 'cancelled': 'Отменён'
+        };
+
+        // Формирование списка товаров (кратко)
+        const itemsSummary = (order.items || [])
+            .map(i => `${i.quantity}× ${i.product_title || '#' + i.product_id}`)
+            .join(', ');
+
+        return `
+        <tr data-oid="${order.id}">
+            <td><strong>#${order.id}</strong></td>
+            <td>${date}</td>
+            <td>${order.username || order.uid}</td>
+            <td style="max-width:250px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${itemsSummary}">
+                ${itemsSummary}
+            </td>
+            <td><strong>${order.total.toLocaleString()} ₽</strong></td>
+            <td><span class="status-badge ${statusClass}">${statusLabels[order.status] || order.status}</span></td>
+            <td>
+                <select class="action-select" onchange="changeOrderStatus(${order.id}, this.value)">
+                    <option value="" disabled selected>Изменить</option>
+                    ${order.status !== 'sent' ? '<option value="send">Отправить</option>' : ''}
+                    ${order.status !== 'delivered' ? '<option value="deliver">Доставлен</option>' : ''}
+                    ${order.status !== 'cancelled' ? '<option value="cancel">Отменить</option>' : ''}
+                </select>
+            </td>
+        </tr>`;
+    }).join('');
+}
+
+// Смена статуса заказа (вызов API)
+async function changeOrderStatus(oid, action) {
+    if (!action) return;
+
+    try {
+        // Используем существующий mode:"order_action" из api.py
+        // Но учтите: в текущем api.py он проверяет role=="admin".
+        // Вам нужно будет добавить проверку на владельца магазина в бэкенде.
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({
+                mode: "order_action",
+                oid: oid,
+                action: action,
+                token: localStorage.getItem('token') || ''
+            })
+        });
+
+        const data = await res.json();
+        if (data.ok) {
+            showToast('Статус заказа обновлён', 'success');
+            loadOrders(); // Перезагружаем список
+        } else {
+            showToast('Ошибка обновления статуса', 'error');
+        }
+    } catch (e) {
+        showToast('Ошибка сети', 'error');
+    }
+}
+
+// Фильтры
+function initFilters() {
+    document.querySelectorAll('.filter-btn[data-status]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn[data-status]').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentStatus = btn.dataset.status;
+            currentPage = 0;
+            loadOrders();
+        });
+    });
+
+    document.getElementById('prevPage')?.addEventListener('click', () => {
+        if (currentPage > 0) { currentPage--; loadOrders(); }
+    });
+    document.getElementById('nextPage')?.addEventListener('click', () => {
+        currentPage++; loadOrders();
+    });
+}
+
+// Утилита уведомлений (из вашего style.css)
+function showToast(msg, type = 'success') {
+    let toast = document.querySelector('.toast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.className = 'toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = msg;
+    toast.className = `toast ${type} show`;
+    setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+{% endblock %}

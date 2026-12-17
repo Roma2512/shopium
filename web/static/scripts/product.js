@@ -10,13 +10,6 @@ function readCookie(name) {
 
 const getToken = () => readCookie('token') || '';
 
-function getProductId() {
-    const el = document.querySelector('[data-product-id]');
-    if (!el) return null;
-    const id = el.dataset.productId;
-    return id;
-}
-
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     if (!toast) return;

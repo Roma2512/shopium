@@ -33,20 +33,21 @@ def add_user(email, password, username, role="customer", avatar=None):
 
 def get_user(user_id):
     session = SESSION()
-    try:
+    #try:
+    if True:
         user = session.query(User).options(
             selectinload(User.cart).selectinload(Cart.items),
             selectinload(User.seller),
-            selectinload(User.orders).selectinload(Order.items),
+            selectinload(User.orders),
         ).filter_by(id=user_id).first()
         if not user:
             return False
         session.expunge(user)
         return user
-    except Exception:
-        return False
-    finally:
-        session.close()
+    #except Exception:
+    #    return False
+    #finally:
+    #    session.close()
 
 
 def get_user_by_email(email):

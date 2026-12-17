@@ -20,7 +20,11 @@
                 {% if not user %}
                     <a href="/auth/login" class="login" type="button">Войти</a>
                 {% else %}
-                    <div class="avatar" title="Профиль" onclick="window.location = '/profile'"></div>
+                    <div class="avatar"
+                         title="Профиль"
+                         onclick="window.location = '/profile'"
+                         style="background-image: url('/avatar/{{ user.avatar or "default" }}'); background-size: cover; background-position: center;">
+                    </div>
                 {% endif %}
             </div>
         </header>

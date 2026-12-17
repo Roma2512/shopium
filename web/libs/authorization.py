@@ -17,23 +17,23 @@ class Authorization:
                 del self.tokens[token]
         return token_key
 
-    def auth_user(self, token):
-        token = self.tokens.get(token)
+    def auth_user(self, token_key):
+        token = self.tokens.get(token_key)
         if not token: return False
 
         last = token.get("time")
         if last is None or datetime.now() - last > timedelta(days=7):
-            del self.tokens[token]
+            del self.tokens[token_key]
             return False
 
         user_id = token.get("user_id")
         if not user_id:
-            del self.tokens[token]
+            del self.tokens[token_key]
             return False
 
         user = get_user(user_id)
         if not user:
-            del self.tokens[token]
+            del self.tokens[token_key]
             return False
 
         return user

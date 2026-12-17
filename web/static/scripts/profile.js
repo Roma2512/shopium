@@ -70,7 +70,7 @@ async function updateQuantity(stepper, delta) {
     const current = parseInt(valueEl.textContent, 10) || 1;
     const next = current + delta;
 
-    if (next < 1) return;
+    if (next < 0) return;
     if (stock && next > stock) {
         showToast('На складе только ' + stock + ' шт.', 'error');
         return;
@@ -113,7 +113,7 @@ async function updateQuantity(stepper, delta) {
         recalcCartTotal();
 
         // Кнопки − / +
-        minusBtn.disabled = next <= 1;
+        minusBtn.disabled = next <= 0;
         plusBtn.disabled = stock ? next >= stock : false;
 
     } catch (e) {

@@ -179,7 +179,7 @@ def seed_reviews(customers, products):
     n_customers = len(customers)
 
     for idx, product in enumerate(products):
-        n_reviews = random.randint(0, 50)
+        n_reviews = random.randint(0, 3)
         seller_id = product.seller_id
 
         for _ in range(n_reviews):
@@ -219,23 +219,15 @@ def seed_orders(customers, products, n_orders=5000):
     for i in range(n_orders):
         user = customers[random.randrange(n_customers)]
         n_items = random.randint(1, 5)
-        items = []
         used = set()
         for _ in range(n_items):
             p = active_products[random.randrange(n_active)]
             if p.id in used:
                 continue
             used.add(p.id)
-            items.append({
-                "product_id": p.id,
-                "quantity": random.randint(1, 5),
-            })
-
-        if not items:
-            continue
 
         address = f"г. Тестовый, ул. Примерная, д. {random.randint(1, 200)}, кв. {random.randint(1, 500)}"
-        order = add_order(uid=user.id, address=address, items=items)
+        order = add_order(uid=user.id, address=address, product_id=p.id, quantity=random.randint(1, 5))
         if not order:
             continue
 
@@ -314,8 +306,8 @@ def seed_all():
     }
 
 
-#if __name__ == "__main__":
-#    seed_all()
+if __name__ == "__main__":
+    seed_all()
 add_user(
     "admin@gmail.com",
     hash_password("testtest"),

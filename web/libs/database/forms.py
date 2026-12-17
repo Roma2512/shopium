@@ -82,29 +82,20 @@ class CartItem(DataBase):
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
     quantity = db.Column(db.Integer, nullable=False, default=1)
 
-
 # Заказы --------------------------------
 
 class Order(DataBase):
     __tablename__ = 'orders'
     id = db.Column(db.Integer, primary_key=True)
     uid = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    seller_id = db.Column(db.Integer, db.ForeignKey('sellers.id'), nullable=False)
     status = db.Column(db.String(30), nullable=False, default="created") #created, sent, delivered
     total = db.Column(db.Float, nullable=False, default=0.0)
     address = db.Column(db.String, nullable=False, default="created")
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
-
-    items = relationship('OrderItem', backref='order', lazy=True)
-
-
-class OrderItem(DataBase):
-    __tablename__ = 'order_items'
-    id = db.Column(db.Integer, primary_key=True)
-    order_id = db.Column(db.Integer, db.ForeignKey('orders.id'), nullable=False)
-    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
     quantity = db.Column(db.Integer, nullable=False, default=1)
     price = db.Column(db.Float, nullable=False, default=0.0)
-
 
 # Отзывы --------------------------------
 

@@ -134,69 +134,43 @@
                 </div>
             {% endif %}
 
-            {# ================== МОИ ЗАКАЗЫ ================== #}
-            <div class="section-title">Мои заказы</div>
+            <div class="section-title" style="margin-top: 28px;">Заказы</div>
 
             {% if orders and orders|length > 0 %}
-                {% set grouped = orders | groupby('item.order_id') %}
-
-                <div class="item-list">
-                    {% for order_id, rows in grouped %}
-                        {% set order = rows[0].order if rows[0].order is defined else None %}
-                        {% set status = (order.status if order and order.status else 'pending') %}
-
-                        <div class="order-card">
-                            <div class="order-header">
-                                <div>
-                                    <span class="order-number">Заказ #{{ order_id }}</span>
-                                    <span class="badge-status status-{{ status }}">
-                                        {{ {
-                                            'pending': 'Ожидает',
-                                            'processing': 'В обработке',
-                                            'shipped': 'Отправлен',
-                                            'delivered': 'Доставлен',
-                                            'cancelled': 'Отменён'
-                                        }.get(status, status) }}
-                                    </span>
-                                </div>
-                                <div class="order-date">
-                                    {% if order and order.create %}
-                                        📅 {{ order.create.strftime('%d.%m.%Y %H:%M') }}
-                                    {% endif %}
-                                </div>
+                <div class="item-list" id="ordersList">
+                    {% set status_labels = {
+                        'created': 'Создан',
+                        'sent': 'Отправлен',
+                        'delivered': 'Доставлен'
+                    } %}
+                    {% for entry in orders %}
+                    {% set ord = entry.order %}
+                    {% set prod = entry.product %}
+                    <div class="list-card order-item" data-oid="{{ ord.id }}">
+                        <div class="card-main">
+                            <div class="card-title">
+                                Заказ #{{ ord.id }} —
+                                {% if prod %}
+                                    <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
+                                {% else %}
+                                    Товар #{{ ord.product_id }}
+                                {% endif %}
                             </div>
-
-                            <div class="order-items">
-                                {% set total = namespace(value=0) %}
-                                {% for row in rows %}
-                                    {% set oi = row.item %}
-                                    {% set prod = row.product %}
-                                    <div class="order-item-row">
-                                        <span>
-                                            {% if prod %}
-                                                <a href="/product/{{ prod.id }}">{{ prod.title }}</a>
-                                            {% else %}
-                                                Товар #{{ oi.product_id }}
-                                            {% endif %}
-                                            × {{ oi.quantity }}
-                                        </span>
-                                        <span>
-                                            {% if prod %}
-                                                {{ "%.2f"|format(prod.price * oi.quantity) }} ₽
-                                            {% else %}
-                                                —
-                                            {% endif %}
-                                        </span>
-                                    </div>
-                                    {% if prod %}
-                                        {% set total.value = total.value + prod.price * oi.quantity %}
-                                    {% endif %}
-                                {% endfor %}
-                                <div class="order-total">
-                                    Итого: {{ "%.2f"|format(total.value) }} ₽
-                                </div>
+                            <div class="card-desc">
+                                Статус: <strong>{{ status_labels.get(ord.status, ord.status) }}</strong> ·
+                                Кол-во: {{ ord.quantity }} шт. ·
+                                Адрес: {{ ord.address }}
                             </div>
                         </div>
+                        <div class="card-side">
+                            <div class="card-price">
+                                {{ "%.2f"|format(ord.total) }} ₽
+                            </div>
+                            <div style="font-size: 13px; color: var(--global-dark); white-space: nowrap;">
+                                📅 {{ ord.create.strftime('%d.%m.%Y') if ord.create else '' }}
+                            </div>
+                        </div>
+                    </div>
                     {% endfor %}
                 </div>
             {% else %}

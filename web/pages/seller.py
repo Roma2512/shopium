@@ -18,6 +18,8 @@ class SellerPages:
         if not user: return redirect("/")
         if page == "shop":
             return render_template("seller/shop.html", user=user, seller=user.seller)
+        elif page == "orders":
+            return render_template("seller/orders.html", user=user, seller=user.seller)
         else:
             if not user.seller:
                 return render_template("seller/shop.html", user=user, seller=user.seller)

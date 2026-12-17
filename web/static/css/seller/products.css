@@ -617,6 +617,7 @@
     font-size: 13px;
     color: var(--global-dark);
     text-align: center;
+    pointer-events: none;
 }
 
 .sp-images-preview {
@@ -689,6 +690,9 @@
 .sp-image-remove:hover {
     background: #a93226;
 }
+
+.sp-btn-unarchive { background: rgba(46, 204, 113, .15); color: #27ae60; }
+.sp-btn-unarchive:hover:not(:disabled) { background: rgba(46, 204, 113, .3); }
 
 @media (max-width: 900px) {
     .sp-page {

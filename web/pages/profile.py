@@ -18,8 +18,7 @@ class ProfilePages:
             if user.orders:
                 orders = []
                 for order in user.orders:
-                    for item in order.items:
-                        orders.append({"item": item, "product": get_product(item.product_id), "order": order})
+                    orders.append({"product": get_product(order.product_id), "order": order})
             else:
                 orders = []
         else:
@@ -28,4 +27,7 @@ class ProfilePages:
 
     def avatarTool(self, avatar):
         avatar = avatar.replace("/", "")
-        return send_file(f"assets/avatars/{avatar}")
+        avatar = f"assets/avatars/{avatar}"
+        if not os.path.exists(avatar):
+            return send_file("static/images/avatar.png")
+        return send_file(avatar)
