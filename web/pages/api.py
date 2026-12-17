@@ -28,7 +28,7 @@ class ApiPages:
                     products = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": "List limit products out of range"})
 
                     for product in search_products(data.get("prompt", ""), status=data.get("status"), seller_id=data.get("sid"), limit=limit, offset=offset):
                         products.append(self._to_json(product))
@@ -39,7 +39,7 @@ class ApiPages:
                     reviews = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": "List limit reviews out of range"})
                     pid = data.get("pid")
                     sid = data.get("sid")
                     for review in get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid, limit=limit, offset=offset):
@@ -50,7 +50,7 @@ class ApiPages:
                     sellers = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": "List limit sellers out of range"})
                     for seller in search_seller(data.get("prompt", ""), data.get("status"), limit, offset):
                         sellers.append(self._to_json(seller))
 
@@ -60,7 +60,7 @@ class ApiPages:
                     users = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": "List limit users out of range"})
                     for user in search_user(data.get("prompt", ""), data.get("role"), limit, offset):
                         users.append(self._to_json(user))
 
@@ -70,7 +70,7 @@ class ApiPages:
                     orders = []
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": "List limit orders out of range"})
                     for order in search_order(data.get("prompt", ""), data.get("status"), limit=limit, offset=offset):
                         orders.append(self._to_json(order))
 
@@ -78,10 +78,10 @@ class ApiPages:
 
                 case "add_cart":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False,"message": "User not logined"})
                     cart = get_or_create_cart(user.id)
                     product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
+                    if not product: return jsonify({"ok": False,"message": "Product not found"})
                     cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
                     if cart_item:
                         return jsonify({"ok": update_cart_item(cart_item.id, cart_item.quantity+1)})
@@ -90,7 +90,7 @@ class ApiPages:
 
                 case "cart":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False,"message": "User not logined"})
                     cart = get_or_create_cart(user.id)
 
                     products = []
@@ -101,27 +101,26 @@ class ApiPages:
 
                 case "set_quantity":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     cart = get_cart(user.id)
-                    if not cart: return jsonify({"ok": False})
+                    if not cart: return jsonify({"ok": False, "message": "Cart is empty or not exist"})
                     quantity = data.get("quantity")
-                    if not quantity: return jsonify({"ok": False})
-                    if data.get("quantity", 0) < 1:
-                        return {"ok": remove_cart_item(data.get("cid", 0))}
+                    if not quantity: return jsonify({"ok": False, "message": "Cart is empty or not exist"})
+                    if data.get("quantity", 0) < 1: return {"ok": remove_cart_item(data.get("cid", 0))}
 
                     return {"ok": update_cart_item(data.get("cid", 0), quantity)}
 
                 case "order":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
+                    if not product: return jsonify({"ok": False, "message": "Product not found"})
                     address = data.get("address", "")
                     #TODO if not address: return jsonify({"ok": False})
 
                     quantity = data.get("quantity", 1)
-                    if quantity < 1 and quantity < product.quantity: return jsonify({"ok": False})
-                    if not add_order(user.id, address, [{"product_id": product.id, "quantity": data.get("quantity", 1)}]): return jsonify({"ok": False})
+                    if quantity < 1 and quantity < product.quantity: return jsonify({"ok": False,"message": ""}) ## TODO error
+                    if not add_order(user.id, address, [{"product_id": product.id, "quantity": data.get("quantity", 1)}]): return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     for item in user.cart.items:
                         if item.product_id == product.id:
@@ -132,23 +131,24 @@ class ApiPages:
 
                 case "order_cart":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     cart = get_cart(user.id)
-                    if not cart: return jsonify({"ok": False})
+                    if not cart: return jsonify({"ok": False, "message": "Cart is empty or not exist"})
                     address = data.get("address", "")
                     #TODO if not address: return jsonify({"ok": False})
 
                     order_items = [{"product_id": item.product_id, "quantity": item.quantity} for item in cart.items]
-                    if not add_order(user.id, address, order_items): return jsonify({"ok": False})
+                    if not add_order(user.id, address, order_items): 
+                        return jsonify({"ok": False, "message": "Internal error"})
 
                     clear_cart(user.id)
                     return jsonify({"ok": True})
 
                 case "send_review":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     product = get_product(data.get("pid"))
-                    if not product: return {"ok": False}
+                    if not product: return {"ok": False, "message": "Product not found"}
                     for order in get_orders(user.id, "delivered"):
                         for order_item in order.items:
                             if order_item.product_id == data.get("pid"):
@@ -159,6 +159,7 @@ class ApiPages:
 
                 case "auth":
                     user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     return jsonify({"ok": True,
                             "user": {
                                 "id": user.id,
@@ -171,12 +172,12 @@ class ApiPages:
 
                 case "settings":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     return jsonify({"ok": update_user(user.id, email=data.get("email", user.email), username=data.get("username", user.username))})
 
                 case "password":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
+                    if not user: return jsonify({"ok": False, "message": "User not logined"})
                     password = data.get("password", "")
                     new_password = data.get("new_password", "")
                     if not verify_password(password, user.password):
@@ -226,22 +227,22 @@ class ApiPages:
 
                 case "product_action":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin": return {"ok": False}
+                    if not user or user.role != "admin": return {"ok": False, "message": "User not logined or not admin"}
 
                     product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
+                    if not product: return jsonify({"ok": False, "message": "Product not found"})
                     status = {"approve": "active", "reject": "archived", "block": "blocked", "unblock": "archived", "unarchive": "active", "archive": "archived"}.get(data.get("action", ""))
-                    if not status: return jsonify({"ok": False})
+                    if not status: return jsonify({"ok": False, "message": "Incorrect action"})
                     return jsonify({"ok": update_product(product.id, status=status)})
 
                 case "seller_action":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin": return {"ok": False}
+                    if not user or user.role != "admin": return {"ok": False, "message": "User not logined or not admin"}
 
                     seller = get_seller(data.get("sid"))
-                    if not seller: return jsonify({"ok": False})
+                    if not seller: return jsonify({"ok": False, "message": "Permission denied"})
                     status = {"approve": "active", "reject": "archived", "block": "blocked", "unblock": "archived"}.get(data.get("action", ""))
-                    if not status: return jsonify({"ok": False})
+                    if not status: return jsonify({"ok": False, "message": "Incorrect action"})
                     if status == "active":
                         update_user(seller.uid, role="seller")
                     else:
@@ -250,53 +251,53 @@ class ApiPages:
 
                 case "user_action":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin": return {"ok": False}
+                    if not user or user.role != "admin": return {"ok": False, "message": "User not logined or not admin"}
 
                     sel_user = get_user(data.get("uid"))
-                    if not sel_user: return jsonify({"ok": False})
+                    if not sel_user: return jsonify({"ok": False, "message": "User not found"})
                     role = {"to_seller": "seller", "to_admin": "admin", "to_customer": "customer"}.get(data.get("action", ""))
-                    if not role: return jsonify({"ok": False})
+                    if not role: return jsonify({"ok": False, "message": "Incorrect action"})
                     return jsonify({"ok": update_user(sel_user.id, role=role)})
 
                 case "order_action":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin": return {"ok": False}
+                    if not user or user.role != "admin": return {"ok": False, "message": "User not logined or not admin"}
 
                     order = get_order(data.get("oid"))
-                    if not order: return jsonify({"ok": False})
+                    if not order: return jsonify({"ok": False, "message": "Order not found"})
                     status = {"send": "sent", "deliver": "delivered", "cancel": "cancelled"}.get(data.get("action", ""))
-                    if not status: return jsonify({"ok": False})
+                    if not status: return jsonify({"ok": False, "message": "Incorrect action"})
                     return jsonify({"ok": update_order_status(order.id, status)})
 
                 case "seller_create":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role == "seller" or user.role == "admin": return {"ok": False}
+                    if not user or user.role == "seller" or user.role == "admin": return {"ok": False, "message": "User not logined or not admin"}
 
                     store_name = data.get("store_name", "")
                     if 4 > len(store_name) > 70:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False, "message": ""}) ## TODO error
                     return jsonify({"ok": add_seller(user.id, store_name=store_name) != False})
 
                 case "seller_update":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or not user.seller: return {"ok": False}
+                    if not user or not user.seller: return {"ok": False, "message": ""} ## TODO error
                     store_name = data.get("store_name", "")
                     if 4 > len(store_name) > 70:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False,"message": ""}) ## TODO error
                     return jsonify({"ok": update_seller(user.seller.id, store_name=store_name, status="pending")})
 
                 case "seller_avatar":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or not user.seller: return jsonify({"ok": False})
+                    if not user or not user.seller: return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     data_url = data.get("avatar", "")
                     if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     _header, b64 = data_url.split(",", 1)
                     raw = base64.b64decode(b64)
                     if not raw:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     with Image.open(io.BytesIO(raw)) as img:
                         if img.mode != "RGBA":
@@ -322,11 +323,11 @@ class ApiPages:
 
                     data_url = data.get("image", "")
                     if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
-                        return jsonify({"ok": False})
+                        return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     _header, b64 = data_url.split(",", 1)
                     raw = base64.b64decode(b64)
-                    if not raw: return jsonify({"ok": False})
+                    if not raw: return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     with Image.open(io.BytesIO(raw)) as img:
                         if img.mode != "RGBA":
@@ -345,26 +346,26 @@ class ApiPages:
                         product.images = []
                     product.images.append(fname)
                     out = update_product(product.id, images=product.images, status="draft")
-                    if not out: return jsonify({"ok": False})
+                    if not out: return jsonify({"ok": False,"message": ""}) ## TODO error
                     return jsonify({"ok": True, "url": fname})
 
                 case "seller_save":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
+                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False,"message": ""}) ## TODO error
                     product = get_product(data.get("pid"))
                     if not product:
                         out = add_product(seller_id=user.seller.id , title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"))
                     else:
-                        if not user.seller.id == product.seller_id: return jsonify({"ok": False})
+                        if not user.seller.id == product.seller_id: return jsonify({"ok": False,"message": ""}) ## TODO error
 
                         out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
                     return jsonify({"ok": bool(out)})
 
                 case "seller_submit":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
+                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False,"message": ""}) ## TODO error
                     product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
+                    if not product: return jsonify({"ok": False,"message": ""}) ## TODO error
 
                     return jsonify({"ok": bool(update_product(product.id, status="pending"))})
 
