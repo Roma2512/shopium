@@ -83,21 +83,9 @@ class ApiPages:
                     product = get_product(data.get("pid"))
                     if not product: return jsonify({"ok": False})
                     cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
-                    if cart_item: return jsonify({"ok": True})
-
+                    if cart_item:
+                        return jsonify({"ok": update_cart_item(data.get("cid", 0), cart_item.quantity+1)})
                     add_cart_item(user.id, product.id)
-                    return jsonify({"ok": True})
-
-                case "remove_cart":
-                    user = self.auth.auth_user(data.get("token", ""))
-                    if not user: return jsonify({"ok": False})
-                    cart = get_or_create_cart(user.id)
-                    product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
-                    cart_item = next((pr for pr in cart.items if pr.id == product.id), None)
-                    if cart_item: return jsonify({"ok": True})
-
-                    remove_cart_item(cart_item.id)
                     return jsonify({"ok": True})
 
                 case "cart":
@@ -118,7 +106,12 @@ class ApiPages:
                     if not user: return jsonify({"ok": False})
                     cart = get_cart(user.id)
                     if not cart: return jsonify({"ok": False})
-                    return {"ok": update_cart_item(data.get("cid", 0), data.get("quantity", 1))}
+                    quantity = data.get("quantity")
+                    if not quantity: return jsonify({"ok": False})
+                    if data.get("quantity", 0) < 1:
+                        return {"ok": remove_cart_item(data.get("cid", 0))}
+
+                    return {"ok": update_cart_item(data.get("cid", 0), quantity)}
 
                 case "order":
                     user = self.auth.auth_user(data.get("token", ""))
