@@ -11,6 +11,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -95,36 +96,62 @@ public partial class MainPage
     }
     private async Task AddProductAsync(ProductModel p)
     {
-        if (p.Stock <= 0) return;
-        var line = FindLine(p);
-        if (line != null && line.Qty >= p.Stock)
-        {
-            ShowToast(LocalizationManager.Instance["Cart.Limit"]);
-            return;
-        }
-        if (!_pendingAdds.Add(p.Id)) return;
+        //if (p.Stock <= 0) return;
+        //var line = FindLine(p);
+        //if (line != null && line.Qty >= p.Stock)
+        //{
+        //    ShowToast(LocalizationManager.Instance["Cart.Limit"]);
+        //    return;
+        //}
+        //if (!_pendingAdds.Add(p.Id)) return;
 
-        Mouse.OverrideCursor = Cursors.Wait;
-        try
-        {
-            var res = await Task.Run(() => Api.Post("add_cart", new { token = currentUser.Token, pid = p.Id }));
-            Debug.WriteLine($"Resp - {res}");
+        //Mouse.OverrideCursor = Cursors.Wait;
+        //try
+        //{
+        //    var res = await Task.Run(() => Api.Post("add_cart", new { token = currentUser.Token, pid = p.Id }));
+        //    Debug.WriteLine($"Resp - {res}");
 
-            if (line == null) _cartItems.Add(new CartItem(p));
-            else line.Qty += 1;
+        //    if (line == null) _cartItems.Add(new CartItem(p));
+        //    else line.Qty += 1;
 
-            UpdateCartBadge(true);
-            UpdateCartTotal();
-            ShowToast(string.Format(LocalizationManager.Instance["Cart.Added"], p.Title));
-        }
-        catch
+        //    UpdateCartBadge(true);
+        //    UpdateCartTotal();
+        //    ShowToast(string.Format(LocalizationManager.Instance["Cart.Added"], p.Title));
+        //}
+        //catch
+        //{
+        //    ShowToast(LocalizationManager.Instance["Cart.Error"]);
+        //}
+        //finally
+        //{
+        //    _pendingAdds.Remove(p.Id);
+        //    Mouse.OverrideCursor = null;
+        //}
+        Debug.WriteLine($"Enter add_item");
+        var res = await Task.Run(() => Api.Post("add_cart", new { token = currentUser.Token, pid = p.Id }));
+        Debug.WriteLine($"Response - {res}");
+        //LoadCartAsync();
+        if (res.GetProperty("ok").GetBoolean())
         {
-            ShowToast(LocalizationManager.Instance["Cart.Error"]);
+            AddItemLocal(p);
         }
-        finally
+        else
         {
-            _pendingAdds.Remove(p.Id);
-            Mouse.OverrideCursor = null;
+            Debug.WriteLine($"[Add to Cart]: {res.GetProperty("message").GetRawText()}");
+        }
+    }
+    private void AddItemLocal(ProductModel p)
+    {
+        var a = FindLine(p);
+        if (a != null)
+        {
+            Debug.WriteLine("[Add to Cart]: Item exists");
+            a.AddQty();
+        }
+        else
+        {
+            Debug.WriteLine("[Add to Cart]: New item added");
+            _cartItems.Add(new CartItem(p));
         }
     }
 
@@ -144,8 +171,9 @@ public partial class MainPage
 
     private void RemoveLine_Click(object sender, RoutedEventArgs e)
     {
-        if (!(sender is Button b) || !(b.DataContext is CartItem line)) return;
-        _cartItems.Remove(line);
+        //if (!(sender is Button b) || !(b.DataContext is CartItem line)) return;
+        //_cartItems.Remove(line);
+
     }
 
     private void CartButton_Click(object sender, RoutedEventArgs e)

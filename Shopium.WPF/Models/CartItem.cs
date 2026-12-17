@@ -67,7 +67,7 @@ public class CartItem:INotifyPropertyChanged
             }
             else
             {
-                MessageBox.Show("Token is invalid", "Auth Error");
+                MessageBox.Show($"Token is invalid:{q}", "Auth Error");
                 return new();
             }
         }
