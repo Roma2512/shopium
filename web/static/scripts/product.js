@@ -63,7 +63,7 @@ window.addToCart = async function (pid, successMsg) {
     const token = getToken();
 
     if (!token) {
-        showToast('Войдите в аккаунт, чтобы добавить товар в корзину', 'error');
+        window.location.href = "/auth/login"
         return;
     }
 
@@ -98,7 +98,7 @@ window.orderProduct = async function (pid, quantity) {
     const token = getToken();
 
     if (!token) {
-        showToast('Войдите в аккаунт, чтобы оформить заказ', 'error');
+        window.location.href = "/auth/login"
         return;
     }
 
@@ -220,7 +220,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     body: JSON.stringify({
                         mode: 'send_review',
                         token: token,
-                        pid: {{ product.id }},
+                        pid: product.id,
                         rating: selectedRating,
                         text: text
                     })
@@ -250,7 +250,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
 document.addEventListener('DOMContentLoaded', () => {
-    const PRODUCT_ID = {{ product.id }};
+    const PRODUCT_ID = product.id;
     const PAGE_SIZE  = 10;
 
     const listEl   = document.getElementById('reviewsList');
