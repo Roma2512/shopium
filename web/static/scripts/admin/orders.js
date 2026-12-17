@@ -3,8 +3,6 @@
 // =====================================================
 (function () {
     const PAGE_SIZE = 20;
-    const INITIAL_STATUS = {{ (product_filter or '')|tojson }};
-    const INITIAL_PROMPT = {{ (search_prompt or '')|tojson }};
 
     const tbody       = document.getElementById('adminOrdersBody');
     const emptyEl     = document.getElementById('adminEmpty');
@@ -13,6 +11,9 @@
     const searchForm  = document.getElementById('adminSearchForm');
     const searchInput = document.getElementById('adminSearchInput');
     const toastEl     = document.getElementById('adminToast');
+
+    const INITIAL_STATUS = tbody?.dataset.status || '';
+    const INITIAL_PROMPT = tbody?.dataset.prompt || '';
 
     let status   = INITIAL_STATUS || '';
     let prompt   = INITIAL_PROMPT || '';
