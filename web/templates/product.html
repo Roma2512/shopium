@@ -36,7 +36,7 @@
             {% set _ = gallery.append('/static/images/placeholder.png') %}
         {% endif %}
 
-        <div class="product-page">
+        <div class="product-page" data-product-id="{{ product.id }}">
             <div class="product-gallery">
                 <img
                     id="productMainImg"
