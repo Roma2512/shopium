@@ -168,7 +168,7 @@ def get_products(seller_id=None, status=None, category_id=None,
         session.close()
 
 
-def search_products(prompt: str, status=None, limit: int = -1, offset: int = 0):
+def search_products(prompt: str, status=None, seller_id=None, limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
         base_options = (selectinload(Product.seller),)
@@ -177,6 +177,8 @@ def search_products(prompt: str, status=None, limit: int = -1, offset: int = 0):
             query = session.query(Product).options(*base_options)
             if status is not None:
                 query = query.filter(Product.status == status)
+            if seller_id is not None:
+                query = query.filter(Product.seller_id == seller_id)
             if limit > 0:
                 query = query.limit(limit)
             if offset > 0:
@@ -253,10 +255,10 @@ def search_products(prompt: str, status=None, limit: int = -1, offset: int = 0):
 def update_product(product_id, title=None, description=None, price=None, stock=None,
                    images=None, status=None, seller_id=None, category_id=None):
     session = SESSION()
-    try:
+    #try:
+    if True:
         product = session.query(Product).filter_by(id=product_id).first()
-        if not product:
-            return False
+        if not product: return False
         if title is not None:
             product.title = title
         if description is not None:
@@ -275,11 +277,11 @@ def update_product(product_id, title=None, description=None, price=None, stock=N
             product.category_id = category_id  # <-- поле формы
         session.commit()
         return True
-    except Exception:
-        session.rollback()
-        return False
-    finally:
-        session.close()
+    #except Exception:
+    #    session.rollback()
+    #    return False
+    #finally:
+    #    session.close()
 
 
 def remove_product(product_id):

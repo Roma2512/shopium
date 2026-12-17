@@ -310,6 +310,7 @@
 .sp-status-draft    { background: rgba(245, 158, 11, .15); color: #b45309; }
 .sp-status-active   { background: rgba(46, 204, 113, .15); color: #27ae60; }
 .sp-status-archived { background: rgba(231, 76, 60, .15); color: #c0392b; }
+.sp-status-pending  { background: rgba(245, 158, 11, .15); color: #b45309; }
 
 .sp-row-actions {
     display: flex;
@@ -341,6 +342,8 @@
 
 .sp-btn-delete  { background: rgba(231, 76, 60, .15); color: #c0392b; }
 .sp-btn-delete:hover:not(:disabled)  { background: rgba(231, 76, 60, .3); }
+
+.sp-btn-pending { background: rgba(16, 24, 40, .08); color: var(--global-dark); cursor: not-allowed; }
 
 .sp-empty {
     text-align: center;
@@ -374,6 +377,21 @@
 .sp-toast.show { opacity: 1; transform: translateY(0); }
 .sp-toast.success { background: #27ae60; }
 .sp-toast.error   { background: #c0392b; }
+
+/* ===== Пагинация ===== */
+.sp-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+}
+
+.sp-page-info {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--global-dark);
+}
 
 /* ===== Модалка ===== */
 .sp-modal-overlay {
@@ -527,6 +545,21 @@
 
 .sp-btn-outline:hover { border-color: var(--primary); }
 
+.sp-btn-submit {
+    padding: 10px 22px;
+    background: #27ae60;
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .15s, opacity .15s;
+}
+
+.sp-btn-submit:hover:not(:disabled) { background: #219150; }
+.sp-btn-submit:disabled { opacity: .5; cursor: not-allowed; }
+
 .sp-image-upload {
     display: inline-flex;
     align-items: center;
@@ -568,6 +601,12 @@
 .sp-images-drop.dragover {
     border-color: var(--primary);
     background: rgba(29, 53, 87, .04);
+}
+
+.sp-images-drop.disabled {
+    opacity: .55;
+    pointer-events: none;
+    background: rgba(16, 24, 40, .02);
 }
 
 .sp-images-drop-empty {

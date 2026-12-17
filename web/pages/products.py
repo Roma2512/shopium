@@ -7,6 +7,7 @@ class ProductsPages:
 
         self.app.add_url_rule("/", view_func=self.productsPage)
         self.app.add_url_rule("/product/<int:product_id>", view_func=self.productPage)
+        self.app.add_url_rule("/cover/<image>", view_func=self.coverTool)
 
     def productsPage(self):
         return render_template("products.html", user=self.auth.auth_user(request.cookies.get("token")))
@@ -15,3 +16,10 @@ class ProductsPages:
         product = get_product(product_id)
         if not product: return render_template("product.html", product=None, user=self.auth.auth_user(request.cookies.get("token")))
         return render_template("product.html", product=product, user=self.auth.auth_user(request.cookies.get("token")))
+
+    def coverTool(self, image):
+        image = image.replace("/", "")
+        image = f"assets/products/{image}"
+        if not os.path.exists(image):
+            return send_file("static/images/product.png")
+        return send_file(image)

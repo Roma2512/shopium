@@ -30,7 +30,7 @@ class ApiPages:
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
 
-                    for product in search_products(data.get("prompt", ""), status=data.get("status"), limit=limit, offset=offset):
+                    for product in search_products(data.get("prompt", ""), status=data.get("status"), seller_id=data.get("sid"), limit=limit, offset=offset):
                         products.append(self._to_json(product))
 
                     return jsonify({"ok": True, "products": products})
@@ -107,7 +107,9 @@ class ApiPages:
 
                     products = []
                     for item in cart.items:
-                        products.append(self._to_json(get_product(item.product_id)))
+                        out = self._to_json(get_product(item.product_id))
+                        out["quantity"] = item.quantity
+                        products.append(out)
 
                     return jsonify({"ok": True, "cart": products})
 
@@ -300,65 +302,72 @@ class ApiPages:
                     if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
                         return jsonify({"ok": False})
 
-                    try:
-                        _header, b64 = data_url.split(",", 1)
-                        raw = base64.b64decode(b64)
-                        if not raw:
-                            return jsonify({"ok": False})
-
-                        with Image.open(io.BytesIO(raw)) as img:
-                            if img.mode != "RGBA":
-                                img = img.convert("RGBA")
-                            out = io.BytesIO()
-                            img.resize((512,512))
-                            img.save(out, format="WEBP", quality=90)
-                            webp = out.getvalue()
-
-                        fname = hashlib.sha256(webp).hexdigest()
-                        path = os.path.join("assets", "avatars", fname)
-                        os.makedirs(os.path.dirname(path), exist_ok=True)
-                        with open(path, "wb") as f:
-                            f.write(webp)
-
-                        return jsonify({"ok": bool(update_seller(user.seller.id, avatar=fname, status="pending"))})
-                    except Exception:
+                    _header, b64 = data_url.split(",", 1)
+                    raw = base64.b64decode(b64)
+                    if not raw:
                         return jsonify({"ok": False})
+
+                    with Image.open(io.BytesIO(raw)) as img:
+                        if img.mode != "RGBA":
+                            img = img.convert("RGBA")
+                        out = io.BytesIO()
+                        img.resize((512,512))
+                        img.save(out, format="WEBP", quality=90)
+                        webp = out.getvalue()
+
+                    fname = hashlib.sha256(webp).hexdigest()
+                    path = os.path.join("assets", "avatars", fname)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as f:
+                        f.write(webp)
+
+                    return jsonify({"ok": bool(update_seller(user.seller.id, avatar=fname, status="pending"))})
 
                 case "product_image":
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user or not user.seller: return jsonify({"ok": False})
                     product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False})
+                    if not product or product.seller_id != user.seller.id: return jsonify({"ok": False})
 
                     data_url = data.get("image", "")
                     if not isinstance(data_url, str) or not data_url.startswith("data:image/") or "," not in data_url:
                         return jsonify({"ok": False})
 
-                    try:
-                        _header, b64 = data_url.split(",", 1)
-                        raw = base64.b64decode(b64)
-                        if not raw:
-                            return jsonify({"ok": False})
+                    _header, b64 = data_url.split(",", 1)
+                    raw = base64.b64decode(b64)
+                    if not raw: return jsonify({"ok": False})
 
-                        with Image.open(io.BytesIO(raw)) as img:
-                            if img.mode != "RGBA":
-                                img = img.convert("RGBA")
-                            out = io.BytesIO()
-                            img.resize((1024, 1024))
-                            img.save(out, format="WEBP", quality=90)
-                            webp = out.getvalue()
+                    with Image.open(io.BytesIO(raw)) as img:
+                        if img.mode != "RGBA":
+                            img = img.convert("RGBA")
+                        out = io.BytesIO()
+                        img.resize((1024, 1024))
+                        img.save(out, format="WEBP", quality=90)
+                        webp = out.getvalue()
 
-                        fname = hashlib.sha256(webp).hexdigest()
-                        path = os.path.join("assets", "products", fname)
-                        os.makedirs(os.path.dirname(path), exist_ok=True)
-                        with open(path, "wb") as f:
-                            f.write(webp)
-                        product.images.append(fname)
+                    fname = hashlib.sha256(webp).hexdigest()
+                    path = os.path.join("assets", "products", fname)
+                    os.makedirs(os.path.dirname(path), exist_ok=True)
+                    with open(path, "wb") as f:
+                        f.write(webp)
+                    if not product.images:
+                        product.images = []
+                    product.images.append(fname)
+                    out = update_product(product.id, images=product.images, status="draft")
+                    if not out: return jsonify({"ok": False})
+                    return jsonify({"ok": True, "url": fname})
 
-                        return jsonify({"ok": bool(update_product(user.seller.id, images=product.images, status="draft"))})
-                    except Exception:
-                        return jsonify({"ok": False})
+                case "seller_save":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or not user.seller or user.seller.status == "pending": return jsonify({"ok": False})
+                    product = get_product(data.get("pid"))
+                    if not product:
+                        out = add_product(seller_id=user.seller.id , title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"))
+                    else:
+                        if not user.seller.id == product.seller_id: return jsonify({"ok": False})
 
+                        out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
+                    return jsonify({"ok": bool(out)})
                 case _:
                     return jsonify({"ok": False,"message":"Mode not found"})
         #except:

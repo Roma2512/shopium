@@ -315,12 +315,12 @@ def seed_all():
 
 
 #if __name__ == "__main__":
-    #seed_all()
-"""add_user(
+#    seed_all()
+add_user(
     "admin@gmail.com",
     hash_password("testtest"),
     "admin",
     "admin",
     ""
-)"""
-update_user(2004, role="admin")
+)
+#update_user(2004, role="admin")
