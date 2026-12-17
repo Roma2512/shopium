@@ -10,6 +10,13 @@ function readCookie(name) {
 
 const getToken = () => readCookie('token') || '';
 
+function getProductId() {
+    const el = document.querySelector('[data-product-id]');
+    if (!el) return null;
+    const id = el.dataset.productId;
+    return id;
+}
+
 function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     if (!toast) return;
@@ -220,7 +227,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     body: JSON.stringify({
                         mode: 'send_review',
                         token: token,
-                        pid: product.id,
+                        pid: getProductId,
                         rating: selectedRating,
                         text: text
                     })
@@ -250,7 +257,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
 document.addEventListener('DOMContentLoaded', () => {
-    const PRODUCT_ID = product.id;
+    const PRODUCT_ID = getProductId;
     const PAGE_SIZE  = 10;
 
     const listEl   = document.getElementById('reviewsList');

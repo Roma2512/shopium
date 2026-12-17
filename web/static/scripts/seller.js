@@ -1,3 +1,11 @@
+// Хэлпер
+function getSellerId() {
+    const el = document.querySelector('[data-seller-id]');
+    if (!el) return null;
+    const id = el.dataset.sellerId;
+    return /^\d+$/.test(id) ? Number(id) : id;
+}
+
 // =====================================================
 //  ВКЛАДКИ
 // =====================================================
@@ -18,7 +26,7 @@ document.querySelectorAll('.seller-tab[data-tab]').forEach(function (tab) {
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
 (function () {
-    const SELLER_ID = {{ seller.id }};
+    const SELLER_ID = getSellerId;
     const PAGE_SIZE = 10;
 
     const listEl    = document.getElementById('reviewsList');
