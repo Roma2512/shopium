@@ -8,7 +8,7 @@
     background: var(--surface);
     border-radius: 12px;
     padding: 32px;
-    border: 1px solid #e5e5e5;
+    border: 1px solid var(--border-light);
 }
 
 .auth-tabs {
@@ -23,7 +23,7 @@
 .auth-tab {
     flex: 1;
     padding: 9px 0;
-    background: transparent;
+    background: var(--transparent);
     border: none;
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -36,7 +36,7 @@
 .auth-tab.active {
     background: var(--surface);
     color: var(--primary);
-    box-shadow: 0 1px 4px rgba(0, 0, 0, .08);
+    box-shadow: var(--shadow-auth);
 }
 
 .auth-field { margin-bottom: 16px; }
@@ -50,7 +50,7 @@
 .auth-card .form-input {
     height: 42px;
     padding: 8px 12px;
-    border-color: #DEE2E6;
+    border-color: var(--border-auth);
     border-radius: var(--radius-sm);
     transition: border-color .15s ease;
 }
@@ -76,14 +76,14 @@
     margin-bottom: 16px;
 }
 .auth-error {
-    background: #fdecec;
-    color: #b3261e;
-    border: 1px solid rgba(179, 38, 30, .15);
+    background: var(--auth-error-bg);
+    color: var(--auth-error-text);
+    border: 1px solid var(--auth-error-border);
 }
 .auth-ok {
-    background: #e6f4ea;
-    color: #1e6b32;
-    border: 1px solid rgba(30, 107, 50, .15);
+    background: var(--auth-success-bg);
+    color: var(--auth-success-text);
+    border: 1px solid var(--auth-success-border);
 }
 .auth-error.active,
 .auth-ok.active { display: block; }

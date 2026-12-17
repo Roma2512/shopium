@@ -53,7 +53,7 @@
 .admin-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(16, 24, 40, .45);
+    background: var(--dark-a45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -86,7 +86,7 @@
     height: 32px;
     border: none;
     border-radius: var(--radius-sm);
-    background: transparent;
+    background: var(--transparent);
     color: var(--global-dark);
     font-size: 24px;
     line-height: 1;
@@ -130,7 +130,7 @@
     white-space: nowrap;
 }
 .review-rating-stars {
-    color: #f59e0b;
+    color: var(--star);
     font-size: 14px;
     letter-spacing: 1px;
 }
@@ -215,12 +215,12 @@
     transition: background .15s, color .15s;
 }
 .admin-nav-item:hover {
-    background: rgba(29, 53, 87, .05);
+    background: var(--primary-a05);
     color: var(--primary);
 }
 .admin-nav-item.active {
     background: var(--primary);
-    color: #fff;
+    color: var(--white);
 }
 .admin-sidebar-footer {
     margin-top: 14px;

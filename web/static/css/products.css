@@ -10,7 +10,7 @@
     display: none;
     text-align: center;
     padding: 26px;
-    color: #aaa;
+    color: var(--text-placeholder);
 }
 #end.active { display: block; }
 #sentinel { height: 1px; }

@@ -1,0 +1,111 @@
+/* =========================================
+   ЦВЕТА
+   ========================================= */
+:root {
+    /* Базовые цвета */
+    --white: #FFFFFF;
+    --global: #F8F9FA;
+    --global-dark: #6C757D;
+    --primary: #1D3557;
+    --primary-hover: #142943;
+    --primary-active: #10233a;
+    --surface: var(--white);
+    --text: #212529;
+    --text-secondary: #344054;
+    --text-strong: #222222;
+    --text-slate: #334155;
+    --text-muted: #6b7280;
+    --text-soft: #777777;
+    --text-placeholder: #aaaaaa;
+    --border-light: #e5e5e5;
+    --border-auth: #DEE2E6;
+    --surface-muted: #f3f3f3;
+    --price: #e53935;
+
+    /* Цвета состояний и акцентов */
+    --success: #27ae60;
+    --success-hover: #219150;
+    --danger: #c0392b;
+    --danger-hover: #a93226;
+    --warning: #b45309;
+    --info: #1d4ed8;
+    --star: #f59e0b;
+    --star-warm: #f5a623;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --orange: #ea580c;
+    --orange-bg: #fff7ed;
+    --purple: #6d28d9;
+    --amber-text: #92400e;
+    --red-text: #991b1b;
+
+    /* Цвета уведомлений авторизации */
+    --auth-error-bg: #fdecec;
+    --auth-error-text: #b3261e;
+    --auth-error-border: rgba(179, 38, 30, .15);
+    --auth-success-bg: #e6f4ea;
+    --auth-success-text: #1e6b32;
+    --auth-success-border: rgba(30, 107, 50, .15);
+
+    /* Прозрачные оттенки */
+    --transparent: transparent;
+    --black-a08: rgba(0, 0, 0, .08);
+    --muted-a15: rgba(131, 131, 131, .15);
+    --muted-a25: rgba(131, 131, 131, .25);
+    --purple-a15: rgba(139, 92, 246, .15);
+
+    --dark-a02: rgba(16, 24, 40, .02);
+    --dark-a04: rgba(16, 24, 40, .04);
+    --dark-a06: rgba(16, 24, 40, .06);
+    --dark-a08: rgba(16, 24, 40, .08);
+    --dark-a10: rgba(16, 24, 40, .1);
+    --dark-a12: rgba(16, 24, 40, .12);
+    --dark-a15: rgba(16, 24, 40, .15);
+    --dark-a16: rgba(16, 24, 40, .16);
+    --dark-a18: rgba(16, 24, 40, .18);
+    --dark-a20: rgba(16, 24, 40, .2);
+    --dark-a45: rgba(16, 24, 40, .45);
+
+    --primary-a02: rgba(29, 53, 87, .02);
+    --primary-a04: rgba(29, 53, 87, .04);
+    --primary-a05: rgba(29, 53, 87, .05);
+    --primary-a06: rgba(29, 53, 87, .06);
+    --primary-a08: rgba(29, 53, 87, .08);
+    --primary-a10: rgba(29, 53, 87, .1);
+    --primary-a12: rgba(29, 53, 87, .12);
+    --primary-a15: rgba(29, 53, 87, .15);
+    --primary-a25: rgba(29, 53, 87, .25);
+
+    --danger-a08: rgba(231, 76, 60, .08);
+    --danger-a10: rgba(231, 76, 60, .1);
+    --danger-a12: rgba(231, 76, 60, .12);
+    --danger-a15: rgba(231, 76, 60, .15);
+    --danger-a25: rgba(231, 76, 60, .25);
+    --danger-a30: rgba(231, 76, 60, .3);
+    --danger-a35: rgba(231, 76, 60, .35);
+
+    --warning-a10: rgba(245, 158, 11, .1);
+    --warning-a15: rgba(245, 158, 11, .15);
+    --warning-a25: rgba(245, 158, 11, .25);
+    --warning-a30: rgba(245, 158, 11, .3);
+
+    --success-a12: rgba(46, 204, 113, .12);
+    --success-a15: rgba(46, 204, 113, .15);
+    --success-a30: rgba(46, 204, 113, .3);
+
+    --info-a15: rgba(59, 130, 246, .15);
+    --info-a30: rgba(59, 130, 246, .3);
+
+    /* Границы */
+    --border: var(--dark-a08);
+    --border-soft: var(--dark-a06);
+    --border-strong: var(--dark-a12);
+    --danger-border: var(--danger-a35);
+
+    /* Тени и фокус */
+    --focus-ring: 0 0 0 3px var(--primary-a12);
+    --shadow-sm: 0 2px 12px var(--dark-a04);
+    --shadow-md: 0 8px 24px var(--dark-a20);
+    --shadow-lg: 0 24px 48px var(--dark-a20);
+    --shadow-auth: 0 1px 4px var(--black-a08);
+}

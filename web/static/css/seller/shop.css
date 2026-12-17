@@ -33,14 +33,14 @@
     margin-bottom: 20px;
 }
 .notice-pending {
-    background: rgba(245, 158, 11, .1);
-    border: 1px solid rgba(245, 158, 11, .25);
-    color: #92400e;
+    background: var(--warning-a10);
+    border: 1px solid var(--warning-a25);
+    color: var(--amber-text);
 }
 .notice-blocked {
-    background: rgba(231, 76, 60, .1);
-    border: 1px solid rgba(231, 76, 60, .25);
-    color: #991b1b;
+    background: var(--danger-a10);
+    border: 1px solid var(--danger-a25);
+    color: var(--red-text);
 }
 .notice-icon {
     font-size: 18px;
@@ -86,7 +86,7 @@
 }
 .avatar-upload:hover {
     border-color: var(--primary);
-    background: rgba(29, 53, 87, .04);
+    background: var(--primary-a04);
 }
 .avatar-upload input[type="file"] { display: none; }
 .avatar-upload.disabled {

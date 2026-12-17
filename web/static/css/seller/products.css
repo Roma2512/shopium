@@ -145,7 +145,7 @@
 .sp-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(16, 24, 40, .45);
+    background: var(--dark-a45);
     display: none;
     align-items: center;
     justify-content: center;
@@ -187,7 +187,7 @@
     cursor: pointer;
     flex-shrink: 0;
 }
-.sp-modal-close:hover { background: rgba(29, 53, 87, .1); }
+.sp-modal-close:hover { background: var(--primary-a10); }
 
 .sp-form {
     display: flex;
@@ -224,7 +224,7 @@
 }
 .sp-image-upload:hover {
     border-color: var(--primary);
-    background: rgba(29, 53, 87, .04);
+    background: var(--primary-a04);
 }
 .sp-image-upload.disabled {
     opacity: .5;
@@ -242,12 +242,12 @@
 }
 .sp-images-drop.dragover {
     border-color: var(--primary);
-    background: rgba(29, 53, 87, .04);
+    background: var(--primary-a04);
 }
 .sp-images-drop.disabled {
     opacity: .55;
     pointer-events: none;
-    background: rgba(16, 24, 40, .02);
+    background: var(--dark-a02);
 }
 .sp-images-drop-empty {
     display: flex;
@@ -270,11 +270,11 @@
 }
 .sp-images-preview::-webkit-scrollbar { height: 8px; }
 .sp-images-preview::-webkit-scrollbar-thumb {
-    background: rgba(16, 24, 40, .18);
+    background: var(--dark-a18);
     border-radius: 4px;
 }
 .sp-images-preview::-webkit-scrollbar-track {
-    background: rgba(16, 24, 40, .04);
+    background: var(--dark-a04);
     border-radius: 4px;
 }
 .sp-image-item {
@@ -307,7 +307,7 @@
     border: none;
     border-radius: 50%;
     background: var(--danger);
-    color: #fff;
+    color: var(--white);
     font-size: 12px;
     line-height: 1;
     cursor: pointer;

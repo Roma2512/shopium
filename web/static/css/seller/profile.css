@@ -42,7 +42,7 @@
     color: var(--global-dark);
 }
 .seller-rating .stars {
-    color: #F59E0B;
+    color: var(--star);
     font-size: 18px;
     letter-spacing: 2px;
     line-height: 1;
@@ -68,7 +68,7 @@
     padding: 12px 20px;
     background: none;
     border: none;
-    border-bottom: 2px solid transparent;
+    border-bottom: 2px solid var(--transparent);
     font-size: 15px;
     font-weight: 600;
     color: var(--global-dark);
@@ -109,7 +109,7 @@
 }
 .seller-page .review-card:hover {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(29, 53, 87, .08);
+    box-shadow: 0 0 0 3px var(--primary-a08);
 }
 .review-head {
     display: flex;
@@ -150,14 +150,14 @@
     font-size: 15px;
 }
 .review-stars {
-    color: #F59E0B;
+    color: var(--star);
     font-size: 16px;
     letter-spacing: 1px;
     line-height: 1;
     white-space: nowrap;
 }
 .review-text {
-    color: #334155;
+    color: var(--text-slate);
     font-size: 14px;
     line-height: 1.5;
     word-break: break-word;
