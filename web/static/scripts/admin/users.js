@@ -12,7 +12,7 @@
     const searchInput = document.getElementById('adminSearchInput');
     const toastEl     = document.getElementById('adminToast');
 
-    const INITIAL_ROLE = tbody?.dataset.role || '';
+    const INITIAL_ROLE = new URLSearchParams(location.search).get('status') || tbody?.dataset.status || '';
     const INITIAL_PROMPT = tbody?.dataset.prompt || '';
 
     let role     = INITIAL_ROLE || '';
