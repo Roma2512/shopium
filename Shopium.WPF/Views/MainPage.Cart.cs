@@ -23,7 +23,7 @@ namespace Shopium.WPF.Views;
 
 public partial class MainPage
 {
-    private ObservableCollection<CartLine> _cartItems = new();
+    private ObservableCollection<CartItem> _cartItems = new();
     private readonly HashSet<object> _pendingAdds = new();
     private ProductModel _lastAdded;
     private DispatcherTimer _toastTimer;
@@ -34,7 +34,7 @@ public partial class MainPage
         if (_cartWired) return;
         _cartWired = true;
         LoadCartAsync();
-        CartLines.ItemsSource = _cartItems;
+        CartItems.ItemsSource = _cartItems;
         _cartItems.CollectionChanged += CartItems_Changed;
         CurrencyManager.Instance.PropertyChanged += (s, ev) =>
         {
@@ -51,23 +51,23 @@ public partial class MainPage
     private void CartItems_Changed(object sender, NotifyCollectionChangedEventArgs e)
     {
         if (e.OldItems != null)
-            foreach (CartLine l in e.OldItems) l.PropertyChanged -= Line_Changed;
+            foreach (CartItem l in e.OldItems) l.PropertyChanged -= Line_Changed;
         if (e.NewItems != null)
-            foreach (CartLine l in e.NewItems) l.PropertyChanged += Line_Changed;
+            foreach (CartItem l in e.NewItems) l.PropertyChanged += Line_Changed;
         UpdateCartBadge(true);
         UpdateCartTotal();
     }
 
     private void Line_Changed(object sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(CartLine.Qty))
+        if (e.PropertyName == nameof(CartItem.Qty))
         {
             UpdateCartBadge(false);
             UpdateCartTotal();
         }
     }
 
-    private CartLine FindLine(ProductModel p) => _cartItems.FirstOrDefault(l => ReferenceEquals(l.Product, p));
+    private CartItem FindLine(ProductModel p) => _cartItems.FirstOrDefault(l => ReferenceEquals(l.Product, p));
 
     private void AddToCart_Click(object sender, RoutedEventArgs e)
     {
@@ -78,14 +78,19 @@ public partial class MainPage
     private async void LoadCartAsync()
     {
         Debug.WriteLine($"[DEBUG] Load Cart, Tok({currentUser.Token})");
-        JsonElement cartpost = await Api.PostAsync("cart", new { token = currentUser.Token });
-        Debug.WriteLine($"[DEBUG] List Products:\n{cartpost}");
-        var list = await CartLine.BuildCart(cartpost);
+        var list = await CartItem.BuildCart(await Api.PostAsync("cart", new { token = currentUser.Token }));
         Debug.WriteLine($"[DEBUG] Load Products - ({list.Count})");
+        _cartItems.Clear();
+
+        // Из api я получаю список товаров в корзине, в виде ObservableCollection<ProductModel>
+        // Мне нужно заполнить список _cartItems, где храниться (ProductModel, qty)
+        // Нужно определить если уже item в корзине
+        // если есть то сделать .AddQty()
+        // если нет, то добавить через _cartItems.Add(new CartItem(item, 1));
+
         foreach (var item in list)
         {
-            Debug.WriteLine("asdasdasdasda---------------------");
-            Debug.WriteLine(item);
+            _cartItems.Add(item);
         }
     }
     private async Task AddProductAsync(ProductModel p)
@@ -105,7 +110,7 @@ public partial class MainPage
             var res = await Task.Run(() => Api.Post("add_cart", new { token = currentUser.Token, pid = p.Id }));
             Debug.WriteLine($"Resp - {res}");
 
-            if (line == null) _cartItems.Add(new CartLine(p, 1));
+            if (line == null) _cartItems.Add(new CartItem(p));
             else line.Qty += 1;
 
             UpdateCartBadge(true);
@@ -125,21 +130,21 @@ public partial class MainPage
 
     private void IncreaseQty_Click(object sender, RoutedEventArgs e)
     {
-        if (!(sender is Button b) || !(b.DataContext is CartLine line)) return;
+        if (!(sender is Button b) || !(b.DataContext is CartItem line)) return;
         if (line.Qty >= line.Product.Stock) { ShowToast(LocalizationManager.Instance["Cart.Limit"]); return; }
         line.Qty += 1;
     }
 
     private void DecreaseQty_Click(object sender, RoutedEventArgs e)
     {
-        if (!(sender is Button b) || !(b.DataContext is CartLine line)) return;
+        if (!(sender is Button b) || !(b.DataContext is CartItem line)) return;
         if (line.Qty <= 1) _cartItems.Remove(line);
         else line.Qty -= 1;
     }
 
     private void RemoveLine_Click(object sender, RoutedEventArgs e)
     {
-        if (!(sender is Button b) || !(b.DataContext is CartLine line)) return;
+        if (!(sender is Button b) || !(b.DataContext is CartItem line)) return;
         _cartItems.Remove(line);
     }
 

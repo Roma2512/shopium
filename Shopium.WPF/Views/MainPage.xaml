@@ -162,7 +162,7 @@
                                         <Grid>
                                             <TextBlock Text="&#xE719;" FontFamily="{StaticResource IconFont}" FontSize="28"
                                                        Foreground="#C6CCD6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                            <Image Source="{Binding Image}" Stretch="UniformToFill"
+                                            <Image Source="{Binding Images[0]}" Stretch="UniformToFill"
                                                    RenderOptions.BitmapScalingMode="HighQuality">
                                                 <Image.Style>
                                                     <Style TargetType="Image">
@@ -271,7 +271,7 @@
                                FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
                                HorizontalAlignment="Center" Margin="0,18,0,18"/>
                     <ScrollViewer Grid.Row="1" MaxHeight="280" VerticalScrollBarVisibility="Auto">
-                        <ItemsControl x:Name="CartLines">
+                        <ItemsControl x:Name="CartItems">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
                                     <Grid Margin="0,0,0,10">

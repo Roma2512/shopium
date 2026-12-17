@@ -34,8 +34,8 @@ public class ProductModel
     [JsonProperty("stock")]
     public int Stock { get; set; }
 
-    [JsonProperty("image")]
-    public string Image { get; set; }
+    [JsonProperty("images")]
+    public ObservableCollection<string> Images { get; set; }
 
     [JsonProperty("status")]
     public string Status { get; set; }
@@ -72,6 +72,6 @@ public class ProductModel
     }
     public override string ToString()
     {
-        return $"---| {Id} | Seller({SellerId}) | Title({Title}) | Price({Price}) | Stock({Stock}) | Status({Status}) | Image({Image}) | Created({Create}) |---";
+        return $"---| {Id} | Seller({SellerId}) | Title({Title}) | Price({Price}) | Stock({Stock}) | Status({Status}) | Image(0) | Created({Create}) |---";
     }
 }
