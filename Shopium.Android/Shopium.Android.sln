@@ -5,10 +5,7 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Customer", "Shopium.Customer\Shopium.Customer.csproj", "{6B1E5A0C-3C52-4C0E-9B3A-2E6F1D7A8C41}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Элементы решения", "Элементы решения", "{754FC069-D67B-A9D7-50A1-8D1CA196D8F1}"
-	ProjectSection(SolutionItems) = preProject
-		Shopium.Shared\Shopium.Shared.csproj = Shopium.Shared\Shopium.Shared.csproj
-	EndProjectSection
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Shared", "Shopium.Shared\Shopium.Shared.csproj", "{263493BA-FFF0-434B-BB29-F87D3CF2AE44}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -22,6 +19,10 @@ Global
 		{6B1E5A0C-3C52-4C0E-9B3A-2E6F1D7A8C41}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B1E5A0C-3C52-4C0E-9B3A-2E6F1D7A8C41}.Release|Any CPU.Build.0 = Release|Any CPU
 		{6B1E5A0C-3C52-4C0E-9B3A-2E6F1D7A8C41}.Release|Any CPU.Deploy.0 = Release|Any CPU
+		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

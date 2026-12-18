@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:loc="clr-namespace:Shopium.Helpers"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
     xmlns:c="clr-namespace:Shopium.Controls"
     xmlns:vm="clr-namespace:Shopium.ViewModels"
-    xmlns:m="clr-namespace:Shopium.Models"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
     x:Class="Shopium.Controls.EmptyStateView">
     <Label Text="{loc:Translate NothingFound}"
            Style="{StaticResource Secondary}"
