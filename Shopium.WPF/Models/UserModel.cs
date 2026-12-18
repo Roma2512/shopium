@@ -19,11 +19,10 @@ namespace Shopium.WPF.Models
         public string Email { get; set; } = "";
         public DateTime Create { get; set; }= DateTime.Now;
         public UserModel(){}
-        public UserModel(string username, string role, DateTime create)
+        public UserModel(string username, string role)
         {
             Username = username;
             Role = role;
-            Create = create;
         }
 
         public async void BuildUser(JsonElement q)
@@ -42,7 +41,7 @@ namespace Shopium.WPF.Models
                 }
                 else
                 {
-                    MessageBox.Show("Token is invalid","Auth Error");
+                    MessageBox.Show($"Token is invalid\n{q.GetProperty("message").GetRawText()}","Auth Error");
                     return;
                 }
             }

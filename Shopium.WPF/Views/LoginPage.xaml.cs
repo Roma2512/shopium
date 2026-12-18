@@ -30,12 +30,12 @@ namespace Shopium.WPF.Views
             InitializeComponent();
         }
 
-        private void LoginButton_Click(object sender, RoutedEventArgs e)
+        private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             JsonElement result;
             try
             {
-                result = Api.Post("login", new
+                result = await Api.PostAsync("login", new
                 {
                     identifier = LoginBox.Text,
                     password = PassBox.Password
@@ -60,11 +60,26 @@ namespace Shopium.WPF.Views
                         );
                     currentuser.Token = _token;
                     Debug.WriteLine(currentuser);
-                    NavigationService.NavigateTo(new MainPage(currentuser));
+                    AppState.CurrentUser = currentuser;
+                    switch (AppState.CurrentUser.Role)
+                    {
+                        case "admin":
+                            NavigationService.NavigateTo(new Admin_MainPage(currentuser));
+                            break;
+                        case "customer":
+                            NavigationService.NavigateTo(new MainPage(currentuser));
+                            break;
+                        case "seller":
+                            NavigationService.NavigateTo(new Seller_MainPage(currentuser));
+                            break;
+                    }
                 }
                 else
                 {
-                    MessageBox.Show("Неверный логин или пароль");
+                    var ads = ("asd","qefg");
+                    var a = result.GetProperty("err").GetInt32() == 1 ? "Неверный логин или пароль" : "Unexpected error";
+                    //MessageBox.Show(ads[0], ads[1]);
+                    //Debug.WriteLine($"Неверный логин или пароль\n{result.GetString()}");
                 }
             } catch (InvalidOperationException iex) {
                 Debug.WriteLine(iex);
