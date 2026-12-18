@@ -31,7 +31,8 @@ public static class MauiProgram
         builder.Services
             .AddDataServices()
             .AddAppServices()
-            .AddScreens();
+            .AddScreens()
+            .AddSingleton<ApiClient>();
 
         return builder.Build();
     }
