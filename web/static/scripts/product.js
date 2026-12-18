@@ -419,7 +419,7 @@ Shopium.ready(async () => {
                     Shopium.showToast('Отзыв отправлен', 'success');
                     setTimeout(() => location.reload(), 800);
                 } else {
-                    Shopium.showToast('Вы можете оставить отзыв только после получения заказа', 'error');
+                    Shopium.showToast('Вы можете оставить отзыв только один раз и после получения заказа', 'error');
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Отправить отзыв';
                 }
@@ -454,15 +454,27 @@ Shopium.ready(() => {
     let sumRating = 0;
     let totalCount = 0;
 
+    // Бэкенд отдаёт ISO-строку в поле create; formatDate может ждать timestamp
+    const parseReviewDate = (value) => {
+        if (!value) return '';
+        if (typeof value === 'number') return Shopium.formatDate(value);
+        const ts = Date.parse(value);
+        return Number.isFinite(ts) ? Shopium.formatDate(ts) : String(value);
+    };
+
     const renderReviewCard = (review) => {
-        const authorName = review.username || review.author || 'Аноним';
+        // Бэкенд возвращает вложенный user: { username, avatar } | false
+        const user = review.user || null;
+        const authorName = (user && user.username) || 'Аноним';
         const initial = authorName ? authorName[0].toUpperCase() : '?';
-        const date = Shopium.formatDate(review.create);
+        const date = parseReviewDate(review.create);
         const comment = review.comment || review.text || '';
-        const rating = review.rating || 0;
+        const rating = Number(review.rating) || 0;
         const id = review.id || '';
 
-        const avatarUrl = Shopium.avatarUrl(review.avatar);
+        const avatarUrl = (user && user.avatar)
+            ? Shopium.avatarUrl(user.avatar)
+            : '';
 
         const card = document.createElement('div');
         card.className = 'review-card';
@@ -471,10 +483,12 @@ Shopium.ready(() => {
         card.innerHTML = `
             <div class="review-card-header">
                 <div class="review-avatar">
-                    <img src="${Shopium.escapeHtml(avatarUrl)}"
-                         alt=""
-                         loading="lazy"
-                         data-fallback-text="${Shopium.escapeHtml(initial)}">
+                    ${avatarUrl
+                        ? `<img src="${Shopium.escapeHtml(avatarUrl)}"
+                                alt=""
+                                loading="lazy"
+                                data-fallback-text="${Shopium.escapeHtml(initial)}">`
+                        : `<span class="review-avatar-fallback">${Shopium.escapeHtml(initial)}</span>`}
                 </div>
                 <div class="review-meta">
                     <div class="review-author">${Shopium.escapeHtml(authorName)}</div>
@@ -484,6 +498,18 @@ Shopium.ready(() => {
             </div>
             ${comment ? `<div class="review-comment">${Shopium.escapeHtml(comment)}</div>` : ''}
         `;
+
+        // Fallback при битой картинке
+        const img = card.querySelector('.review-avatar img');
+        if (img) {
+            img.addEventListener('error', () => {
+                const span = document.createElement('span');
+                span.className = 'review-avatar-fallback';
+                span.textContent = img.dataset.fallbackText || '?';
+                img.replaceWith(span);
+            });
+        }
+
         return card;
     };
 
@@ -495,8 +521,8 @@ Shopium.ready(() => {
         }
         const avg = sumRating / totalCount;
         summaryEl.classList.remove('hidden');
-        if (avgEl) avgEl.textContent = avg.toFixed(1);
-        if (avgStarsEl) avgStarsEl.innerHTML = Shopium.renderStarSpans(Math.round(avg));
+        if (avgEl) avgEl.textContent = Number.isFinite(avg) ? avg.toFixed(1) : '0.0';
+        if (avgStarsEl) avgStarsEl.innerHTML = Shopium.renderStarSpans(Math.round(avg || 0));
         if (countEl) countEl.textContent = totalCount + ' ' + Shopium.reviewsWord(totalCount);
     };
 
@@ -513,9 +539,7 @@ Shopium.ready(() => {
             limit: limit,
             offset: offset
         }),
-        extractItems: (data) => Array.isArray(data.reviews)
-            ? data.reviews
-            : (Array.isArray(data.products) ? data.products : []),
+        extractItems: (data) => Array.isArray(data.reviews) ? data.reviews : [],
         renderRow: renderReviewCard,
         onPage: (items) => {
             items.forEach((r) => {

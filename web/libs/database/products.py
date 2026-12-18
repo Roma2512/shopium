@@ -518,7 +518,6 @@ def search_order(prompt: str, status=None, seller_id=None, product_id=None, limi
 
         cleaned_prompt = prompt.strip()
 
-        # поиск по ID: "#5" или "№5"
         id_match = re.match(r"^[#№]\s*(\d+)$", cleaned_prompt)
         if id_match:
             order_id = int(id_match.group(1))
@@ -691,7 +690,7 @@ def get_reviews(product_id=None, seller_id=None, uid=None, limit=-1, offset=0):
         session.close()
 
 
-def search_review(prompt: str, product_id=None, seller_id=None, uid=None,
+def search_review(prompt: str, product_id=None, seller_id=None, user_id=None,
                   limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
@@ -701,8 +700,8 @@ def search_review(prompt: str, product_id=None, seller_id=None, uid=None,
                 query = query.filter(Review.product_id == product_id)
             if seller_id is not None:
                 query = query.filter(Review.seller_id == seller_id)
-            if uid is not None:
-                query = query.filter(Review.uid == uid)
+            if user_id is not None:
+                query = query.filter(Review.uid == user_id)
             if limit > 0:
                 query = query.limit(limit)
             if offset > 0:
