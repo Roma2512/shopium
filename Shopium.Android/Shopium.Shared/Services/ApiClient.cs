@@ -6,7 +6,7 @@ namespace Shopium;
 
 public class ApiClient
 {
-    const string Url = "http://shopium.vanilaworld.ru/api";
+    const string Url = "https://shopium.vanilaworld.ru/api";
 
     readonly HttpClient http;
 

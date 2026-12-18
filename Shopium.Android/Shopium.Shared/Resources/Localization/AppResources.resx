@@ -321,4 +321,34 @@
   <data name="SectionRecommended" xml:space="preserve">
     <value>Рекомендуем</value>
   </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ErrorServer" xml:space="preserve">
+    <value>Ошибка сервера, попробуйте позже</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>Неизвестная ошибка</value>
+  </data>
+  <data name="ErrorUsernameLength" xml:space="preserve">
+    <value>Имя пользователя от 2 до 32 символов</value>
+  </data>
+  <data name="ErrorUsernameHasAt" xml:space="preserve">
+    <value>Имя пользователя не должно содержать @</value>
+  </data>
+  <data name="ErrorPasswordTooShort" xml:space="preserve">
+    <value>Пароль не короче 6 символов</value>
+  </data>
+  <data name="ErrorInvalidEmail" xml:space="preserve">
+    <value>Некорректный email</value>
+  </data>
+  <data name="ErrorEmailTaken" xml:space="preserve">
+    <value>Этот email уже занят</value>
+  </data>
+  <data name="UseSellerApp" xml:space="preserve">
+    <value>Для продавцов есть отдельное приложение Shopium Seller</value>
+  </data>
+  <data name="LoginIdentifier" xml:space="preserve">
+    <value>Имя пользователя или email</value>
+  </data>
 </root>

@@ -44,7 +44,8 @@ public static class MauiProgram
 
         return services
             .AddSingleton<MockDatabase>()
-            .AddSingleton<IAuthService, MockAuthService>()
+            .AddSingleton<ApiClient>()
+            .AddSingleton<IAuthService, ApiAuthService>()
             .AddSingleton<IProductService, MockProductService>()
             .AddSingleton<ICategoryService, MockCategoryService>()
             .AddSingleton<IStoreService, MockStoreService>();

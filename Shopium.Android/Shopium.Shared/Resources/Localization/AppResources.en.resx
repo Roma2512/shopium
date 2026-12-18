@@ -321,4 +321,34 @@
   <data name="SectionRecommended" xml:space="preserve">
     <value>Recommended</value>
   </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ErrorServer" xml:space="preserve">
+    <value>Server error, try again later</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>Unknown error</value>
+  </data>
+  <data name="ErrorUsernameLength" xml:space="preserve">
+    <value>Username must be 2 to 32 characters</value>
+  </data>
+  <data name="ErrorUsernameHasAt" xml:space="preserve">
+    <value>Username must not contain @</value>
+  </data>
+  <data name="ErrorPasswordTooShort" xml:space="preserve">
+    <value>Password must be at least 6 characters</value>
+  </data>
+  <data name="ErrorInvalidEmail" xml:space="preserve">
+    <value>Invalid email</value>
+  </data>
+  <data name="ErrorEmailTaken" xml:space="preserve">
+    <value>This email is already taken</value>
+  </data>
+  <data name="UseSellerApp" xml:space="preserve">
+    <value>Sellers have a separate app, Shopium Seller</value>
+  </data>
+  <data name="LoginIdentifier" xml:space="preserve">
+    <value>Username or email</value>
+  </data>
 </root>

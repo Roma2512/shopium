@@ -8,31 +8,25 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
 
     public User? CurrentUser { get; private set; }
 
-    public async Task LoginAsync(string identifier, string password) =>
-    await StartAsync(await auth.LoginAsync(identifier, password));
+    public async Task<User> LoginAsync(string identifier, string password) =>
+        await StartAsync(await auth.LoginAsync(identifier, password));
 
-    public async Task RegisterCustomerAsync(string username, string email, string password) =>
+    public async Task<User> RegisterCustomerAsync(string username, string email, string password) =>
         await StartAsync(await auth.RegisterCustomerAsync(username, email, password));
-
-    async Task StartAsync(AuthResponse response)
-    {
-        CurrentUser = response.User;
-        if (response.User.Role == UserRole.Customer)
-            await SecureStorage.SetAsync(TokenKey, response.Token);
-    }
 
     public async Task<User?> RestoreAsync()
     {
         string? token;
         try
         {
-            token = await SecureStorage.GetAsync(TokenKey);
+            token = await storage.GetAsync(TokenKey);
         }
-        catch
+        catch (Exception)
         {
-            SecureStorage.RemoveAll();
+            storage.RemoveAll();
             return null;
         }
+
         if (token is null)
             return null;
 
@@ -55,6 +49,24 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
             Logout();
             return null;
         }
+
         return CurrentUser;
+    }
+
+    public void Logout()
+    {
+        storage.Remove(TokenKey);
+        CurrentUser = null;
+    }
+
+    private async Task<User> StartAsync(AuthResponse response)
+    {
+        if (response.User.Role == UserRole.Customer)
+        {
+            await storage.SetAsync(TokenKey, response.Token);
+            CurrentUser = response.User;
+        }
+
+        return response.User;
     }
 }

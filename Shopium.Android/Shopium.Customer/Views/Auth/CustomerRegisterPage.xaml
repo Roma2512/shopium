@@ -11,6 +11,7 @@
         <VerticalStackLayout Padding="24" Spacing="12">
             <Entry Text="{Binding Username}" Placeholder="{loc:Translate Username}"
                    IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Placeholder="{loc:Translate Email}" Keyboard="Email" Text="{Binding Email}" />
             <Entry Text="{Binding Password}" Placeholder="{loc:Translate Password}" IsPassword="True" />
             <Entry Text="{Binding PasswordRepeat}" Placeholder="{loc:Translate PasswordRepeat}" IsPassword="True" />
             <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding HasError}" />
