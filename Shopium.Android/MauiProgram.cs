@@ -11,7 +11,6 @@ namespace Shopium;
 
 public static class MauiProgram
 {
-    // Единственный переключатель заглушек. В релизе они выключены.
 #if DEBUG
     private static readonly bool UseMocks = true;
 #else
@@ -44,6 +43,7 @@ public static class MauiProgram
 
         return services
             .AddSingleton<MockDatabase>()
+            .AddSingleton<IAuthService, MockAuthService>()
             .AddSingleton<IProductService, MockProductService>()
             .AddSingleton<ICategoryService, MockCategoryService>()
             .AddSingleton<IStoreService, MockStoreService>();
@@ -51,6 +51,7 @@ public static class MauiProgram
 
     private static IServiceCollection AddAppServices(this IServiceCollection services) => services
         .AddSingleton(SecureStorage.Default)
+        .AddSingleton<SessionService>()
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
