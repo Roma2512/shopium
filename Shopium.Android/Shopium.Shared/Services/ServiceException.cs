@@ -6,7 +6,14 @@ public enum ServiceError
     UsernameTaken,
     SessionExpired,
     NotFound,
-    Network
+    Network,
+    Server,
+    Unknown,
+    UsernameLength,
+    UsernameHasAt,
+    PasswordTooShort,
+    InvalidEmail,
+    EmailTaken
 }
 
 public class ServiceException(ServiceError error) : Exception(error.ToString())
