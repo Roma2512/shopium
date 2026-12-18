@@ -79,7 +79,7 @@
                 </div>
             </td>
             <td>${Shopium.escapeHtml(sellerDisplay(p))}</td>
-            <td>${price} ₽</td>
+            <td class="order-total">${price} ₽</td>
             <td>
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
                     ${Shopium.escapeHtml(Shopium.productStatusLabel(st))}
