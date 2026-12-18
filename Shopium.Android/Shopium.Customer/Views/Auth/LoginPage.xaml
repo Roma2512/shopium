@@ -9,7 +9,7 @@
     x:DataType="vm:LoginViewModel" Title="{loc:Translate Login}">
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="12">
-            <Entry Text="{Binding Username}" Placeholder="{loc:Translate Username}"
+            <Entry Text="{Binding Username}" Placeholder="{loc:Translate LoginIdentifier}"
                    IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
             <Entry Text="{Binding Password}" Placeholder="{loc:Translate Password}"
                    IsPassword="{Binding IsPasswordHidden}"

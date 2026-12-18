@@ -10,6 +10,9 @@ public partial class CustomerRegisterViewModel(SessionService session, INavigato
     [ObservableProperty]
     private string _username = "";
 
+    [ObservableProperty] 
+    private string _email = "";
+
     [ObservableProperty]
     private string _password = "";
 
@@ -19,13 +22,13 @@ public partial class CustomerRegisterViewModel(SessionService session, INavigato
     [RelayCommand]
     private async Task RegisterAsync()
     {
-        ErrorKey = RegistrationValidator.Validate(Password, PasswordRepeat, Username);
+        ErrorKey = RegistrationValidator.Validate(Password, PasswordRepeat, Username, _email);
         if (HasError)
             return;
 
         await RunAsync(async () =>
         {
-            var user = await session.RegisterCustomerAsync(Username.Trim(), Password);
+            var user = await session.RegisterCustomerAsync(Username.Trim(), Email.Trim(), Password);
             navigator.ShowMain(user);
         });
     }

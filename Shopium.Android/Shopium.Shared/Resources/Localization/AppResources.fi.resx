@@ -321,4 +321,34 @@
   <data name="SectionRecommended" xml:space="preserve">
     <value>Suosittelemme</value>
   </data>
+  <data name="Email" xml:space="preserve">
+    <value>Sähköposti</value>
+  </data>
+  <data name="ErrorServer" xml:space="preserve">
+    <value>Palvelinvirhe, yritä myöhemmin</value>
+  </data>
+  <data name="ErrorUnknown" xml:space="preserve">
+    <value>Tuntematon virhe</value>
+  </data>
+  <data name="ErrorUsernameLength" xml:space="preserve">
+    <value>Käyttäjänimen pituus on 2–32 merkkiä</value>
+  </data>
+  <data name="ErrorUsernameHasAt" xml:space="preserve">
+    <value>Käyttäjänimi ei saa sisältää @-merkkiä</value>
+  </data>
+  <data name="ErrorPasswordTooShort" xml:space="preserve">
+    <value>Salasanan vähimmäispituus on 6 merkkiä</value>
+  </data>
+  <data name="ErrorInvalidEmail" xml:space="preserve">
+    <value>Virheellinen sähköpostiosoite</value>
+  </data>
+  <data name="ErrorEmailTaken" xml:space="preserve">
+    <value>Sähköposti on jo käytössä</value>
+  </data>
+  <data name="UseSellerApp" xml:space="preserve">
+    <value>Myyjille on erillinen Shopium Seller -sovellus</value>
+  </data>
+  <data name="LoginIdentifier" xml:space="preserve">
+    <value>Käyttäjänimi tai sähköposti</value>
+  </data>
 </root>
