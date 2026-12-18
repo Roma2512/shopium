@@ -430,12 +430,11 @@ def add_order(uid, address, product_id, quantity):
         order = Order(
             uid=uid,
             status="created",
-            total=total,
             address=address,
             product_id=product.id,  # Внимание: в forms.py product_id ссылается на sellers.id
             seller_id=product.seller_id,
             quantity=quantity,
-            price=price
+            price=total
         )
 
         session.add(order)
@@ -495,13 +494,15 @@ def get_orders(uid=None, status=None, limit=-1, offset=0):
         session.close()
 
 
-def search_order(prompt: str, status=None, seller_id=None, product_id=None, limit: int = -1, offset: int = 0):
+def search_order(prompt: str, user_id=None, status=None, seller_id=None, product_id=None, limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
         if not prompt or not prompt.strip():
             query = session.query(Order)
             if status is not None:
                 query = query.filter(Order.status == status)
+            if user_id is not None:
+                query = query.filter(Order.uid == user_id)
             if seller_id is not None:
                 query = query.filter(Order.seller_id == seller_id)
             if product_id is not None:

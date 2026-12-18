@@ -50,7 +50,7 @@
 
         const username = o.username || o.user_name || (o.user && o.user.username) || ('#' + (o.uid ?? '—'));
         const avatar = Shopium.avatarUrl(o.user_avatar || (o.user && o.user.avatar));
-        const total = Number(o.total || 0).toFixed(2);
+        const total = Number(o.price || 0).toFixed(2);
         const st = o.status || 'created';
 
         tr.innerHTML = `

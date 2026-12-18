@@ -41,5 +41,5 @@ class Authorization:
     def remove_tokens(self, user_id):
         for token in list(self.tokens):
             uid = self.tokens[token].get("user_id")
-            if uid or uid == user_id:
+            if uid and uid == user_id:
                 del self.tokens[token]

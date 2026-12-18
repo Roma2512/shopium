@@ -66,7 +66,7 @@
             || (order.uid ? 'Пользователь #' + order.uid : '—');
         const avatar = Shopium.avatarUrl(order.user_avatar || (order.user && order.user.avatar));
         const itemsSummary = renderItems(order);
-        const total = Number(order.total || 0).toFixed(2);
+        const total = Number(order.price || 0).toFixed(2);
 
         tr.innerHTML = `
             <td>

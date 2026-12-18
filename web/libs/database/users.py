@@ -33,8 +33,7 @@ def add_user(email, password, username, role="customer", avatar=None):
 
 def get_user(user_id):
     session = SESSION()
-    #try:
-    if True:
+    try:
         user = session.query(User).options(
             selectinload(User.cart).selectinload(Cart.items),
             selectinload(User.seller),
@@ -44,10 +43,10 @@ def get_user(user_id):
             return False
         session.expunge(user)
         return user
-    #except Exception:
-    #    return False
-    #finally:
-    #    session.close()
+    except Exception:
+        return False
+    finally:
+        session.close()
 
 
 def get_user_by_email(email):
@@ -458,24 +457,24 @@ def get_cart(uid):
         session.close()
 
 
-def add_cart_item(uid, product_id, quantity=1):
+def add_cart_item(user_id, product_id, quantity=1):
     session = SESSION()
     try:
-        product = session.query(CartItem).filter_by(id=product_id).first()  # <-- проверка товара
-        # если проверка товара нужна через Product — импортируйте Product из ..forms
-        cart = session.query(Cart).filter_by(uid=uid).first()
+        product = session.query(Product).filter_by(id=product_id).first()  # <-- проверка товара
+        if not product: return False
+        cart = session.query(Cart).filter_by(uid=user_id).first()
         if not cart:
-            cart = Cart(uid=uid)
+            cart = Cart(uid=user_id)
             session.add(cart)
             session.flush()
 
         item = session.query(CartItem).filter_by(
-            cart_id=cart.id, product_id=product_id
+            cart_id=cart.id, product_id=product.id
         ).first()
         if item:
             item.quantity += quantity
         else:
-            item = CartItem(cart_id=cart.id, product_id=product_id, quantity=quantity)
+            item = CartItem(cart_id=cart.id, product_id=product.id, quantity=quantity)
             session.add(item)
 
         session.commit()
