@@ -88,11 +88,6 @@
 }
 .seller-panel.active { display: block; }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(4px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 /* Товары — сетка и карточки берутся из общего style.css */
 .seller-page .products-grid { padding: 0; }
 

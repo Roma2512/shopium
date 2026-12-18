@@ -58,40 +58,20 @@ class ApiPages:
                         return jsonify({"ok": False})
                     pid = data.get("pid")
                     sid = data.get("sid")
-                    raw_reviews = get_reviews(
-                        product_id=pid,
-                        uid=data.get("uid"),
-                        seller_id=sid,
-                        limit=limit,
-                        offset=offset
-                    )
 
-                    review_user_ids = {r.uid for r in raw_reviews if r.uid is not None}
-                    review_product_ids = {r.product_id for r in raw_reviews if r.product_id is not None}
-                    review_users = {}
-                    review_products = {}
-                    if review_user_ids or review_product_ids:
-                        db_session = SESSION()
-                        try:
-                            if review_user_ids:
-                                for user_obj in db_session.query(User).filter(User.id.in_(review_user_ids)).all():
-                                    review_users[user_obj.id] = {
-                                        "username": user_obj.username,
-                                        "avatar": user_obj.avatar
-                                    }
-                            if review_product_ids:
-                                for product in db_session.query(Product).filter(Product.id.in_(review_product_ids)).all():
-                                    review_products[product.id] = product.title
-                        finally:
-                            db_session.close()
-
-                    for review in raw_reviews:
+                    for review in get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid, limit=limit, offset=offset):
                         item = self._to_json(review)
-                        user_info = review_users.get(review.uid) or {}
-                        item["username"] = user_info.get("username")
-                        item["avatar"] = user_info.get("avatar")
-                        item["product_title"] = review_products.get(review.product_id)
+                        item["product"] = self._to_json(get_product(review.product_id))
+                        user = get_user(review.uid)
+                        if user:
+                            item["user"] = {
+                                "username": user.username,
+                                "avatar": user.avatar
+                            }
+                        else:
+                            item["user"] = False
                         reviews.append(item)
+                    print(reviews)
                     return jsonify({"ok": True, "reviews": reviews})
 
                 case "sellers":
@@ -119,46 +99,18 @@ class ApiPages:
                     limit, offset = data.get("limit", 30),data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False})
-                    raw_orders = search_order(
-                        data.get("prompt", ""),
-                        data.get("status"),
-                        data.get("sid"),
-                        data.get("pid"),
-                        limit=limit,
-                        offset=offset
-                    )
 
-                    product_ids = {o.product_id for o in raw_orders if o.product_id is not None}
-                    user_ids = {o.uid for o in raw_orders if o.uid is not None}
-                    products_map = {}
-                    users_map = {}
-                    if product_ids or user_ids:
-                        db_session = SESSION()
-                        try:
-                            if product_ids:
-                                for product in db_session.query(Product).filter(Product.id.in_(product_ids)).all():
-                                    products_map[product.id] = product.title
-                            if user_ids:
-                                for user_obj in db_session.query(User).filter(User.id.in_(user_ids)).all():
-                                    users_map[user_obj.id] = {
-                                        "username": user_obj.username,
-                                        "avatar": user_obj.avatar
-                                    }
-                        finally:
-                            db_session.close()
-
-                    for order in raw_orders:
+                    for order in search_order(data.get("prompt", ""), data.get("status"), data.get("sid"), data.get("pid"), limit=limit, offset=offset):
                         item = self._to_json(order)
-                        product_title = products_map.get(order.product_id)
-                        user_info = users_map.get(order.uid) or {}
-                        item["username"] = user_info.get("username")
-                        item["user_avatar"] = user_info.get("avatar")
-                        item["product_title"] = product_title
-                        item["items"] = [{
-                            "product_id": order.product_id,
-                            "product_title": product_title,
-                            "quantity": order.quantity
-                        }]
+                        item["product"] = self._to_json(get_product(order.product_id))
+                        user = get_user(order.uid)
+                        if user:
+                            item["user"] = {
+                                "username": user.username,
+                                "avatar": user.avatar
+                            }
+                        else:
+                            item["user"] = False
                         orders.append(item)
 
                     return jsonify({"ok": True, "orders": orders})
@@ -251,9 +203,12 @@ class ApiPages:
                     if not user: return jsonify({"ok": False})
                     product = get_product(data.get("pid"))
                     if not product: return {"ok": False}
+
+                    if search_review("", product_id=product.id, user_id=user.id): return {"ok": False}
+
                     for order in get_orders(user.id, "delivered"):
-                        if order.product_id == data.get("pid"):
-                            return jsonify({"ok": add_review(product.id, product.seller_id, user.id, data.get("rating", 0), data.get("text", ""))})
+                        if order.product_id == product.id:
+                            return jsonify({"ok": bool(add_review(product.id, product.seller_id, user.id, data.get("rating", 0), data.get("text", "")))})
 
                     return jsonify({"ok": False})
 
