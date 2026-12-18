@@ -30,7 +30,6 @@ public class AppShell : Shell
             tabs.Items.Add(CreateTab("TabHome", "home.png", Resolve<HomePage>, "home"));
             tabs.Items.Add(CreateTab("TabCatalog", "catalog.png", Resolve<CatalogPage>, "catalog"));
             tabs.Items.Add(CreateTab("TabCart", "cart.png", Placeholder("TabCart"), "cart"));
-            tabs.Items.Add(CreateTab("TabFavorites", "favorites.png", Placeholder("TabFavorites")));
         }
         tabs.Items.Add(CreateTab("TabProfile", "profile.png", Resolve<ProfilePage>));
 

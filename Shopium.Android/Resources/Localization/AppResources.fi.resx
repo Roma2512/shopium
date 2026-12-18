@@ -1,77 +1,327 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
-  <data name="AppName" xml:space="preserve"><value>Shopium</value></data>
-  <data name="WelcomeText" xml:space="preserve"><value>Eri myyjien tuotteet yhdessä ostoskorissa</value></data>
-  <data name="Login" xml:space="preserve"><value>Kirjaudu</value></data>
-  <data name="RegisterCustomer" xml:space="preserve"><value>Rekisteröidy ostajaksi</value></data>
-  <data name="RegisterSeller" xml:space="preserve"><value>Rekisteröidy myyjäksi</value></data>
-  <data name="Register" xml:space="preserve"><value>Rekisteröidy</value></data>
-  <data name="Username" xml:space="preserve"><value>Käyttäjänimi</value></data>
-  <data name="Password" xml:space="preserve"><value>Salasana</value></data>
-  <data name="PasswordRepeat" xml:space="preserve"><value>Toista salasana</value></data>
-  <data name="ShowPassword" xml:space="preserve"><value>Näytä salasana</value></data>
-  <data name="HidePassword" xml:space="preserve"><value>Piilota salasana</value></data>
-  <data name="StoreName" xml:space="preserve"><value>Kaupan nimi</value></data>
-  <data name="StoreDescription" xml:space="preserve"><value>Kaupan kuvaus</value></data>
-  <data name="StoreAddress" xml:space="preserve"><value>Kaupan osoite</value></data>
-  <data name="Language" xml:space="preserve"><value>Kieli</value></data>
-  <data name="Logout" xml:space="preserve"><value>Kirjaudu ulos</value></data>
-  <data name="TabHome" xml:space="preserve"><value>Etusivu</value></data>
-  <data name="TabCatalog" xml:space="preserve"><value>Tuotteet</value></data>
-  <data name="TabCart" xml:space="preserve"><value>Ostoskori</value></data>
-  <data name="TabFavorites" xml:space="preserve"><value>Suosikit</value></data>
-  <data name="TabProfile" xml:space="preserve"><value>Profiili</value></data>
-  <data name="TabOverview" xml:space="preserve"><value>Yleiskuva</value></data>
-  <data name="TabProducts" xml:space="preserve"><value>Tuotteet</value></data>
-  <data name="TabOrders" xml:space="preserve"><value>Tilaukset</value></data>
-  <data name="TabStatistics" xml:space="preserve"><value>Tilastot</value></data>
-  <data name="ComingSoon" xml:space="preserve"><value>Osio tulee myöhemmin</value></data>
-  <data name="Loading" xml:space="preserve"><value>Ladataan</value></data>
-  <data name="Retry" xml:space="preserve"><value>Yritä uudelleen</value></data>
-  <data name="NothingFound" xml:space="preserve"><value>Mitään ei löytynyt</value></data>
-  <data name="SearchPlaceholder" xml:space="preserve"><value>Hae nimellä</value></data>
-  <data name="Filters" xml:space="preserve"><value>Hintasuodatin</value></data>
-  <data name="PriceFrom" xml:space="preserve"><value>Hinta alkaen, €</value></data>
-  <data name="PriceTo" xml:space="preserve"><value>Hinta enintään, €</value></data>
-  <data name="Apply" xml:space="preserve"><value>Käytä</value></data>
-  <data name="Reset" xml:space="preserve"><value>Tyhjennä</value></data>
-  <data name="Category" xml:space="preserve"><value>Kategoria</value></data>
-  <data name="AllCategories" xml:space="preserve"><value>Kaikki kategoriat</value></data>
-  <data name="Sorting" xml:space="preserve"><value>Järjestys</value></data>
-  <data name="SortDefault" xml:space="preserve"><value>Oletus</value></data>
-  <data name="SortPriceAscending" xml:space="preserve"><value>Halvimmat ensin</value></data>
-  <data name="SortPriceDescending" xml:space="preserve"><value>Kalleimmat ensin</value></data>
-  <data name="SortPopularity" xml:space="preserve"><value>Suosituimmat ensin</value></data>
-  <data name="Store" xml:space="preserve"><value>Kauppa</value></data>
-  <data name="Seller" xml:space="preserve"><value>Myyjä</value></data>
-  <data name="InStock" xml:space="preserve"><value>Varastossa</value></data>
-  <data name="StoreStatusPending" xml:space="preserve"><value>Kauppa odottaa ylläpitäjän hyväksyntää. Tuotteet eivät vielä näy ostajille.</value></data>
-  <data name="StoreStatusActive" xml:space="preserve"><value>Kauppa on aktiivinen</value></data>
-  <data name="StoreStatusBlocked" xml:space="preserve"><value>Kauppa on estetty. Ota yhteyttä ylläpitäjään.</value></data>
-  <data name="AdminUseWebsite" xml:space="preserve"><value>Ylläpito onnistuu vain verkkosivuston kautta.</value></data>
-  <data name="ErrorEmptyFields" xml:space="preserve"><value>Täytä kaikki kentät</value></data>
-  <data name="ErrorPasswordMismatch" xml:space="preserve"><value>Salasanat eivät täsmää</value></data>
-  <data name="ErrorInvalidCredentials" xml:space="preserve"><value>Väärä käyttäjänimi tai salasana</value></data>
-  <data name="ErrorUsernameTaken" xml:space="preserve"><value>Käyttäjänimi on jo varattu</value></data>
-  <data name="ErrorSessionExpired" xml:space="preserve"><value>Istunto on vanhentunut, kirjaudu uudelleen</value></data>
-  <data name="ErrorNotFound" xml:space="preserve"><value>Tietoja ei löytynyt</value></data>
-  <data name="ErrorNetwork" xml:space="preserve"><value>Palvelimeen ei saada yhteyttä</value></data>
-  <data name="ErrorPriceRange" xml:space="preserve"><value>Tarkista hinnat</value></data>
-  <data name="StatesDemo" xml:space="preserve"><value>Tilojen testaus</value></data>
-  <data name="ShowLoading" xml:space="preserve"><value>Näytä lataus</value></data>
-  <data name="ShowError" xml:space="preserve"><value>Näytä virhe</value></data>
-  <data name="ShowEmpty" xml:space="preserve"><value>Näytä tyhjä lista</value></data>
-  <data name="ProductTitle" xml:space="preserve"><value>Tuote</value></data>
-  <data name="Address" xml:space="preserve"><value>Osoite</value></data>
-  <data name="OpenStore" xml:space="preserve"><value>Avaa kauppa</value></data>
-  <data name="StoreProducts" xml:space="preserve"><value>Kaupan tuotteet</value></data>
-  <data name="Greeting" xml:space="preserve"><value>Hei, {0}!</value></data>
-  <data name="SectionCategories" xml:space="preserve"><value>Kategoriat</value></data>
-  <data name="SectionPopular" xml:space="preserve"><value>Suosituimmat</value></data>
-  <data name="SectionNew" xml:space="preserve"><value>Uutuudet</value></data>
-  <data name="SectionRecommended" xml:space="preserve"><value>Suosittelemme</value></data>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>Shopium</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Eri myyjien tuotteet yhdessä ostoskorissa</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Kirjaudu</value>
+  </data>
+  <data name="RegisterCustomer" xml:space="preserve">
+    <value>Rekisteröidy ostajaksi</value>
+  </data>
+  <data name="RegisterSeller" xml:space="preserve">
+    <value>Rekisteröidy myyjäksi</value>
+  </data>
+  <data name="Register" xml:space="preserve">
+    <value>Rekisteröidy</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Käyttäjänimi</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Salasana</value>
+  </data>
+  <data name="PasswordRepeat" xml:space="preserve">
+    <value>Toista salasana</value>
+  </data>
+  <data name="ShowPassword" xml:space="preserve">
+    <value>Näytä salasana</value>
+  </data>
+  <data name="HidePassword" xml:space="preserve">
+    <value>Piilota salasana</value>
+  </data>
+  <data name="StoreName" xml:space="preserve">
+    <value>Kaupan nimi</value>
+  </data>
+  <data name="StoreDescription" xml:space="preserve">
+    <value>Kaupan kuvaus</value>
+  </data>
+  <data name="StoreAddress" xml:space="preserve">
+    <value>Kaupan osoite</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Kieli</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Kirjaudu ulos</value>
+  </data>
+  <data name="TabHome" xml:space="preserve">
+    <value>Etusivu</value>
+  </data>
+  <data name="TabCatalog" xml:space="preserve">
+    <value>Tuotteet</value>
+  </data>
+  <data name="TabCart" xml:space="preserve">
+    <value>Ostoskori</value>
+  </data>
+  <data name="TabProfile" xml:space="preserve">
+    <value>Profiili</value>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Yleiskuva</value>
+  </data>
+  <data name="TabProducts" xml:space="preserve">
+    <value>Tuotteet</value>
+  </data>
+  <data name="TabOrders" xml:space="preserve">
+    <value>Tilaukset</value>
+  </data>
+  <data name="TabStatistics" xml:space="preserve">
+    <value>Tilastot</value>
+  </data>
+  <data name="ComingSoon" xml:space="preserve">
+    <value>Osio tulee myöhemmin</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Ladataan</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Yritä uudelleen</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Mitään ei löytynyt</value>
+  </data>
+  <data name="SearchPlaceholder" xml:space="preserve">
+    <value>Hae nimellä</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Hintasuodatin</value>
+  </data>
+  <data name="PriceFrom" xml:space="preserve">
+    <value>Hinta alkaen, €</value>
+  </data>
+  <data name="PriceTo" xml:space="preserve">
+    <value>Hinta enintään, €</value>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Käytä</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Tyhjennä</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Kategoria</value>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Kaikki kategoriat</value>
+  </data>
+  <data name="Sorting" xml:space="preserve">
+    <value>Järjestys</value>
+  </data>
+  <data name="SortDefault" xml:space="preserve">
+    <value>Oletus</value>
+  </data>
+  <data name="SortPriceAscending" xml:space="preserve">
+    <value>Halvimmat ensin</value>
+  </data>
+  <data name="SortPriceDescending" xml:space="preserve">
+    <value>Kalleimmat ensin</value>
+  </data>
+  <data name="SortPopularity" xml:space="preserve">
+    <value>Suosituimmat ensin</value>
+  </data>
+  <data name="Store" xml:space="preserve">
+    <value>Kauppa</value>
+  </data>
+  <data name="Seller" xml:space="preserve">
+    <value>Myyjä</value>
+  </data>
+  <data name="InStock" xml:space="preserve">
+    <value>Varastossa</value>
+  </data>
+  <data name="StoreStatusPending" xml:space="preserve">
+    <value>Kauppa odottaa ylläpitäjän hyväksyntää. Tuotteet eivät vielä näy ostajille.</value>
+  </data>
+  <data name="StoreStatusActive" xml:space="preserve">
+    <value>Kauppa on aktiivinen</value>
+  </data>
+  <data name="StoreStatusBlocked" xml:space="preserve">
+    <value>Kauppa on estetty. Ota yhteyttä ylläpitäjään.</value>
+  </data>
+  <data name="AdminUseWebsite" xml:space="preserve">
+    <value>Ylläpito onnistuu vain verkkosivuston kautta.</value>
+  </data>
+  <data name="ErrorEmptyFields" xml:space="preserve">
+    <value>Täytä kaikki kentät</value>
+  </data>
+  <data name="ErrorPasswordMismatch" xml:space="preserve">
+    <value>Salasanat eivät täsmää</value>
+  </data>
+  <data name="ErrorInvalidCredentials" xml:space="preserve">
+    <value>Väärä käyttäjänimi tai salasana</value>
+  </data>
+  <data name="ErrorUsernameTaken" xml:space="preserve">
+    <value>Käyttäjänimi on jo varattu</value>
+  </data>
+  <data name="ErrorSessionExpired" xml:space="preserve">
+    <value>Istunto on vanhentunut, kirjaudu uudelleen</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Tietoja ei löytynyt</value>
+  </data>
+  <data name="ErrorNetwork" xml:space="preserve">
+    <value>Palvelimeen ei saada yhteyttä</value>
+  </data>
+  <data name="ErrorPriceRange" xml:space="preserve">
+    <value>Tarkista hinnat</value>
+  </data>
+  <data name="StatesDemo" xml:space="preserve">
+    <value>Tilojen testaus</value>
+  </data>
+  <data name="ShowLoading" xml:space="preserve">
+    <value>Näytä lataus</value>
+  </data>
+  <data name="ShowError" xml:space="preserve">
+    <value>Näytä virhe</value>
+  </data>
+  <data name="ShowEmpty" xml:space="preserve">
+    <value>Näytä tyhjä lista</value>
+  </data>
+  <data name="ProductTitle" xml:space="preserve">
+    <value>Tuote</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Osoite</value>
+  </data>
+  <data name="OpenStore" xml:space="preserve">
+    <value>Avaa kauppa</value>
+  </data>
+  <data name="StoreProducts" xml:space="preserve">
+    <value>Kaupan tuotteet</value>
+  </data>
+  <data name="Greeting" xml:space="preserve">
+    <value>Hei, {0}!</value>
+  </data>
+  <data name="SectionCategories" xml:space="preserve">
+    <value>Kategoriat</value>
+  </data>
+  <data name="SectionPopular" xml:space="preserve">
+    <value>Suosituimmat</value>
+  </data>
+  <data name="SectionNew" xml:space="preserve">
+    <value>Uutuudet</value>
+  </data>
+  <data name="SectionRecommended" xml:space="preserve">
+    <value>Suosittelemme</value>
+  </data>
 </root>
