@@ -4,7 +4,6 @@ using Shopium.Services.Mock;
 using Shopium.ViewModels;
 using Shopium.Views.Auth;
 using Shopium.Views.Customer;
-using Shopium.Views.Seller;
 using Shopium.Views.Shared;
 using Microsoft.Extensions.Logging;
 
@@ -45,7 +44,6 @@ public static class MauiProgram
 
         return services
             .AddSingleton<MockDatabase>()
-            .AddSingleton<IAuthService, MockAuthService>()
             .AddSingleton<IProductService, MockProductService>()
             .AddSingleton<ICategoryService, MockCategoryService>()
             .AddSingleton<IStoreService, MockStoreService>();
@@ -53,19 +51,16 @@ public static class MauiProgram
 
     private static IServiceCollection AddAppServices(this IServiceCollection services) => services
         .AddSingleton(SecureStorage.Default)
-        .AddSingleton<SessionService>()
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
         .AddTransient<WelcomePage>().AddTransient<WelcomeViewModel>()
         .AddTransient<LoginPage>().AddTransient<LoginViewModel>()
         .AddTransient<CustomerRegisterPage>().AddTransient<CustomerRegisterViewModel>()
-        .AddTransient<SellerRegisterPage>().AddTransient<SellerRegisterViewModel>()
         .AddTransient<HomePage>().AddTransient<HomeViewModel>()
         .AddTransient<CatalogPage>().AddTransient<CatalogViewModel>()
         .AddTransient<CategoryPage>().AddTransient<CategoryViewModel>()
         .AddTransient<ProductDetailsPage>().AddTransient<ProductDetailsViewModel>()
         .AddTransient<ProfilePage>().AddTransient<ProfileViewModel>()
-        .AddTransient<SellerDashboardPage>().AddTransient<SellerDashboardViewModel>()
         .AddTransient<StatesDemoPage>();
 }

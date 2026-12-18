@@ -14,8 +14,6 @@
             <Button Text="{loc:Translate Login}" Command="{Binding LoginCommand}" />
             <Button Text="{loc:Translate RegisterCustomer}" Command="{Binding RegisterCustomerCommand}"
                     Style="{StaticResource SecondaryButton}" />
-            <Button Text="{loc:Translate RegisterSeller}" Command="{Binding RegisterSellerCommand}"
-                    Style="{StaticResource SecondaryButton}" />
             <c:LanguagePicker Margin="0,24,0,0" />
             <Button Text="{loc:Translate StatesDemo}" Command="{Binding ShowStatesCommand}"
                     Style="{StaticResource SecondaryButton}" IsVisible="{Binding IsDebug}" />

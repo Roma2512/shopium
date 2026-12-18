@@ -20,8 +20,5 @@ public partial class WelcomeViewModel(INavigator navigator) : BaseViewModel
     private Task RegisterCustomerAsync() => navigator.PushAsync<CustomerRegisterPage>();
 
     [RelayCommand]
-    private Task RegisterSellerAsync() => navigator.PushAsync<SellerRegisterPage>();
-
-    [RelayCommand]
     private Task ShowStatesAsync() => navigator.PushAsync<StatesDemoPage>();
 }

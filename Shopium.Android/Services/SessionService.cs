@@ -1,4 +1,4 @@
-using Shopium.Models;
+﻿using Shopium.Models;
 
 namespace Shopium.Services;
 
@@ -14,9 +14,6 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
     public async Task<User> RegisterCustomerAsync(string username, string password) =>
         await StartAsync(await auth.RegisterCustomerAsync(username, password));
 
-    public async Task<User> RegisterSellerAsync(SellerRegistration registration) =>
-        await StartAsync(await auth.RegisterSellerAsync(registration));
-
     public async Task<User?> RestoreAsync()
     {
         string? token;
@@ -26,7 +23,6 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
         }
         catch (Exception)
         {
-            // SecureStorage бросает исключение, если ключ шифрования Android сменился
             storage.RemoveAll();
             return null;
         }
@@ -54,7 +50,6 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
 
     private async Task<User> StartAsync(AuthResponse response)
     {
-        // администратор работает только через сайт, его сессию не сохраняем
         if (response.User.Role != UserRole.Admin)
         {
             await storage.SetAsync(TokenKey, response.Token);

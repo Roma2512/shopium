@@ -8,8 +8,7 @@ public class Navigator(IServiceProvider services) : INavigator
     public void ShowAuth() =>
         SetRoot(new NavigationPage(services.GetRequiredService<WelcomePage>()));
 
-    public void ShowMain(User user) => SetRoot(new AppShell(services, user.Role));
-
+    public void ShowMain(User user) => SetRoot(new AppShell(services));
     public Task PushAsync<TPage>() where TPage : Page =>
         CurrentWindow.Page!.Navigation.PushAsync(services.GetRequiredService<TPage>());
 
