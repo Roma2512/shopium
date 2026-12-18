@@ -17,7 +17,7 @@
 
             {% block menu %}{% endblock %}
 
-            <div class="actions">
+            <div class="actions" >
                 {% if not user %}
                     <a href="/auth/login" class="login">Войти</a>
                 {% else %}
@@ -29,6 +29,8 @@
         </header>
         {% endif %}
         <script src="/static/scripts/common.js"></script>
-		{% block body %}{% endblock %}
+        <main class="container">
+		    {% block body %}{% endblock %}
+        </main>
 	</body>
 </html>
