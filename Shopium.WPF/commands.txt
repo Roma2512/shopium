@@ -1,0 +1,7 @@
+Commands:
+	NavProducts_Checked 			-> RunChecked.NavProducts
+	NavStub_Cheched (order) 		-> RunChecked.NavStub.Order
+	NavStub_Cheched (users) 		-> RunChecked.NavStub.Users
+	NavStub_Cheched (отзывы) 		-> RunChecked.NavStub.Reviews
+	NavStub_Cheched (продавцы) 		-> RunChecked.NavStub.Sellers
+	NavStub_Cheched (categories)	-> RunChecked.NavStub.Categories
