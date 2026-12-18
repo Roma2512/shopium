@@ -20,7 +20,7 @@
 		<NeutralLanguage>ru</NeutralLanguage>
 
 		<ApplicationTitle>Shopium</ApplicationTitle>
-		<ApplicationId>com.shopium.android</ApplicationId>
+		<ApplicationId>com.shopium.customer</ApplicationId>
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
@@ -52,6 +52,10 @@
 
 	<ItemGroup>
 		<Folder Include="Converters\" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Shopium.Shared\Shopium.Shared.csproj" />
 	</ItemGroup>
 
 </Project>
