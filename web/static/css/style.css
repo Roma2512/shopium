@@ -7,12 +7,20 @@
     --radius-lg: 14px;
     --radius-xl: 16px;
     --transition: .15s ease;
+    --page-width: 1440px;
 }
 
 *,
 *::before,
 *::after {
     box-sizing: border-box;
+}
+
+.container {
+    width: 100%;
+    max-width: var(--page-width);
+    margin: 0 auto;         /* центрирование */
+    padding: 0 20px;        /* воздух по краям на мобильных */
 }
 
 body {
