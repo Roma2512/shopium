@@ -12,7 +12,7 @@
 
 .admin-content {
     flex: 1;
-    min-width: 0;
+    width: 100%;
 }
 
 .admin-header {
@@ -161,6 +161,7 @@
     color: var(--primary);
 }
 .order-user {
+    width: 120px;
     font-size: 12px;
     color: var(--global-dark);
     margin-top: 2px;
@@ -169,7 +170,7 @@
     color: var(--global-dark);
 }
 .order-total {
-    font-weight: 700;
+    font-weight: 1100;
     color: var(--primary);
     white-space: nowrap;
 }
