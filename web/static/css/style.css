@@ -264,6 +264,7 @@ textarea {
     padding: 6px 12px;
     border-radius: var(--radius-sm);
     font-size: 12px;
+    width: 150px;
 }
 .btn-block { width: 100%; }
 
