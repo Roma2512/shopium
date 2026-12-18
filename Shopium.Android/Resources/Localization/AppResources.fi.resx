@@ -306,9 +306,6 @@
   <data name="OpenStore" xml:space="preserve">
     <value>Avaa kauppa</value>
   </data>
-  <data name="StoreProducts" xml:space="preserve">
-    <value>Kaupan tuotteet</value>
-  </data>
   <data name="Greeting" xml:space="preserve">
     <value>Hei, {0}!</value>
   </data>

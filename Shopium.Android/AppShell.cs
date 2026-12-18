@@ -15,7 +15,6 @@ public class AppShell : Shell
         _services = services;
         Routing.RegisterRoute(nameof(CategoryPage), typeof(CategoryPage));
         Routing.RegisterRoute(nameof(ProductDetailsPage), typeof(ProductDetailsPage));
-        Routing.RegisterRoute(nameof(StorePage), typeof(StorePage));
 
         var tabs = new TabBar();
         if (role == UserRole.Seller)

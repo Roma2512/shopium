@@ -16,7 +16,5 @@ public class Order
     public int CustomerId { get; set; }
     public DateTime CreatedAt { get; set; }
     public OrderStatus Status { get; set; }
-    public List<SellerOrder> Parts { get; set; } = [];
-    public Payment? Payment { get; set; }
     public decimal Total { get; set; }
 }

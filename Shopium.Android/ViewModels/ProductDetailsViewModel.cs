@@ -34,8 +34,4 @@ public partial class ProductDetailsViewModel(
         var all = await categories.GetCategoriesAsync();
         CategoryName = all.FirstOrDefault(c => c.Id == Product.CategoryId)?.Name ?? "";
     });
-
-    [RelayCommand]
-    private Task OpenStoreAsync() =>
-        navigator.GoToAsync(nameof(StorePage), new Dictionary<string, object> { ["storeId"] = Product!.StoreId });
 }

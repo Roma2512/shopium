@@ -65,7 +65,6 @@ public static class MauiProgram
         .AddTransient<CatalogPage>().AddTransient<CatalogViewModel>()
         .AddTransient<CategoryPage>().AddTransient<CategoryViewModel>()
         .AddTransient<ProductDetailsPage>().AddTransient<ProductDetailsViewModel>()
-        .AddTransient<StorePage>().AddTransient<StoreViewModel>()
         .AddTransient<ProfilePage>().AddTransient<ProfileViewModel>()
         .AddTransient<SellerDashboardPage>().AddTransient<SellerDashboardViewModel>()
         .AddTransient<StatesDemoPage>();

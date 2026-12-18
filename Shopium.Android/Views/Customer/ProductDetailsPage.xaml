@@ -28,7 +28,6 @@
                         <Label Grid.Row="4" Grid.Column="1" Text="{Binding Product.Stock}" />
                     </Grid>
                 </Border>
-                <Button Text="{loc:Translate OpenStore}" Command="{Binding OpenStoreCommand}" />
             </VerticalStackLayout>
         </ScrollView>
         <c:LoadingView IsVisible="{Binding IsBusy}" />
