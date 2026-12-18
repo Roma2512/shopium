@@ -49,9 +49,7 @@ textarea {
     white-space: nowrap;
 }
 
-/* =========================================
-   ВЕРХНЯЯ ПАНЕЛЬ (НАВИГАЦИЯ)
-   ========================================= */
+/* ВЕРХНЯЯ ПАНЕЛЬ (НАВИГАЦИЯ) */
 .navbar {
     position: sticky;
     top: 0;
@@ -63,6 +61,12 @@ textarea {
     background: var(--global);
     border-bottom: 1px solid var(--border-soft);
     box-shadow: var(--shadow-sm);
+}
+.navbar-inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
 
 .logo {

@@ -11,20 +11,22 @@
 	<body>
         {% if not menu %}
         <header class="navbar">
-            <a class="logo" href="/">
-                <img src="/static/images/icon.png" alt="Logo">
-            </a>
+            <div class="navbar-inner container">
+                <a class="logo" href="/">
+                    <img src="/static/images/icon.png" alt="Logo">
+                </a>
 
-            {% block menu %}{% endblock %}
+                {% block menu %}{% endblock %}
 
-            <div class="actions" >
-                {% if not user %}
-                    <a href="/auth/login" class="login">Войти</a>
-                {% else %}
-                    <a class="avatar" href="/profile" title="Профиль">
-                        <img src="/avatar/{{ user.avatar or 'default' }}" alt="Профиль">
-                    </a>
-                {% endif %}
+                <div class="actions" >
+                    {% if not user %}
+                        <a href="/auth/login" class="login">Войти</a>
+                    {% else %}
+                        <a class="avatar" href="/profile" title="Профиль">
+                            <img src="/avatar/{{ user.avatar or 'default' }}" alt="Профиль">
+                        </a>
+                    {% endif %}
+                </div>
             </div>
         </header>
         {% endif %}
