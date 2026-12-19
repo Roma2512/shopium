@@ -1,4 +1,5 @@
 ﻿using Shopium.Services;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 
@@ -37,7 +38,8 @@ public class ApiClient
         {
             throw new ServiceException(ServiceError.Server);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
+        catch (Exception ex) when (ex is HttpRequestException or WebException or IOException
+                              or TaskCanceledException or JsonException)
         {
             throw new ServiceException(ServiceError.Network);
         }

@@ -40,13 +40,14 @@
                HorizontalOptions="Center" VerticalOptions="Center" />
 
         <Border Grid.Row="1" Style="{StaticResource Card}" Margin="16,0,16,16">
-            <Grid ColumnDefinitions="*,Auto">
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="8">
                 <Label Text="{loc:Translate Total}" Style="{StaticResource Secondary}" VerticalOptions="Center" />
                 <Label Grid.Column="1" Text="{Binding Total, StringFormat='{0:N2} ₽'}"
-                       Style="{StaticResource Subtitle}" />
+               Style="{StaticResource Subtitle}" />
+                <Button Grid.Row="1" Grid.ColumnSpan="2" Text="{loc:Translate Checkout}"
+                Command="{Binding CheckoutCommand}" IsEnabled="{Binding CanCheckout}" />
             </Grid>
         </Border>
-
         <c:LoadingView Grid.RowSpan="2" IsVisible="{Binding IsBusy}" />
         <c:ErrorView Grid.RowSpan="2" IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
                      RetryCommand="{Binding LoadCommand}" />

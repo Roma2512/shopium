@@ -42,6 +42,7 @@ public static class MauiProgram
             throw new InvalidOperationException("Сервисы для Flask появятся на этапе С2–С3, пока запускайте Debug.");
 
         return services
+
             .AddSingleton<ICartService, ApiCartService>()
             .AddSingleton<ICategoryService, ApiCategoryService>()
             .AddSingleton<IProductService, ApiProductService>()
@@ -55,6 +56,9 @@ public static class MauiProgram
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
+        .AddSingleton<ICartService, ApiCartService>()
+        .AddSingleton<IOrderService, ApiOrderService>()
+        .AddTransient<CheckoutPage>().AddTransient<CheckoutViewModel>()
         .AddTransient<CartPage>().AddTransient<CartViewModel>()
         .AddTransient<WelcomePage>().AddTransient<WelcomeViewModel>()
         .AddTransient<LoginPage>().AddTransient<LoginViewModel>()

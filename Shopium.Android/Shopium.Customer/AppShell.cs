@@ -14,6 +14,7 @@ public class AppShell : Shell
         _services = services;
         Routing.RegisterRoute(nameof(CategoryPage), typeof(CategoryPage));
         Routing.RegisterRoute(nameof(ProductDetailsPage), typeof(ProductDetailsPage));
+        Routing.RegisterRoute(nameof(CheckoutPage), typeof(CheckoutPage));
 
         var tabs = new TabBar();
         tabs.Items.Add(CreateTab("TabHome", "home.png", Resolve<HomePage>, "home"));
