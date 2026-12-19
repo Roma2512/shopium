@@ -345,4 +345,34 @@
   <data name="OutOfStock" xml:space="preserve">
     <value>Нет в наличии</value>
   </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>В корзину</value>
+  </data>
+  <data name="AddedToCart" xml:space="preserve">
+    <value>Добавлено в корзину</value>
+  </data>
+  <data name="CartEmpty" xml:space="preserve">
+    <value>Корзина пуста</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Итого</value>
+  </data>
+  <data name="RemoveFromCart" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Checkout" xml:space="preserve">
+    <value>Оформить заказ</value>
+  </data>
+  <data name="DeliveryAddress" xml:space="preserve">
+    <value>Адрес доставки</value>
+  </data>
+  <data name="ErrorAddressEmpty" xml:space="preserve">
+    <value>Укажите адрес доставки</value>
+  </data>
+  <data name="ErrorNotEnoughStock" xml:space="preserve">
+    <value>Не хватает остатка у товаров:</value>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>Заказ оформлен</value>
+  </data>
 </root>

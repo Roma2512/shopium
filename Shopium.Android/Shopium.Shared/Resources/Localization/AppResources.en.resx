@@ -345,4 +345,34 @@
   <data name="OutOfStock" xml:space="preserve">
     <value>Out of stock</value>
   </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>Add to cart</value>
+  </data>
+  <data name="AddedToCart" xml:space="preserve">
+    <value>Added to cart</value>
+  </data>
+  <data name="CartEmpty" xml:space="preserve">
+    <value>Your cart is empty</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="RemoveFromCart" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Checkout" xml:space="preserve">
+    <value>Place order</value>
+  </data>
+  <data name="DeliveryAddress" xml:space="preserve">
+    <value>Delivery address</value>
+  </data>
+  <data name="ErrorAddressEmpty" xml:space="preserve">
+    <value>Enter a delivery address</value>
+  </data>
+  <data name="ErrorNotEnoughStock" xml:space="preserve">
+    <value>Not enough stock for:</value>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>Order placed</value>
+  </data>
 </root>

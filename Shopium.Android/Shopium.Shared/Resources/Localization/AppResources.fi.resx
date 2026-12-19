@@ -345,4 +345,34 @@
   <data name="OutOfStock" xml:space="preserve">
     <value>Ei varastossa</value>
   </data>
+  <data name="AddToCart" xml:space="preserve">
+    <value>Lisää ostoskoriin</value>
+  </data>
+  <data name="AddedToCart" xml:space="preserve">
+    <value>Lisätty ostoskoriin</value>
+  </data>
+  <data name="CartEmpty" xml:space="preserve">
+    <value>Ostoskori on tyhjä</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Yhteensä</value>
+  </data>
+  <data name="RemoveFromCart" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="Checkout" xml:space="preserve">
+    <value>Tee tilaus</value>
+  </data>
+  <data name="DeliveryAddress" xml:space="preserve">
+    <value>Toimitusosoite</value>
+  </data>
+  <data name="ErrorAddressEmpty" xml:space="preserve">
+    <value>Anna toimitusosoite</value>
+  </data>
+  <data name="ErrorNotEnoughStock" xml:space="preserve">
+    <value>Seuraavia tuotteita ei ole tarpeeksi:</value>
+  </data>
+  <data name="OrderPlaced" xml:space="preserve">
+    <value>Tilaus tehty</value>
+  </data>
 </root>

@@ -42,6 +42,7 @@ public static class MauiProgram
             throw new InvalidOperationException("Сервисы для Flask появятся на этапе С2–С3, пока запускайте Debug.");
 
         return services
+            .AddSingleton<ICartService, ApiCartService>()
             .AddSingleton<ICategoryService, ApiCategoryService>()
             .AddSingleton<IProductService, ApiProductService>()
             .AddSingleton<ApiClient>()
