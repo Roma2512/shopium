@@ -5,14 +5,54 @@ namespace Shopium.Services;
 
 public class ApiProductService(ApiClient api) : IProductService
 {
+    private const int ServerLimit = 100;
+
     private Dictionary<int, string>? _stores;
     private DateTime _storesLoadedAt;
 
     public async Task<PagedResult<Product>> GetProductsAsync(ProductQuery query, CancellationToken cancellationToken = default)
     {
         var stores = await GetStoresAsync();
-        var page = await FetchAsync(query, stores, query.PageSize + 1, (query.Page - 1) * query.PageSize);
+        var needsLocalWork = query.MinPrice is not null || query.MaxPrice is not null || query.Sort != ProductSort.Default;
+
+        var page = needsLocalWork
+            ? await LoadLocallyAsync(query, stores)
+            : await FetchAsync(query, stores, query.PageSize + 1, (query.Page - 1) * query.PageSize);
+
         return new PagedResult<Product>(page.Take(query.PageSize).ToList(), page.Count > query.PageSize);
+    }
+
+    public async Task<Product?> GetAsync(int id)
+    {
+        var stores = await GetStoresAsync();
+        var found = await FetchAsync(new ProductQuery { Search = $"#{id}" }, stores, 1, 0);
+        return found.FirstOrDefault();
+    }
+
+    private async Task<List<Product>> LoadLocallyAsync(ProductQuery query, Dictionary<int, string> stores)
+    {
+        var all = new List<Product>();
+        for (var offset = 0; ; offset += ServerLimit)
+        {
+            var batch = await FetchAsync(query, stores, ServerLimit, offset);
+            all.AddRange(batch);
+            if (batch.Count < ServerLimit)
+                break;
+        }
+
+        var filtered = all.Where(p =>
+            (query.MinPrice is null || p.Price >= query.MinPrice) &&
+            (query.MaxPrice is null || p.Price <= query.MaxPrice));
+
+        IEnumerable<Product> sorted = query.Sort switch
+        {
+            ProductSort.PriceAscending => filtered.OrderBy(p => p.Price),
+            ProductSort.PriceDescending => filtered.OrderByDescending(p => p.Price),
+            ProductSort.Newest => filtered.OrderByDescending(p => p.Id),
+            _ => filtered
+        };
+
+        return sorted.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize + 1).ToList();
     }
 
     private async Task<List<Product>> FetchAsync(ProductQuery query, Dictionary<int, string> stores, int limit, int offset)
@@ -39,9 +79,9 @@ public class ApiProductService(ApiClient api) : IProductService
             return _stores;
 
         var stores = new Dictionary<int, string>();
-        for (var offset = 0; ; offset += 100)
+        for (var offset = 0; ; offset += ServerLimit)
         {
-            var response = await api.PostAsync("sellers", new { status = "active", limit = 100, offset });
+            var response = await api.PostAsync("sellers", new { status = "active", limit = ServerLimit, offset });
             if (!response.IsOk())
                 throw new ServiceException(ServiceError.Server);
 
@@ -49,7 +89,7 @@ public class ApiProductService(ApiClient api) : IProductService
             foreach (var seller in sellers.EnumerateArray())
                 stores[seller.GetProperty("id").GetInt32()] = seller.GetProperty("store_name").GetString() ?? "";
 
-            if (sellers.GetArrayLength() < 100)
+            if (sellers.GetArrayLength() < ServerLimit)
                 break;
         }
 

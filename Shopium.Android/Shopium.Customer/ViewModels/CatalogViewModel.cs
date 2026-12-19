@@ -175,7 +175,6 @@ public partial class CatalogViewModel : BaseViewModel, IQueryAttributable
             new(ProductSort.Default, text["SortDefault"]),
             new(ProductSort.PriceAscending, text["SortPriceAscending"]),
             new(ProductSort.PriceDescending, text["SortPriceDescending"]),
-            new(ProductSort.Popularity, text["SortPopularity"])
         ];
         SelectedSort = SortOptions.First(o => o.Sort == _sort);
     }
