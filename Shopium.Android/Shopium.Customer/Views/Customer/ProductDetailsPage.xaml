@@ -11,7 +11,7 @@
         <ScrollView>
             <VerticalStackLayout Padding="16" Spacing="12">
                 <Label Text="{Binding Product.Name}" Style="{StaticResource Title}" />
-                <Label Text="{Binding Product.Price, StringFormat='{0:N2} €'}" Style="{StaticResource Subtitle}" />
+                <Label Text="{Binding Product.Price, StringFormat='{0:N2} ₽'}" Style="{StaticResource Subtitle}" />
                 <Label Text="{Binding Product.Description}" />
                 <Border Style="{StaticResource Card}">
                     <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">

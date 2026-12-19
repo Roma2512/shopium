@@ -208,10 +208,10 @@
     <value>Фильтр по цене</value>
   </data>
   <data name="PriceFrom" xml:space="preserve">
-    <value>Цена от, €</value>
+    <value>Цена от, ₽</value>
   </data>
   <data name="PriceTo" xml:space="preserve">
-    <value>Цена до, €</value>
+    <value>Цена до, ₽</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>Применить</value>

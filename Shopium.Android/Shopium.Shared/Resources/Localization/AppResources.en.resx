@@ -208,10 +208,10 @@
     <value>Price filter</value>
   </data>
   <data name="PriceFrom" xml:space="preserve">
-    <value>Price from, €</value>
+    <value>Price from, ₽</value>
   </data>
   <data name="PriceTo" xml:space="preserve">
-    <value>Price to, €</value>
+    <value>Price to, ₽</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>Apply</value>

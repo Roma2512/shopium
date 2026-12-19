@@ -12,7 +12,7 @@
             <Label Text="{Binding Name}" Style="{StaticResource Subtitle}" />
             <Label Text="{Binding Description}" Style="{StaticResource Secondary}"
                    MaxLines="2" LineBreakMode="TailTruncation" />
-            <Label Text="{Binding Price, StringFormat='{0:N2} €'}" Style="{StaticResource Subtitle}" />
+            <Label Text="{Binding Price, StringFormat='{0:N2} ₽'}" Style="{StaticResource Subtitle}" />
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="2">
                 <Label Text="{loc:Translate Store}" Style="{StaticResource Secondary}" />
                 <Label Grid.Column="1" Text="{Binding StoreName}" />

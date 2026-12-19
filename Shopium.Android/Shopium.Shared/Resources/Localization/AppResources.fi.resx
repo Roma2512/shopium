@@ -208,10 +208,10 @@
     <value>Hintasuodatin</value>
   </data>
   <data name="PriceFrom" xml:space="preserve">
-    <value>Hinta alkaen, €</value>
+    <value>Hinta alkaen, ₽</value>
   </data>
   <data name="PriceTo" xml:space="preserve">
-    <value>Hinta enintään, €</value>
+    <value>Hinta enintään, ₽</value>
   </data>
   <data name="Apply" xml:space="preserve">
     <value>Käytä</value>
