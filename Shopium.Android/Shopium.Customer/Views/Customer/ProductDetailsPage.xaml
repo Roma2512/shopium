@@ -24,6 +24,7 @@
                     </Grid>
                 </Border>
                 <Label Text="{loc:Translate OutOfStock}" Style="{StaticResource ErrorText}" IsVisible="{Binding IsOutOfStock}" />
+                <Button Text="{loc:Translate AddToCart}" Command="{Binding AddToCartCommand}" IsEnabled="{Binding InStock}" />
             </VerticalStackLayout>
         </ScrollView>
         <c:LoadingView IsVisible="{Binding IsBusy}" />

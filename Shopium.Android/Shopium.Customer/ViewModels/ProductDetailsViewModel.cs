@@ -2,10 +2,11 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shopium.Models;
 using Shopium.Services;
+using CommunityToolkit.Maui.Alerts;
 
 namespace Shopium.ViewModels;
 
-public partial class ProductDetailsViewModel(IProductService products, ICategoryService categories)
+public partial class ProductDetailsViewModel(IProductService products, ICategoryService categories, ICartService cart)
     : BaseViewModel, IQueryAttributable
 {
     [ObservableProperty]
@@ -35,4 +36,11 @@ public partial class ProductDetailsViewModel(IProductService products, ICategory
         var all = await categories.GetCategoriesAsync();
         CategoryName = all.FirstOrDefault(c => c.Id == fresh.CategoryId)?.Name ?? "—";
     });
+    [RelayCommand]
+    private Task AddToCartAsync() => RunAsync(async () =>
+    {
+        await cart.AddAsync(Product!.Id);
+        await Toast.Make(LocalizationService.Instance["AddedToCart"]).Show();
+    });
+
 }
