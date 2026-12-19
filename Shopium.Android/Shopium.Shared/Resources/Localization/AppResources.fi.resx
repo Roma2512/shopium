@@ -237,9 +237,6 @@
   <data name="SortPriceDescending" xml:space="preserve">
     <value>Kalleimmat ensin</value>
   </data>
-  <data name="SortPopularity" xml:space="preserve">
-    <value>Suosituimmat ensin</value>
-  </data>
   <data name="Store" xml:space="preserve">
     <value>Kauppa</value>
   </data>
@@ -312,14 +309,8 @@
   <data name="SectionCategories" xml:space="preserve">
     <value>Kategoriat</value>
   </data>
-  <data name="SectionPopular" xml:space="preserve">
-    <value>Suosituimmat</value>
-  </data>
   <data name="SectionNew" xml:space="preserve">
     <value>Uutuudet</value>
-  </data>
-  <data name="SectionRecommended" xml:space="preserve">
-    <value>Suosittelemme</value>
   </data>
   <data name="Email" xml:space="preserve">
     <value>Sähköposti</value>

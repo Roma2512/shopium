@@ -237,9 +237,6 @@
   <data name="SortPriceDescending" xml:space="preserve">
     <value>Price: high to low</value>
   </data>
-  <data name="SortPopularity" xml:space="preserve">
-    <value>Most popular</value>
-  </data>
   <data name="Store" xml:space="preserve">
     <value>Store</value>
   </data>
@@ -312,14 +309,8 @@
   <data name="SectionCategories" xml:space="preserve">
     <value>Categories</value>
   </data>
-  <data name="SectionPopular" xml:space="preserve">
-    <value>Popular</value>
-  </data>
   <data name="SectionNew" xml:space="preserve">
     <value>New arrivals</value>
-  </data>
-  <data name="SectionRecommended" xml:space="preserve">
-    <value>Recommended</value>
   </data>
   <data name="Email" xml:space="preserve">
     <value>Email</value>
@@ -350,5 +341,8 @@
   </data>
   <data name="LoginIdentifier" xml:space="preserve">
     <value>Username or email</value>
+  </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Out of stock</value>
   </data>
 </root>

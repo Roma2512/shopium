@@ -105,13 +105,11 @@ public class ApiProductService(ApiClient api) : IProductService
             Id = json.GetProperty("id").GetInt32(),
             StoreId = storeId,
             StoreName = stores.GetValueOrDefault(storeId, ""),
-            CategoryId = json.GetProperty("category_id") is { ValueKind: JsonValueKind.Number } category
-                ? category.GetInt32()
-                : 0,
+            CategoryId = json.GetCount("category_id"),
             Name = json.GetProperty("title").GetString() ?? "",
             Description = json.GetProperty("description").GetString() ?? "",
-            Price = json.GetProperty("price").GetDecimal(),
-            Stock = json.GetProperty("stock").GetInt32()
+            Price = json.GetMoney("price"),
+            Stock = json.GetCount("stock")
         };
     }
 }

@@ -14,5 +14,6 @@ public partial class HomePage : ContentPage
     {
         base.OnAppearing();
         _ = ((HomeViewModel)BindingContext).EnsureLoadedAsync();
+        ((HomeViewModel)BindingContext).RefreshGreeting();
     }
 }

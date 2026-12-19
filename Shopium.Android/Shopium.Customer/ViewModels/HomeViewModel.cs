@@ -60,15 +60,11 @@ public partial class HomeViewModel(
     [RelayCommand]
     private Task LoadAsync() => RunAsync(async () =>
     {
-        var popular = products.GetProductsAsync(new ProductQuery { Sort = ProductSort.Popularity, PageSize = SectionSize });
         var newest = products.GetProductsAsync(new ProductQuery { Sort = ProductSort.Newest, PageSize = SectionSize });
-        var recommended = products.GetProductsAsync(new ProductQuery { OnlyFeatured = true, PageSize = SectionSize });
         var allCategories = categoryService.GetCategoriesAsync();
-        await Task.WhenAll(popular, newest, recommended, allCategories);
+        await Task.WhenAll(newest, allCategories);
 
-        Fill(Popular, (await popular).Items);
         Fill(Newest, (await newest).Items);
-        Fill(Recommended, (await recommended).Items);
         Fill(Categories, await allCategories);
         _isLoaded = true;
     });
@@ -95,4 +91,5 @@ public partial class HomeViewModel(
         foreach (var item in source)
             target.Add(item);
     }
+    public void RefreshGreeting() => OnPropertyChanged(nameof(Greeting));
 }

@@ -237,9 +237,6 @@
   <data name="SortPriceDescending" xml:space="preserve">
     <value>Сначала дорогие</value>
   </data>
-  <data name="SortPopularity" xml:space="preserve">
-    <value>По популярности</value>
-  </data>
   <data name="Store" xml:space="preserve">
     <value>Магазин</value>
   </data>
@@ -312,14 +309,8 @@
   <data name="SectionCategories" xml:space="preserve">
     <value>Категории</value>
   </data>
-  <data name="SectionPopular" xml:space="preserve">
-    <value>Популярные</value>
-  </data>
   <data name="SectionNew" xml:space="preserve">
     <value>Новинки</value>
-  </data>
-  <data name="SectionRecommended" xml:space="preserve">
-    <value>Рекомендуем</value>
   </data>
   <data name="Email" xml:space="preserve">
     <value>Email</value>

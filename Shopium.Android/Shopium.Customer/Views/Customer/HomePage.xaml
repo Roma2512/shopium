@@ -33,28 +33,8 @@
                     </CollectionView.ItemTemplate>
                 </CollectionView>
 
-                <Label Text="{loc:Translate SectionPopular}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
-                <CollectionView ItemsSource="{Binding Popular}" HeightRequest="250" ItemsLayout="HorizontalList"
-                                SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="m:Product">
-                            <c:ProductCard WidthRequest="270" Margin="0,0,12,0" />
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-
                 <Label Text="{loc:Translate SectionNew}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
                 <CollectionView ItemsSource="{Binding Newest}" HeightRequest="250" ItemsLayout="HorizontalList"
-                                SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
-                    <CollectionView.ItemTemplate>
-                        <DataTemplate x:DataType="m:Product">
-                            <c:ProductCard WidthRequest="270" Margin="0,0,12,0" />
-                        </DataTemplate>
-                    </CollectionView.ItemTemplate>
-                </CollectionView>
-
-                <Label Text="{loc:Translate SectionRecommended}" Style="{StaticResource Subtitle}" Margin="0,8,0,0" />
-                <CollectionView ItemsSource="{Binding Recommended}" HeightRequest="250" ItemsLayout="HorizontalList"
                                 SelectionMode="Single" SelectedItem="{Binding SelectedProduct}">
                     <CollectionView.ItemTemplate>
                         <DataTemplate x:DataType="m:Product">
