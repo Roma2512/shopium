@@ -14,18 +14,13 @@
                 <Label Text="{Binding Product.Price, StringFormat='{0:N2} €'}" Style="{StaticResource Subtitle}" />
                 <Label Text="{Binding Product.Description}" />
                 <Border Style="{StaticResource Card}">
-                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
-                          ColumnSpacing="12" RowSpacing="6">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
                         <Label Text="{loc:Translate Category}" Style="{StaticResource Secondary}" />
                         <Label Grid.Column="1" Text="{Binding CategoryName}" />
                         <Label Grid.Row="1" Text="{loc:Translate Store}" Style="{StaticResource Secondary}" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Store.Name}" />
-                        <Label Grid.Row="2" Text="{loc:Translate Seller}" Style="{StaticResource Secondary}" />
-                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Store.SellerName}" />
-                        <Label Grid.Row="3" Text="{loc:Translate Address}" Style="{StaticResource Secondary}" />
-                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Store.Address}" />
-                        <Label Grid.Row="4" Text="{loc:Translate InStock}" Style="{StaticResource Secondary}" />
-                        <Label Grid.Row="4" Grid.Column="1" Text="{Binding Product.Stock}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Product.StoreName}" />
+                        <Label Grid.Row="2" Text="{loc:Translate InStock}" Style="{StaticResource Secondary}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Product.Stock}" />
                     </Grid>
                 </Border>
             </VerticalStackLayout>

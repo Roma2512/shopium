@@ -2,18 +2,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shopium.Models;
 using Shopium.Services;
-using Shopium.Views.Customer;
 
 namespace Shopium.ViewModels;
 
-public partial class ProductDetailsViewModel(
-    IStoreService stores, ICategoryService categories, INavigator navigator) : BaseViewModel, IQueryAttributable
+public partial class ProductDetailsViewModel(ICategoryService categories) : BaseViewModel, IQueryAttributable
 {
     [ObservableProperty]
     private Product? _product;
-
-    [ObservableProperty]
-    private Store? _store;
 
     [ObservableProperty]
     private string _categoryName = "";
@@ -30,8 +25,7 @@ public partial class ProductDetailsViewModel(
     [RelayCommand]
     private Task LoadAsync() => RunAsync(async () =>
     {
-        Store = await stores.GetAsync(Product!.StoreId);
         var all = await categories.GetCategoriesAsync();
-        CategoryName = all.FirstOrDefault(c => c.Id == Product.CategoryId)?.Name ?? "";
+        CategoryName = all.FirstOrDefault(c => c.Id == Product!.CategoryId)?.Name ?? "";
     });
 }

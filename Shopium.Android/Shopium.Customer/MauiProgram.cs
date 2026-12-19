@@ -1,6 +1,5 @@
 using CommunityToolkit.Maui;
 using Shopium.Services;
-using Shopium.Services.Mock;
 using Shopium.ViewModels;
 using Shopium.Views.Auth;
 using Shopium.Views.Customer;
@@ -43,12 +42,10 @@ public static class MauiProgram
             throw new InvalidOperationException("Сервисы для Flask появятся на этапе С2–С3, пока запускайте Debug.");
 
         return services
-            .AddSingleton<MockDatabase>()
+            .AddSingleton<ICategoryService, ApiCategoryService>()
+            .AddSingleton<IProductService, ApiProductService>()
             .AddSingleton<ApiClient>()
-            .AddSingleton<IAuthService, ApiAuthService>()
-            .AddSingleton<IProductService, MockProductService>()
-            .AddSingleton<ICategoryService, MockCategoryService>()
-            .AddSingleton<IStoreService, MockStoreService>();
+            .AddSingleton<IAuthService, ApiAuthService>();
     }
 
     private static IServiceCollection AddAppServices(this IServiceCollection services) => services
