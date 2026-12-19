@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Customer.CartPage"
+    x:DataType="vm:CartViewModel" Title="{loc:Translate TabCart}">
+    <Grid RowDefinitions="*,Auto">
+        <CollectionView ItemsSource="{Binding Cart.Items}" Margin="16,8">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:CartItem">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                            <Label Text="{Binding ProductName}" Style="{StaticResource Subtitle}" />
+                            <Label Grid.Row="1" Text="{Binding Price, StringFormat='{0:N2} ₽'}"
+                                   Style="{StaticResource Secondary}" />
+                            <Label Grid.Column="1" Grid.RowSpan="2" VerticalOptions="Center"
+                                   Text="{Binding Sum, StringFormat='{0:N2} ₽'}" Style="{StaticResource Subtitle}" />
+                            <HorizontalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Spacing="8">
+                                <Button Text="-" WidthRequest="48" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding DecreaseCommand, Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, x:DataType=vm:CartViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Label Text="{Binding Quantity}" VerticalOptions="Center" />
+                                <Button Text="+" WidthRequest="48" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding IncreaseCommand, Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, x:DataType=vm:CartViewModel}"
+                                        CommandParameter="{Binding .}" />
+                                <Button Text="{loc:Translate RemoveFromCart}" Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding RemoveCommand, Source={RelativeSource AncestorType={x:Type vm:CartViewModel}}, x:DataType=vm:CartViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </HorizontalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Label Text="{loc:Translate CartEmpty}" IsVisible="{Binding IsEmpty}"
+               HorizontalOptions="Center" VerticalOptions="Center" />
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="16,0,16,16">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{loc:Translate Total}" Style="{StaticResource Secondary}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Total, StringFormat='{0:N2} ₽'}"
+                       Style="{StaticResource Subtitle}" />
+            </Grid>
+        </Border>
+
+        <c:LoadingView Grid.RowSpan="2" IsVisible="{Binding IsBusy}" />
+        <c:ErrorView Grid.RowSpan="2" IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>

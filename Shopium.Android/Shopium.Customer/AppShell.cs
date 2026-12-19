@@ -18,7 +18,7 @@ public class AppShell : Shell
         var tabs = new TabBar();
         tabs.Items.Add(CreateTab("TabHome", "home.png", Resolve<HomePage>, "home"));
         tabs.Items.Add(CreateTab("TabCatalog", "catalog.png", Resolve<CatalogPage>, "catalog"));
-        tabs.Items.Add(CreateTab("TabCart", "cart.png", Placeholder("TabCart"), "cart"));
+        tabs.Items.Add(CreateTab("TabCart", "cart.png", Resolve<CartPage>, "cart"));
         tabs.Items.Add(CreateTab("TabProfile", "profile.png", Resolve<ProfilePage>));
 
         Items.Add(tabs);
