@@ -351,4 +351,7 @@
   <data name="LoginIdentifier" xml:space="preserve">
     <value>Käyttäjänimi tai sähköposti</value>
   </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Ei varastossa</value>
+  </data>
 </root>

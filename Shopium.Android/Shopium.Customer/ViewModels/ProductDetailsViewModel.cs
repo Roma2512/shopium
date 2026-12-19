@@ -5,13 +5,18 @@ using Shopium.Services;
 
 namespace Shopium.ViewModels;
 
-public partial class ProductDetailsViewModel(ICategoryService categories) : BaseViewModel, IQueryAttributable
+public partial class ProductDetailsViewModel(IProductService products, ICategoryService categories)
+    : BaseViewModel, IQueryAttributable
 {
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InStock), nameof(IsOutOfStock))]
     private Product? _product;
 
     [ObservableProperty]
     private string _categoryName = "";
+
+    public bool InStock => Product is { Stock: > 0 };
+    public bool IsOutOfStock => Product is { Stock: < 1 };
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -25,7 +30,9 @@ public partial class ProductDetailsViewModel(ICategoryService categories) : Base
     [RelayCommand]
     private Task LoadAsync() => RunAsync(async () =>
     {
+        var fresh = await products.GetAsync(Product!.Id) ?? throw new ServiceException(ServiceError.NotFound);
+        Product = fresh;
         var all = await categories.GetCategoriesAsync();
-        CategoryName = all.FirstOrDefault(c => c.Id == Product!.CategoryId)?.Name ?? "";
+        CategoryName = all.FirstOrDefault(c => c.Id == fresh.CategoryId)?.Name ?? "—";
     });
 }

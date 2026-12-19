@@ -351,4 +351,7 @@
   <data name="LoginIdentifier" xml:space="preserve">
     <value>Имя пользователя или email</value>
   </data>
+  <data name="OutOfStock" xml:space="preserve">
+    <value>Нет в наличии</value>
+  </data>
 </root>
