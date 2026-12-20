@@ -611,6 +611,68 @@ class ApiPages:
                     ok = bool(out)
                     return jsonify({"ok": ok, **({} if ok else {"msg": "fail"})})
 
+                case "admin_reviews":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin":
+                        return jsonify({"ok": False, "msg": "no_access"})
+
+                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    if limit > 100 or limit < 1:
+                        return jsonify({"ok": False, "msg": "bad_limit"})
+
+                    prompt = data.get("prompt", "")
+                    rating_filter = data.get("rating")
+
+                    # поиска по тексту
+                    raw_reviews = search_review(prompt, limit=limit, offset=offset)
+
+                    # Фильтрация по оценке
+                    if rating_filter is not None:
+                        try:
+                            r_val = int(rating_filter)
+                            raw_reviews = [r for r in raw_reviews if r.rating == r_val]
+                        except (ValueError, TypeError):
+                            pass
+
+                    reviews = []
+                    for review in raw_reviews:
+                        item = self._to_json(review)
+                        item["product"] = self._to_json(get_product(review.product_id))
+                        u = get_user(review.uid)
+                        item["user"] = (
+                            {"username": u.username, "avatar": u.avatar} if u else False
+                        )
+                        reviews.append(item)
+
+                    return jsonify({"ok": True, "reviews": reviews})
+
+                case "edit_review":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin":
+                        return jsonify({"ok": False, "msg": "no_access"})
+
+                    rid = data.get("rid")
+                    if not rid:
+                        return jsonify({"ok": False, "msg": "bad_req"})
+
+                    rating = data.get("rating")
+                    comment = data.get("comment")
+
+                    ok = update_review(rid, rating=rating, comment=comment)
+                    return jsonify({"ok": bool(ok), **({} if ok else {"msg": "fail"})})
+
+                case "delete_review":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin":
+                        return jsonify({"ok": False, "msg": "no_access"})
+
+                    rid = data.get("rid")
+                    if not rid:
+                        return jsonify({"ok": False, "msg": "bad_req"})
+
+                    ok = remove_review(rid)
+                    return jsonify({"ok": bool(ok), **({} if ok else {"msg": "fail"})})
+
                 case _:
                     return jsonify({"ok": False, "msg": "unknown_mode"})
         #except:
