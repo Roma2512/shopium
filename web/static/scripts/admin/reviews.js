@@ -51,20 +51,14 @@ Shopium.ready(() => {
         const shortComment = comment.length > 80 ? comment.substring(0, 80) + '…' : comment;
 
         tr.innerHTML = `
-            <td>${Shopium.escapeHtml(id)}</td>
-            <td>
-                ${productId 
-                    ? `<a href="/product/${productId}" target="_blank" class="admin-link">${Shopium.escapeHtml(productName)}</a>` 
-                    : Shopium.escapeHtml(productName)}
+            <td><div class="order-id">#${Shopium.escapeHtml(id)}</div></td>
+            <td${productId ? ` data-href="/product/${Shopium.escapeHtml(productId)}"` : ''}>
+                <div class="entity-cell-title">${Shopium.escapeHtml(productName)}</div>
             </td>
-            <td>
-                ${authorId 
-                    ? `<a href="/admin/users?uid=${authorId}" class="admin-link">${Shopium.escapeHtml(authorName)}</a>` 
-                    : Shopium.escapeHtml(authorName)}
-            </td>
+            <td>${Shopium.escapeHtml(authorName)}</td>
             <td><div class="review-stars">${Shopium.renderStarSpans(rating)}</div></td>
-            <td class="comment-cell" title="${Shopium.escapeHtml(comment)}">${Shopium.escapeHtml(shortComment)}</td>
-            <td class="date-cell">${Shopium.escapeHtml(date)}</td>
+            <td class="review-comment-cell" title="${Shopium.escapeHtml(comment)}">${Shopium.escapeHtml(shortComment)}</td>
+            <td class="date-muted">${Shopium.escapeHtml(date)}</td>
             <td>
                 <div class="action-buttons">
                     <button class="btn btn-sm btn-soft-muted btn-action" data-action="edit" data-rid="${id}" title="Редактировать">✏️</button>
@@ -225,7 +219,7 @@ Shopium.ready(() => {
                     if (tr && cached) {
                         cached.rating = rating; cached.comment = comment; cached.text = comment;
                         tr.querySelector('.review-stars').innerHTML = Shopium.renderStarSpans(rating);
-                        const cell = tr.querySelector('.comment-cell');
+                        const cell = tr.querySelector('.review-comment-cell');
                         const short = comment.length > 80 ? comment.substring(0, 80) + '…' : comment;
                         cell.textContent = short; cell.title = comment;
                     }

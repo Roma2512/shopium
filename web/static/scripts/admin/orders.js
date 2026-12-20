@@ -58,18 +58,20 @@
                 <div class="order-id">#${o.id}</div>
                 ${o.address ? `<div class="order-user">${Shopium.escapeHtml(o.address)}</div>` : ''}
             </td>
-            <td>
-                <div class="order-buyer">
-                    <img class="order-buyer-avatar"
+           <td>
+                <div class="entity-cell">
+                    <img class="entity-cell-media round"
                          src="${Shopium.escapeHtml(avatar)}"
                          alt=""
                          loading="lazy">
-                    <span>${Shopium.escapeHtml(username)}</span>
+                    <div class="entity-cell-body">
+                        <div class="entity-cell-title">${Shopium.escapeHtml(username)}</div>
+                    </div>
                 </div>
             </td>
             <td class="order-items">${Shopium.escapeHtml(renderItems(o))}</td>
             <td class="order-total">${total} ₽</td>
-            <td class="order-date">${Shopium.escapeHtml(Shopium.formatDate(o.create, true))}</td>
+            <td class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(o.create, true))}</td>
             <td>
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
                     ${Shopium.escapeHtml(Shopium.orderStatusLabel(st))}

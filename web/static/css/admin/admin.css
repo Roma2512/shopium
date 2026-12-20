@@ -12,7 +12,7 @@
 
 .admin-content {
     flex: 1;
-    width: 100%;
+    min-width: 0;
 }
 
 .admin-header {
@@ -31,8 +31,10 @@
     margin-bottom: 16px;
 }
 
-.admin-search { width: min(360px, 100%); }
-
+.admin-search {
+    width: min(360px, 100%);
+    min-width: 0;
+}
 .admin-more {
     text-align: center;
     margin-top: 18px;
@@ -115,68 +117,31 @@
 
 .admin-cell-body { min-width: 0; }
 
+td[data-href] {
+    cursor: pointer;
+    transition: background .15s;
+}
+td[data-href]:hover {
+    background: var(--primary-a05);
+}
+
 /* Отзывы */
-.reviews-table td { vertical-align: top; }
-.review-product-link {
-    color: var(--primary);
-    font-weight: 600;
-    text-decoration: none;
-}
-.review-product-link:hover { text-decoration: underline; }
-.review-rating-pill {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-    white-space: nowrap;
-}
-.review-rating-stars {
+.reviews-table td { vertical-align: middle; }
+.review-stars {
     color: var(--star);
-    font-size: 14px;
+    white-space: nowrap;
     letter-spacing: 1px;
 }
-.review-rating-num {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--global-dark);
-}
-.review-comment-cell { max-width: 340px; }
-.review-comment-text {
-    color: var(--primary);
-    line-height: 1.45;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
 
-.action-buttons {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.order-id {
-    font-weight: 700;
-    color: var(--primary);
-}
 .order-user {
-    width: 120px;
+    max-width: 220px;
     font-size: 12px;
     color: var(--global-dark);
     margin-top: 2px;
 }
-.order-items {
-    color: var(--global-dark);
-}
 .order-total {
-    font-weight: 1100;
+    font-weight: 700;
     color: var(--primary);
-    white-space: nowrap;
-}
-.order-date {
-    font-size: 13px;
-    color: var(--global-dark);
     white-space: nowrap;
 }
 
@@ -230,7 +195,7 @@
 }
 .admin-nav-icon { line-height: 1; }
 
-@media (max-width: 900px) {
+@media (max-width: 1200px) {
     .admin-layout {
         flex-direction: column;
         padding: 0 14px;
