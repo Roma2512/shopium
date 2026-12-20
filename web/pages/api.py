@@ -105,7 +105,7 @@ class ApiPages:
 
                 case "orders":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin" or user.role != "seller":
+                    if not user and( user.role != "admin" or user.role != "seller"):
                         if user.id != data.get("uid"):
                             return {"ok": False, "msg": "no_auth"}
                     orders = []
