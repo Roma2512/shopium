@@ -3,11 +3,11 @@
    ========================================= */
 .product-page {
     width: 100%;
-    margin: 32px auto;
-    padding: 0 40px;
+    margin: 30px auto;
+    padding: 0 30px;
     display: grid;
     grid-template-columns: minmax(300px, 1fr) minmax(300px, 1.2fr);
-    gap: 60px;
+    gap: 30px;
     align-items: start;
 }
 
@@ -20,7 +20,7 @@
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 20px;
+    border-radius: 14px;
     background: var(--surface);
     border: 1px solid var(--border-soft);
 }
@@ -115,14 +115,15 @@
 
 .specs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 5px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 2px;
 }
 .spec-item {
     background: var(--surface);
     border: 1px solid var(--border-soft);
+    text-decoration: none;
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 10px 14px;
 }
 .spec-label {
     font-size: 12px;

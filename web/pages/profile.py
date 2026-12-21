@@ -5,6 +5,8 @@ class ProfilePages:
         self.app = app
         self.auth = auth
 
+        self.app.add_template_global(get_reviews, "get_reviews")
+
         self.app.add_url_rule("/profile", view_func=self.profilePage)
         self.app.add_url_rule("/avatar/<avatar>", view_func=self.avatarTool)
 

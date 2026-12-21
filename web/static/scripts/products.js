@@ -17,6 +17,17 @@ let query = '';
 let currentCategory = '';
 let requestSeq = 0;
 
+const urlParams = new URLSearchParams(window.location.search);
+const urlCategory = urlParams.get('category');
+if (urlCategory && categoryFilters) {
+    currentCategory = urlCategory;
+    categoryFilters.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+    const targetChip = categoryFilters.querySelector(`.chip[data-category="${urlCategory}"]`);
+    if (targetChip) {
+        targetChip.classList.add('active');
+    }
+}
+
 function productCover(p) {
     const images = Shopium.normalizeImages(p.images);
     if (images.length && images[0]) return Shopium.productImageUrl(images[0]);

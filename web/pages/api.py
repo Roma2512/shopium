@@ -18,7 +18,8 @@ class ApiPages:
         return {c.name: getattr(obj, c.name) for c in obj.__table__.columns}
 
     def apiPage(self):
-        if request.method != 'POST': return jsonify({"ok": True})
+        if request.method != 'POST':
+            return render_template("api_tester.html", user=self.auth.auth_user(request.cookies.get("token")))
 
         #try:
         if True:
@@ -88,6 +89,9 @@ class ApiPages:
                     return jsonify({"ok": True, "sellers": sellers})
 
                 case "users":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin":
+                        return jsonify({"ok": False, "msg": "no_access"})
                     users = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
