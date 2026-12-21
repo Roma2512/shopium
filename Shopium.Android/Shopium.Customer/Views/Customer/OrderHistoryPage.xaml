@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Customer.OrderHistoryPage"
+    x:DataType="vm:OrderHistoryViewModel" Title="{loc:Translate MyOrders}">
+    <Grid>
+        <CollectionView ItemsSource="{Binding Orders}" Margin="16,8">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="m:Order">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                            <Label Text="{Binding ProductName}" Style="{StaticResource Subtitle}" />
+                            <Label Grid.Column="1" Text="{Binding Total, StringFormat='{0:N2} ₽'}"
+                                   Style="{StaticResource Subtitle}" />
+                            <Label Grid.Row="1" Style="{StaticResource Secondary}">
+                                <Label.Text>
+                                    <MultiBinding StringFormat="{}{0} × {1:N2} ₽">
+                                        <Binding Path="Quantity" />
+                                        <Binding Path="Price" />
+                                    </MultiBinding>
+                                </Label.Text>
+                            </Label>
+                            <Label Grid.Row="2" Text="{Binding CreatedAt, StringFormat='{0:g}'}"
+                                   Style="{StaticResource Secondary}" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="{Binding Address}"
+                                   Style="{StaticResource Secondary}" />
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <c:EmptyStateView IsVisible="{Binding IsEmpty}" InputTransparent="True" />
+        <c:LoadingView IsVisible="{Binding IsBusy}" />
+        <c:ErrorView IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>

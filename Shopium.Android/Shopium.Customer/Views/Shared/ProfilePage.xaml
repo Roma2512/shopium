@@ -11,6 +11,7 @@
         <VerticalStackLayout Padding="24" Spacing="16">
             <Label Text="{Binding Username}" Style="{StaticResource Title}" />
             <c:LanguagePicker />
+            <Button Text="{loc:Translate MyOrders}" Command="{Binding OpenOrdersCommand}" Style="{StaticResource SecondaryButton}" />
             <Button Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}" />
         </VerticalStackLayout>
     </ScrollView>

@@ -375,4 +375,22 @@
   <data name="OrderPlaced" xml:space="preserve">
     <value>Order placed</value>
   </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>My orders</value>
+  </data>
+  <data name="OrderFrom" xml:space="preserve">
+    <value>Order from {0:g}</value>
+  </data>
+  <data name="OrderStatusCreated" xml:space="preserve">
+    <value>Created</value>
+  </data>
+  <data name="OrderStatusSent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="OrderStatusDelivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="OrderStatusCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
 </root>

@@ -375,4 +375,22 @@
   <data name="OrderPlaced" xml:space="preserve">
     <value>Заказ оформлен</value>
   </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>Мои заказы</value>
+  </data>
+  <data name="OrderFrom" xml:space="preserve">
+    <value>Заказ от {0:g}</value>
+  </data>
+  <data name="OrderStatusCreated" xml:space="preserve">
+    <value>Создан</value>
+  </data>
+  <data name="OrderStatusSent" xml:space="preserve">
+    <value>Отправлен</value>
+  </data>
+  <data name="OrderStatusDelivered" xml:space="preserve">
+    <value>Доставлен</value>
+  </data>
+  <data name="OrderStatusCancelled" xml:space="preserve">
+    <value>Отменён</value>
+  </data>
 </root>

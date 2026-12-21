@@ -375,4 +375,22 @@
   <data name="OrderPlaced" xml:space="preserve">
     <value>Tilaus tehty</value>
   </data>
+  <data name="MyOrders" xml:space="preserve">
+    <value>Omat tilaukset</value>
+  </data>
+  <data name="OrderFrom" xml:space="preserve">
+    <value>Tilaus {0:g}</value>
+  </data>
+  <data name="OrderStatusCreated" xml:space="preserve">
+    <value>Luotu</value>
+  </data>
+  <data name="OrderStatusSent" xml:space="preserve">
+    <value>Lähetetty</value>
+  </data>
+  <data name="OrderStatusDelivered" xml:space="preserve">
+    <value>Toimitettu</value>
+  </data>
+  <data name="OrderStatusCancelled" xml:space="preserve">
+    <value>Peruttu</value>
+  </data>
 </root>

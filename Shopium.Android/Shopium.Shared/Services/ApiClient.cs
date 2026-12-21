@@ -54,11 +54,13 @@ public static class ApiResponse
     public static int ErrorCode(this JsonElement response) =>
         response.TryGetProperty("err", out var err) && err.TryGetInt32(out var code) ? code : 0;
     public static decimal GetMoney(this JsonElement json, string name) =>
-    json.GetProperty(name) is { ValueKind: JsonValueKind.Number } value && value.TryGetDecimal(out var money)
+    json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+        && value.TryGetDecimal(out var money)
         ? money
         : 0;
     public static int GetCount(this JsonElement json, string name) =>
-    json.GetProperty(name) is { ValueKind: JsonValueKind.Number } value && value.TryGetInt32(out var count)
+    json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number
+        && value.TryGetInt32(out var count)
         ? count
         : 0;
 }

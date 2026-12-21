@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Shopium.Services;
+using Shopium.Views.Customer;
 
 namespace Shopium.ViewModels;
 
@@ -30,6 +31,7 @@ public partial class CheckoutViewModel(ICartService carts, IOrderService orders,
             await orders.CheckoutAsync(Address.Trim());
             await Toast.Make(LocalizationService.Instance["OrderPlaced"]).Show();
             await navigator.GoToAsync("..");
+            await navigator.GoToAsync(nameof(OrderHistoryPage));
         });
     }
 }

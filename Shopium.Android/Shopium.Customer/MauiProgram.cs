@@ -56,6 +56,7 @@ public static class MauiProgram
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
+        .AddTransient<OrderHistoryPage>().AddTransient<OrderHistoryViewModel>()
         .AddSingleton<ICartService, ApiCartService>()
         .AddSingleton<IOrderService, ApiOrderService>()
         .AddTransient<CheckoutPage>().AddTransient<CheckoutViewModel>()

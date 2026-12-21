@@ -19,9 +19,9 @@ public class ApiCartService(ApiClient api) : ICartService
                 Id = item.GetProperty("cid").GetInt32(),
                 ProductId = product.GetProperty("id").GetInt32(),
                 ProductName = product.GetProperty("title").GetString() ?? "",
-                Price = product.GetProperty("price").GetDecimal(),
+                Price = product.GetMoney("price"),
                 Quantity = item.GetProperty("quantity").GetInt32(),
-                Stock = product.GetProperty("stock").GetInt32(),
+                Stock = product.GetCount("stock"),
                 IsActive = product.GetProperty("status").GetString() == "active"
             });
         }
