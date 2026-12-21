@@ -1,0 +1,41 @@
+{% extends "index.html" %}
+
+{% block title %}API Tester{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/api_tester.css">
+{% endblock %}
+
+{% block menu %}
+{% endblock %}
+
+{% block body %}
+<div class="api-layout">
+    <aside class="sidebar">
+        <div class="sidebar-title">API Modes</div>
+        <nav id="api-nav" class="api-nav"></nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-header">
+            <h1 class="page-title" id="page-title">API Tester</h1>
+        </header>
+
+        <div class="card">
+            <div class="form-group">
+                <label class="form-label" for="json-input">Request Payload (JSON)</label>
+                <textarea id="json-input" class="form-input form-textarea" spellcheck="false"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary" id="send-btn">Send Request</button>
+        </div>
+
+        <div class="card">
+            <label class="form-label">Response</label>
+            <div id="status-badge" class="status-badge" style="display: none;"></div>
+            <pre class="response-area" id="json-output">// Response will appear here</pre>
+        </div>
+    </main>
+</div>
+
+<script src="/static/scripts/api_tester.js"></script>
+{% endblock %}

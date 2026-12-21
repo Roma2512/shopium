@@ -18,7 +18,8 @@ class ApiPages:
         return {c.name: getattr(obj, c.name) for c in obj.__table__.columns}
 
     def apiPage(self):
-        if request.method != 'POST': return jsonify({"ok": True})
+        if request.method != 'POST':
+            return render_template("api_tester.html", user=self.auth.auth_user(request.cookies.get("token")))
 
         #try:
         if True:

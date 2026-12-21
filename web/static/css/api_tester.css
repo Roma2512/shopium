@@ -1,0 +1,226 @@
+:root {
+    --global-bg: #F8F9FA;
+    --primary-color: #1D3557;
+    --primary-hover: #142943;
+    --primary-active: #10233A;
+    --surface-color: #FFFFFF;
+    --text-color: #212529;
+    --muted-color: #6C757D;
+    --border-soft: rgba(16, 24, 40, 0.06);
+    --border-medium: rgba(16, 24, 40, 0.08);
+    --shadow-soft: 0 2px 12px rgba(16, 24, 40, 0.04);
+    
+    --radius-sm: 8px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-pill: 999px;
+    
+    --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    
+    --success-bg: rgba(46, 204, 113, 0.15);
+    --success-text: #1E6B32;
+    --danger-bg: rgba(231, 76, 60, 0.12);
+    --danger-text: #991B1B;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background-color: var(--global-bg);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    font-size: 14px;
+}
+
+.api-layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 240px;
+    background: var(--surface-color);
+    border-radius: var(--radius-xl);
+    margin: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+
+.sidebar-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin-bottom: 16px;
+    padding: 0 12px;
+}
+
+.api-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-item {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted-color);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: none;
+    background: transparent;
+    text-align: left;
+    width: 100%;
+}
+
+.nav-item:hover {
+    background: rgba(29, 53, 87, 0.05);
+    color: var(--primary-color);
+}
+
+.nav-item.active {
+    background: var(--primary-color);
+    color: #FFFFFF;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    padding: 32px 28px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    gap: 16px;
+}
+
+.page-header {
+    margin-bottom: 4px;
+}
+
+.page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--primary-color);
+    margin: 0;
+}
+
+/* Cards */
+.card {
+    background: var(--surface-color);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-soft);
+    box-shadow: var(--shadow-soft);
+    padding: 16px;
+}
+
+/* Forms */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted-color);
+    margin-bottom: 8px;
+}
+
+.form-input {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    padding: 0 12px;
+    font-size: 14px;
+    font-family: var(--font-family);
+    background: var(--surface-color);
+    color: var(--text-color);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.form-textarea {
+    height: 240px;
+    padding: 12px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.form-input:focus, .form-textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(29, 53, 87, 0.12);
+}
+
+/* Buttons */
+.btn {
+    height: 40px;
+    padding: 0 20px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: #FFFFFF;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-primary:active {
+    background: var(--primary-active);
+}
+
+/* Response Area */
+.response-area {
+    background: #1E1E1E;
+    color: #D4D4D4;
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    max-height: 400px;
+    overflow-y: auto;
+    margin: 0;
+}
+
+/* Badges */
+.status-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.status-success {
+    background: var(--success-bg);
+    color: var(--success-text);
+}
+
+.status-error {
+    background: var(--danger-bg);
+    color: var(--danger-text);
+}
