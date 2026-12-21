@@ -89,6 +89,9 @@ class ApiPages:
                     return jsonify({"ok": True, "sellers": sellers})
 
                 case "users":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user or user.role != "admin":
+                        return jsonify({"ok": False, "msg": "no_access"})
                     users = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
