@@ -161,6 +161,7 @@ def get_product(product_id):
     try:
         product = session.query(Product).options(
             selectinload(Product.seller),
+            selectinload(Product.category),
         ).filter_by(id=product_id).first()
         if not product:
             return False

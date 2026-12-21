@@ -114,6 +114,10 @@
                             <div class="spec-label">На складе</div>
                             <div class="spec-value">{{ product.stock }} шт.</div>
                         </div>
+                        <div class="spec-item">
+                            <div class="spec-label">Категория</div>
+                            <div class="spec-value">{{ product.category.name if product.category else '—' }}</div>
+                        </div>
                     </div>
                 </div>
 
