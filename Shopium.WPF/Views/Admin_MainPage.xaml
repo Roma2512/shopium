@@ -138,39 +138,33 @@
             <WrapPanel Grid.Row="1" Margin="0,0,0,16">
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag=""
                              IsChecked="True"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter=""
                              Content="Все" />
 
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag="draft"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter="draft"
                              Content="Черновики" />
 
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag="pending"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter="pending"
                              Content="На проверке" />
 
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag="active"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter="active"
                              Content="Активные" />
 
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag="blocked"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter="blocked"
                              Content="Заблокированные" />
 
                 <RadioButton GroupName="StatusFilter"
                              Style="{StaticResource FilterRadio}"
-                             Tag="archived"
-                             Checked="Filter_Checked"
+                             Command="{Binding FilterCheck}" CommandParameter="archived"
                              Content="Архивированные" />
             </WrapPanel>
 
@@ -367,9 +361,10 @@
                                                     <Button Style="{StaticResource ActionButton}"
                                                             Content="{Binding Label}"
                                                             Tag="{Binding}"
-                                                            Click="ActionButton_Click"
+                                                            
                                                             Background="{Binding BackgroundBrush}"
                                                             Foreground="{Binding ForegroundBrush}" />
+                                                    <!--Click="ActionButton_Click"-->
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -403,7 +398,7 @@
                 <Button x:Name="LoadMoreButton"
                         Content="Показать ещё"
                         Style="{StaticResource SecondaryButton}"
-                        Click="LoadMoreButton_Click"
+                        Command="{Binding LoadMore}"
                         Visibility="Collapsed" />
             </StackPanel>
         </Grid>

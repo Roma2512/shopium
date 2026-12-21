@@ -64,7 +64,7 @@ namespace Shopium.WPF.Views
                     switch (AppState.CurrentUser.Role)
                     {
                         case "admin":
-                            NavigationService.NavigateTo(new Admin_MainPage(currentuser));
+                            NavigationService.NavigateTo(new Admin_MainPage());
                             break;
                         case "customer":
                             NavigationService.NavigateTo(new MainPage(currentuser));

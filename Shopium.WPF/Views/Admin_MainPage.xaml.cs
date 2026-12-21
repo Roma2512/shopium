@@ -7,9 +7,4 @@ public partial class Admin_MainPage : UserControl
     {
         InitializeComponent();
     }
-
-    private void SearchBox_KeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-
-    }
 }
