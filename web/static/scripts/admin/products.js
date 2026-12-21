@@ -47,7 +47,7 @@
         const images = Shopium.normalizeImages(p.images);
         if (images.length && images[0]) return Shopium.productImageUrl(images[0]);
         if (p.image) return Shopium.productImageUrl(p.image);
-        return '/static/images/placeholder.png';
+        return '/static/images/product.webp';
     };
 
     const sellerDisplay = (p) => {

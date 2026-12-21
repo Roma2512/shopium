@@ -25,5 +25,5 @@ class ProductsPages:
         image = image.replace("/", "")
         image = f"assets/products/{image}"
         if not os.path.exists(image):
-            return send_file("static/images/product.png")
+            return send_file("static/images/product.webp")
         return send_file(image, mimetype=image_mimetype(image))

@@ -42,13 +42,13 @@ function initSellerReviews() {
     const updateRatingHeader = () => {
         if (!starsEl || !valueEl || !countEl) return;
         if (totalCount === 0) {
-            starsEl.textContent = '☆☆☆☆☆';
+            starsEl.innerHTML = Shopium.renderStarString(0);
             valueEl.textContent = '0.0';
             countEl.textContent = '(0 отзывов)';
             return;
         }
         const avg = sumRating / totalCount;
-        starsEl.textContent = Shopium.renderStarString(Math.round(avg));
+        starsEl.innerHTML = Shopium.renderStarString(Math.round(avg));
         valueEl.textContent = avg.toFixed(1);
         countEl.textContent = `(${totalCount} ${Shopium.reviewsWord(totalCount)})`;
     };

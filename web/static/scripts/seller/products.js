@@ -288,7 +288,7 @@
             const imgs = Shopium.normalizeImages(p.images);
             const img0 = imgs.length
                 ? Shopium.productImageUrl(imgs[0])
-                : '/static/images/placeholder.png';
+                : '/static/images/product.webp';
             const st = p.status || 'draft';
             const isPending = st === 'pending';
             const isArchived = st === 'archived';

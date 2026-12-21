@@ -29,5 +29,5 @@ class ProfilePages:
         avatar = avatar.replace("/", "")
         avatar = f"assets/avatars/{avatar}"
         if not os.path.exists(avatar):
-            return send_file("static/images/avatar.png")
+            return send_file("static/images/account.webp")
         return send_file(avatar, mimetype=image_mimetype(avatar))

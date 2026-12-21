@@ -15,14 +15,14 @@
 <div class="orders-container" data-shop-id="{{ shop.id if shop else '' }}">
     {% if not shop %}
         <div class="empty-state">
-            <span class="empty-icon">🔒</span>
+            <span class="empty-icon"><img src="/static/images/lock.webp" alt="" class="icon"></span>
             <h2>Доступ запрещён</h2>
             <p>Эта страница доступна только для продавцов.</p>
             <a class="btn btn-outline" href="/shop/shop">Создать магазин</a>
         </div>
     {% elif is_pending %}
         <div class="empty-state">
-            <span class="empty-icon">⏳</span>
+            <span class="empty-icon"><img src="/static/images/hourglass.webp" alt="" class="icon"></span>
             <h2>Магазин на модерации</h2>
             <p>Управление заказами станет доступно после одобрения магазина.</p>
             <a class="btn btn-outline" href="/shop/shop">Профиль магазина</a>
@@ -39,7 +39,7 @@
                        id="ordersSearchInput"
                        placeholder="Поиск по адресу…"
                        autocomplete="off">
-                <button type="submit" aria-label="Найти">🔍</button>
+                <button type="submit" aria-label="Найти"><img src="/static/images/search.webp" alt="" class="icon"></button>
             </form>
         </div>
 

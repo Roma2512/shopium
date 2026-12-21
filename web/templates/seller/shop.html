@@ -36,10 +36,10 @@
                     <label class="form-label">Аватар магазина</label>
                     <div class="avatar-row">
                         <img class="avatar-preview" id="avatarPreview"
-                             src="/static/images/placeholder.png"
+                             src="/static/images/product.webp"
                              alt="">
                         <label class="avatar-upload disabled" id="avatarUploadLabel">
-                            <span>📷 Загрузить фото</span>
+                            <span><img src="/static/images/camera.webp" alt="" class="icon"> Загрузить фото</span>
                             <input type="file" id="avatarFile" accept="image/*" disabled>
                         </label>
                     </div>
@@ -78,7 +78,7 @@
             </div>
             {% elif is_blocked %}
             <div class="shop-notice notice-blocked">
-                <span class="notice-icon">🚫</span>
+                <span class="notice-icon"><img src="/static/images/block.webp" alt="" class="icon"></span>
                 <div>
                     <strong>Магазин заблокирован.</strong><br>
                     Обратитесь к администратору, чтобы восстановить доступ.
@@ -104,7 +104,7 @@
                              src="/avatar/{{ seller.avatar or 'default' }}"
                              alt="">
                         <label class="avatar-upload {{ 'disabled' if disabled }}">
-                            <span>📷 Загрузить фото</span>
+                            <span><img src="/static/images/camera.webp" alt="" class="icon"> Загрузить фото</span>
                             <input type="file" id="avatarFile" accept="image/*"
                                    {{ 'disabled' if disabled }}>
                         </label>
@@ -118,7 +118,7 @@
                         Сохранить изменения
                     </button>
                     <a href="/shop/products" class="btn btn-outline">
-                        📦 Редактировать товары
+                        <img src="/static/images/product.webp" alt="" class="icon"> Редактировать товары
                     </a>
                 </div>
                 {% endif %}

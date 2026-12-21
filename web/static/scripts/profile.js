@@ -418,7 +418,7 @@ function initAvatarUpload() {
             fileInput.disabled = false;
             fileInput.value = '';
             if (chooseLabel) chooseLabel.classList.remove('loading');
-            if (chooseText) chooseText.textContent = '📷 Выбрать изображение';
+            if (chooseText) chooseText.innerHTML = Shopium.iconHtml('camera') + ' Выбрать изображение';
         }
     });
 }

@@ -10,7 +10,7 @@
 {% macro product_image(images) -%}
   {%- set items = images.split(',') if images is string else (images if images else []) -%}
   {%- set raw = items[0]|trim if items|length > 0 and items[0] else '' -%}
-  {%- if not raw -%}/static/images/placeholder.png
+  {%- if not raw -%}/static/images/product.webp
   {%- elif raw.startswith('http://') or raw.startswith('https://') or raw.startswith('/') -%}{{ raw }}
   {%- else -%}/cover/{{ raw }}{%- endif -%}
 {%- endmacro %}
@@ -56,14 +56,14 @@
         <!-- Строка вкладок + кнопка «Заказать всё» -->
         <div class="tabs-row">
             <div class="tabs">
-                <button class="tab-btn active" type="button" data-tab="orders">📦 Мои заказы / Корзина</button>
-                <button class="tab-btn" type="button" data-tab="reviews">⭐ Отзывы</button>
-                <button class="tab-btn" type="button" data-tab="settings">⚙️ Настройки</button>
+                <button class="tab-btn active" type="button" data-tab="orders"><img src="/static/images/product.webp" alt="" class="icon"> Мои заказы / Корзина</button>
+                <button class="tab-btn" type="button" data-tab="reviews"><img src="/static/images/star.webp" alt="" class="icon"> Отзывы</button>
+                <button class="tab-btn" type="button" data-tab="settings"><img src="/static/images/setting.webp" alt="" class="icon"> Настройки</button>
             </div>
 
             {% if cart and cart|length > 0 %}
                 <button class="btn btn-success btn-checkout" id="btnOrderAll" type="button">
-                    🛒 Заказать всё
+                    <img src="/static/images/cart.webp" alt="" class="icon"> Заказать всё
                 </button>
             {% endif %}
         </div>
@@ -201,7 +201,7 @@
                                     </a>
                                     {% else %}
                                     <span class="profile-order-thumb">
-                                        <img src="/static/images/placeholder.png" alt="">
+                                        <img src="/static/images/product.webp" alt="">
                                     </span>
                                     {% endif %}
                                     <div class="profile-order-product-title">
@@ -255,7 +255,7 @@
                             <div class="card-title">
                                 Отзыв к товару #{{ review.product_id }}
                                 <span class="review-rating">
-                                    {{ '★' * review.rating }}{{ '☆' * (5 - review.rating) }}
+                                    {% for i in range(5) %}<span class="star{% if i < review.rating %} active{% endif %}"><img src="/static/images/star.webp" alt="" class="icon"></span>{% endfor %}
                                 </span>
                             </div>
                             <div class="card-desc">
@@ -263,7 +263,7 @@
                             </div>
                         </div>
                         <div class="date-muted">
-                            📅 {{ review.create.strftime('%d.%m.%Y') if review.create else '' }}
+                            <img src="/static/images/calendar.webp" alt="" class="icon"> {{ review.create.strftime('%d.%m.%Y') if review.create else '' }}
                         </div>
                     </div>
                     {% endfor %}
@@ -286,7 +286,7 @@
                         <div class="avatar-settings-controls">
                             <div class="avatar-settings-buttons">
                                 <label class="btn btn-outline btn-sm avatar-settings-choose" id="settingsAvatarChooseLabel">
-                                    <span id="settingsAvatarChooseText">📷 Выбрать изображение</span>
+                                    <span id="settingsAvatarChooseText"><img src="/static/images/camera.webp" alt="" class="icon"> Выбрать изображение</span>
                                     <input type="file" id="settingsAvatarFile" accept="image/*" hidden>
                                 </label>
                             </div>

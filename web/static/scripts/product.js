@@ -274,7 +274,7 @@ async function orderProduct(pid, quantity) {
 
         if (data && data.ok) {
             Shopium.showToast('Заказ оформлен!', 'success');
-            if (btn) btn.textContent = 'Заказано ✓';
+            if (btn) btn.innerHTML = 'Заказано ' + Shopium.iconHtml('check');
         } else {
             Shopium.showToast('Не удалось оформить заказ', 'error');
             if (btn) {
@@ -592,7 +592,7 @@ Shopium.ready(() => {
             const images = Shopium.normalizeImages(p.images);
             const img = images.length && images[0]
                 ? Shopium.productImageUrl(images[0])
-                : (p.image ? Shopium.productImageUrl(p.image) : '/static/images/placeholder.png');
+                : (p.image ? Shopium.productImageUrl(p.image) : '/static/images/product.webp');
             const href = '/product/' + encodeURIComponent(p.id);
 
             return `
