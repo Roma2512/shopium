@@ -21,19 +21,11 @@ public partial class OrderHistoryViewModel(IOrderService orderService) : BaseVie
     public bool IsEmpty => IsLoaded && Orders.Count == 0;
 
     [RelayCommand]
-    private async Task LoadAsync()
+    private Task LoadAsync() => RunAsync(async () =>
     {
-        try
-        {
-            Orders = await orderService.GetMineAsync();
-            IsLoaded = true;
-            await Shell.Current.DisplayAlert("Debug", $"Заказов: {Orders.Count}", "OK");
-        }
-        catch (Exception ex)
-        {
-            await Shell.Current.DisplayAlert("Load", ex.ToString(), "OK");
-        }
-    }
+        Orders = await orderService.GetMineAsync();
+        IsLoaded = true;
+    });
     [RelayCommand]
     private async Task RefreshAsync()
     {

@@ -28,7 +28,7 @@ public class ApiOrderService(ApiClient api, SessionService session) : IOrderServ
 
             var page = response.GetProperty("orders");
             foreach (var item in page.EnumerateArray())
-                if (item.GetProperty("uid").GetInt32() == userId)
+                if (item.GetCount("uid") == userId)
                     mine.Add(ToOrder(item));
 
             if (page.GetArrayLength() < PageSize)
@@ -39,27 +39,36 @@ public class ApiOrderService(ApiClient api, SessionService session) : IOrderServ
         return mine;
     }
 
-    private static Order ToOrder(JsonElement json) => new()
+    private static Order ToOrder(JsonElement json)
     {
-        Id = json.GetProperty("id").GetInt32(),
-        ProductName = json.GetProperty("product_title").GetString() ?? "",
-        Quantity = json.GetProperty("quantity").GetInt32(),
-        Price = json.GetProperty("price").GetDecimal(),
-        Total = json.GetProperty("total").GetDecimal(),
-        Address = json.GetProperty("address").GetString() ?? "",
-        CreatedAt = ParseDate(json.GetProperty("create").GetString()),
-        Status = json.GetProperty("status").GetString() switch
-        {
-            "sent" => OrderStatus.Sent,
-            "delivered" => OrderStatus.Delivered,
-            "cancelled" => OrderStatus.Cancelled,
-            _ => OrderStatus.Created
-        }
-    };
+        var quantity = Math.Max(json.GetCount("quantity"), 1);
+        var price = json.GetMoney("price");
+        var total = json.GetMoney("total");
 
-    private static DateTime ParseDate(string? text) =>
-        DateTime.TryParse(text, CultureInfo.InvariantCulture,
-            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
-            ? date.ToLocalTime()
-            : default;
-}   
+        return new Order
+        {
+            Id = json.GetCount("id"),
+            ProductName = json.TryGetProperty("product", out var product)
+        ? product.GetText("title")
+        : json.GetText("product_title"),
+            Quantity = quantity,
+            Price = price,
+            Total = total > 0 ? total : price * quantity,
+            Address = json.GetText("address"),
+            CreatedAt = ParseDate(json.GetText("create")),
+            Status = json.GetText("status") switch
+            {
+                "sent" => OrderStatus.Sent,
+                "delivered" => OrderStatus.Delivered,
+                "cancelled" => OrderStatus.Cancelled,
+                _ => OrderStatus.Created
+            }
+        };
+    }
+
+    private static DateTime ParseDate(string text) =>
+    DateTime.TryParse(text, CultureInfo.InvariantCulture,
+    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
+    ? date.ToLocalTime()
+    : default;
+}
