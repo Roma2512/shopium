@@ -1,11 +1,6 @@
-import random
-import time
-
 from web.libs import *
-import base64
-import hashlib
-import io
 from PIL import Image
+import base64, hashlib, io, random, time
 
 class ApiPages:
     def __init__(self, app, auth: Authorization):
@@ -18,8 +13,7 @@ class ApiPages:
         return {c.name: getattr(obj, c.name) for c in obj.__table__.columns}
 
     def apiPage(self):
-        if request.method != 'POST':
-            return render_template("api_tester.html", user=self.auth.auth_user(request.cookies.get("token")))
+        if request.method != 'POST': return jsonify({"ok": True})
 
         #try:
         if True:
@@ -89,9 +83,6 @@ class ApiPages:
                     return jsonify({"ok": True, "sellers": sellers})
 
                 case "users":
-                    user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin":
-                        return jsonify({"ok": False, "msg": "no_access"})
                     users = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
@@ -111,16 +102,17 @@ class ApiPages:
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user:
                         return {"ok": False, "msg": "no_auth"}
+                    order_uid = data.get("uid", 0)
                     if user.role != "admin" and user.role != "seller":
-                        if user.id != data.get("uid"):
-                            return {"ok": False, "msg": "no_auth"}
+                        if user.id != order_uid:
+                            order_uid = user.id
 
                     orders = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
 
-                    for order in search_order(data.get("prompt", ""), data.get("uid"), data.get("status"), data.get("sid"), data.get("pid"), limit=limit, offset=offset):
+                    for order in search_order(data.get("prompt", ""), order_uid, data.get("status"), data.get("sid"), data.get("pid"), limit=limit, offset=offset):
                         order_user = get_user(order.uid)
                         item = {
                             "id": order.id,
@@ -208,18 +200,14 @@ class ApiPages:
                 case "order":
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user: return jsonify({"ok": False, "msg": "no_auth"})
-                    product = get_product(data.get("pid"))
-                    if not product: return jsonify({"ok": False, "msg": "not_found"})
                     address = data.get("address", "")
+                    # TODO: if not address: return jsonify({"ok": False, "msg": "no_address"})
 
-                    quantity = data.get("quantity", 1)
-                    if quantity < 1 or quantity > product.stock:
-                        return jsonify({"ok": False, "msg": "bad_qty"})
-                    if not add_order(user.id, address, product.id, quantity):
+                    if not add_order(user.id, address, data.get("pid", 0), data.get("quantity", 1)):
                         return jsonify({"ok": False, "msg": "fail"})
 
                     for item in user.cart.items:
-                        if item.product_id == product.id:
+                        if item.product_id == data.get("pid", 0):
                             remove_cart_item(item.id)
                             break
 
@@ -231,6 +219,7 @@ class ApiPages:
                     cart = get_cart(user.id)
                     if not cart: return jsonify({"ok": False, "msg": "empty_cart"})
                     address = data.get("address", "")
+                    # TODO: if not address: return jsonify({"ok": False, "msg": "no_address"})
 
                     for item in cart.items:
                         add_order(user.id, address, item.product_id, item.quantity)
