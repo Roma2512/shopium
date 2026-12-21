@@ -4,7 +4,7 @@
 (function (window, document) {
     'use strict';
 
-    const FALLBACK_IMAGE = '/static/images/placeholder.png';
+    const FALLBACK_IMAGE = '/static/images/product.webp';
 
     function ready(fn) {
         if (document.readyState === 'loading') {
@@ -102,22 +102,24 @@
         return pluralize(count, 'отзыв', 'отзыва', 'отзывов');
     }
 
+    const ICON_BASE = '/static/images/';
+
+    function iconHtml(name, cls) {
+        const className = cls ? 'icon ' + cls : 'icon';
+        return '<img src="' + ICON_BASE + name + '.webp" alt="" class="' + className + '">';
+    }
+
     function renderStarSpans(rating) {
         const r = Math.max(0, Math.min(5, Number(rating) || 0));
         let html = '';
         for (let i = 1; i <= 5; i++) {
-            html += '<span class="star' + (i <= r ? ' active' : '') + '">★</span>';
+            html += '<span class="star' + (i <= r ? ' active' : '') + '">' + iconHtml('star') + '</span>';
         }
         return html;
     }
 
     function renderStarString(rating) {
-        const r = Math.max(0, Math.min(5, Number(rating) || 0));
-        let result = '';
-        for (let i = 1; i <= 5; i++) {
-            result += i <= r ? '★' : '☆';
-        }
-        return result;
+        return renderStarSpans(rating);
     }
 
     function highlightText(text, query) {
@@ -427,6 +429,7 @@
         formatPrice,
         pluralize,
         reviewsWord,
+        iconHtml,
         renderStarSpans,
         renderStarString,
         highlightText,

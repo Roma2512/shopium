@@ -61,8 +61,8 @@ Shopium.ready(() => {
             <td class="date-muted">${Shopium.escapeHtml(date)}</td>
             <td>
                 <div class="action-buttons">
-                    <button class="btn btn-sm btn-soft-muted btn-action" data-action="edit" data-rid="${id}" title="Редактировать">✏️</button>
-                    <button class="btn btn-sm btn-soft-warning btn-action" data-action="delete" data-rid="${id}" title="Удалить">🗑️</button>
+                    <button class="btn btn-sm btn-soft-muted btn-action" data-action="edit" data-rid="${id}" title="Редактировать"><img src="/static/images/edit.webp" alt="" class="icon"></button>
+                    <button class="btn btn-sm btn-soft-warning btn-action" data-action="delete" data-rid="${id}" title="Удалить"><img src="/static/images/delete.webp" alt="" class="icon"></button>
                 </div>
             </td>
         `;
@@ -79,7 +79,7 @@ Shopium.ready(() => {
         itemsKey: 'reviews',
         buildPayload: ({ offset, limit }) => {
             const payload = {
-                mode: 'admin_reviews',
+                mode: 'reviews',
                 token: Shopium.getToken(),
                 limit: limit,
                 offset: offset

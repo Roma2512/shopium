@@ -12,7 +12,7 @@
 {% macro cover_url(images) -%}
   {%- set items = images.split(',') if images is string else (images if images else []) -%}
   {%- set raw = items[0]|trim if items|length > 0 and items[0] else '' -%}
-  {%- if not raw -%}/static/images/placeholder.png
+  {%- if not raw -%}/static/images/product.webp
   {%- elif raw.startswith('http://') or raw.startswith('https://') or raw.startswith('/') -%}{{ raw }}
   {%- else -%}/cover/{{ raw }}{%- endif -%}
 {%- endmacro %}
@@ -32,7 +32,7 @@
         <div class="seller-info">
             <h1>{{ seller.store_name }}</h1>
             <div class="seller-rating">
-                <span class="stars" id="sellerRatingStars">☆☆☆☆☆</span>
+                <span class="stars" id="sellerRatingStars"><span class="star"><img src="/static/images/star.webp" alt="" class="icon"></span><span class="star"><img src="/static/images/star.webp" alt="" class="icon"></span><span class="star"><img src="/static/images/star.webp" alt="" class="icon"></span><span class="star"><img src="/static/images/star.webp" alt="" class="icon"></span><span class="star"><img src="/static/images/star.webp" alt="" class="icon"></span></span>
                 <span class="rating-value" id="sellerRatingValue">0.0</span>
                 <span class="rating-count" id="sellerRatingCount">(0 отзывов)</span>
             </div>

@@ -105,9 +105,12 @@ class ApiPages:
 
                 case "orders":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user and( user.role != "admin" or user.role != "seller"):
+                    if not user:
+                        return {"ok": False, "msg": "no_auth"}
+                    if user.role != "admin" and user.role != "seller":
                         if user.id != data.get("uid"):
                             return {"ok": False, "msg": "no_auth"}
+
                     orders = []
                     limit, offset = data.get("limit", 30), data.get("offset", 0)
                     if limit > 100 or limit < 1:
@@ -610,41 +613,6 @@ class ApiPages:
                         os.remove(os.path.join("assets/products", image))
                     ok = bool(out)
                     return jsonify({"ok": ok, **({} if ok else {"msg": "fail"})})
-
-                case "admin_reviews":
-                    user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role != "admin":
-                        return jsonify({"ok": False, "msg": "no_access"})
-
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
-                    if limit > 100 or limit < 1:
-                        return jsonify({"ok": False, "msg": "bad_limit"})
-
-                    prompt = data.get("prompt", "")
-                    rating_filter = data.get("rating")
-
-                    # поиска по тексту
-                    raw_reviews = search_review(prompt, limit=limit, offset=offset)
-
-                    # Фильтрация по оценке
-                    if rating_filter is not None:
-                        try:
-                            r_val = int(rating_filter)
-                            raw_reviews = [r for r in raw_reviews if r.rating == r_val]
-                        except (ValueError, TypeError):
-                            pass
-
-                    reviews = []
-                    for review in raw_reviews:
-                        item = self._to_json(review)
-                        item["product"] = self._to_json(get_product(review.product_id))
-                        u = get_user(review.uid)
-                        item["user"] = (
-                            {"username": u.username, "avatar": u.avatar} if u else False
-                        )
-                        reviews.append(item)
-
-                    return jsonify({"ok": True, "reviews": reviews})
 
                 case "edit_review":
                     user = self.auth.auth_user(data.get("token", ""))

@@ -668,6 +668,55 @@ textarea {
     .navbar { padding: 10px 14px; }
     .search,
     .search-box { width: min(400px, 60vw); }
-    .login { display: none; }
+    .login {
+        font-size: 0;
+        padding: 0;
+        width: 38px;
+        height: 38px;
+        justify-content: center;
+    }
+
+    .login::before {
+        content: "";
+        width: 22px;
+        height: 22px;
+        background: url('/static/images/login.webp') no-repeat center / contain;
+        display: block;
+    }
 }
 
+
+
+/* =========================================
+   ИКОНКИ (WEBP)
+   ========================================= */
+.icon {
+    width: 1em;
+    height: 1em;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: -0.125em;
+    flex-shrink: 0;
+}
+.search-icon {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+}
+.star {
+    display: inline-flex;
+    align-items: center;
+}
+.star .icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: 0;
+}
+.star:not(.active):not(.hover) .icon {
+    filter: grayscale(1);
+    opacity: .35;
+}
+
+.icon-flip {
+    transform: scaleX(-1);
+}
