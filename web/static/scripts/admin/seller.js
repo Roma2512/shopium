@@ -51,7 +51,7 @@
         const st = s.status || 'pending';
 
         tr.innerHTML = `
-            <td>
+            <td data-href="/seller/${Shopium.escapeHtml(s.id)}">
                 <div class="entity-cell">
                     <img class="entity-cell-media round" src="${Shopium.escapeHtml(avatar)}" alt="" loading="lazy">
                     <div class="entity-cell-body">

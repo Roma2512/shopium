@@ -74,7 +74,7 @@
                     ${Shopium.escapeHtml(Shopium.roleLabel(roleValue))}
                 </span>
             </td>
-            <td>${Shopium.escapeHtml(Shopium.formatDate(u.create) || '—')}</td>
+            <td class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(u.create) || '—')}</td>
             <td>
                 <div class="action-buttons">${renderActionsHtml(u.role, u.id)}</div>
             </td>

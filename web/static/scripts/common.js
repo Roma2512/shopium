@@ -210,6 +210,11 @@
         img.src = img.dataset.fallback || FALLBACK_IMAGE;
     }, true);
 
+     document.addEventListener('click', (event) => {
+        const cell = event.target.closest('td[data-href]');
+        if (cell) location.href = cell.dataset.href;
+    });
+
     /* «Показать ещё» / бесконечная лента для списков */
     function createPagedList(options) {
         const container = options.container;

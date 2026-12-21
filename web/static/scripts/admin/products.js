@@ -65,9 +65,10 @@
         const img = productImg(p);
         const price = Number(p.price || 0).toFixed(2);
         const st = p.status || 'draft';
+        const sellerId = p.seller_id ?? (p.seller && p.seller.id);
 
         tr.innerHTML = `
-            <td>
+            <td data-href="/product/${Shopium.escapeHtml(p.id)}">
                 <div class="entity-cell">
                     <img class="entity-cell-media" src="${Shopium.escapeHtml(img)}" alt="" loading="lazy">
                     <div class="entity-cell-body">
@@ -78,7 +79,7 @@
                     </div>
                 </div>
             </td>
-            <td>${Shopium.escapeHtml(sellerDisplay(p))}</td>
+            <td${sellerId != null ? ` data-href="/seller/${Shopium.escapeHtml(sellerId)}"` : ''}>${Shopium.escapeHtml(sellerDisplay(p))}</td>
             <td class="order-total">${price} ₽</td>
             <td>
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
