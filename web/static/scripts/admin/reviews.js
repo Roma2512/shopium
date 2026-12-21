@@ -51,18 +51,18 @@ Shopium.ready(() => {
         const shortComment = comment.length > 80 ? comment.substring(0, 80) + '…' : comment;
 
         tr.innerHTML = `
-            <td><div class="order-id">#${Shopium.escapeHtml(id)}</div></td>
-            <td${productId ? ` data-href="/product/${Shopium.escapeHtml(productId)}"` : ''}>
+            <td data-label="ID"><div class="order-id">#${Shopium.escapeHtml(id)}</div></td>
+            <td data-label="Товар"${productId ? ` data-href="/product/${Shopium.escapeHtml(productId)}"` : ''}>
                 <div class="entity-cell-title">${Shopium.escapeHtml(productName)}</div>
             </td>
-            <td>${Shopium.escapeHtml(authorName)}</td>
-            <td><div class="review-stars">${Shopium.renderStarSpans(rating)}</div></td>
-            <td class="review-comment-cell" title="${Shopium.escapeHtml(comment)}">${Shopium.escapeHtml(shortComment)}</td>
-            <td class="date-muted">${Shopium.escapeHtml(date)}</td>
-            <td>
+            <td data-label="Автор">${Shopium.escapeHtml(authorName)}</td>
+            <td data-label="Оценка"><div class="review-stars">${Shopium.renderStarSpans(rating)}</div></td>
+            <td data-label="Комментарий" class="review-comment-cell" title="${Shopium.escapeHtml(comment)}">${Shopium.escapeHtml(shortComment)}</td>
+            <td data-label="Дата" class="date-muted">${Shopium.escapeHtml(date)}</td>
+            <td data-label="Действия">
                 <div class="action-buttons">
-                    <button class="btn btn-sm btn-soft-muted btn-action" data-action="edit" data-rid="${id}" title="Редактировать"><img src="/static/images/edit.webp" alt="" class="icon"></button>
-                    <button class="btn btn-sm btn-soft-warning btn-action" data-action="delete" data-rid="${id}" title="Удалить"><img src="/static/images/delete.webp" alt="" class="icon"></button>
+                    <button class="btn btn-sm btn-soft-muted btn-action" data-action="edit" data-rid="${id}" title="Редактировать">Редактировать</button>
+                    <button class="btn btn-sm btn-soft-warning btn-action" data-action="delete" data-rid="${id}" title="Удалить">Удалить</button>
                 </div>
             </td>
         `;
@@ -164,7 +164,11 @@ Shopium.ready(() => {
         }
 
         if (action === 'delete') {
-            if (!confirm('Удалить этот отзыв? Действие необратимо')) return;
+            if (!(await Shopium.confirm('Удалить этот отзыв? Действие необратимо', {
+                title: 'Удаление отзыва',
+                okText: 'Удалить',
+                danger: true
+            }))) return;
             const originalText = btn.textContent;
             btn.disabled = true; btn.textContent = '…';
 

@@ -56,7 +56,7 @@
         const roleValue = u.role || 'customer';
 
         tr.innerHTML = `
-            <td>
+            <td data-label="Пользователь">
                 <div class="entity-cell">
                     <div class="entity-cell-media round">${renderAvatar(u)}</div>
                     <div class="entity-cell-body">
@@ -69,13 +69,13 @@
                     </div>
                 </div>
             </td>
-            <td>
+            <td data-label="Роль">
                 <span class="role-badge role-${Shopium.escapeHtml(roleValue)}">
                     ${Shopium.escapeHtml(Shopium.roleLabel(roleValue))}
                 </span>
             </td>
-            <td class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(u.create) || '—')}</td>
-            <td>
+            <td data-label="Регистрация" class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(u.create) || '—')}</td>
+            <td data-label="Действия">
                 <div class="action-buttons">${renderActionsHtml(u.role, u.id)}</div>
             </td>
         `;

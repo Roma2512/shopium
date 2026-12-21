@@ -571,7 +571,11 @@
         };
         const cfg = config[action];
         if (!cfg) return;
-        if (action === 'delete' && !confirm('Удалить товар? Действие необратимо.')) return;
+        if (action === 'delete' && !(await Shopium.confirm('Удалить товар? Действие необратимо.', {
+            title: 'Удаление товара',
+            okText: 'Удалить',
+            danger: true
+        }))) return;
 
         const original = btn.textContent;
         btn.disabled = true;

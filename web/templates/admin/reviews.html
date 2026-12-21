@@ -34,20 +34,22 @@
             <button class="chip" type="button" data-rating="1">1 <img src="/static/images/star.webp" alt="" class="icon"></button>
         </div>
 
-        <table class="data-table admin-table reviews-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Товар</th>
-                    <th>Автор</th>
-                    <th>Оценка</th>
-                    <th>Комментарий</th>
-                    <th>Дата</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-            <tbody id="adminReviewsBody"></tbody>
-        </table>
+        <div class="admin-table-scroll">
+            <table class="data-table admin-table reviews-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Товар</th>
+                        <th>Автор</th>
+                        <th>Оценка</th>
+                        <th>Комментарий</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="adminReviewsBody"></tbody>
+            </table>
+        </div>
 
         <div class="empty-state hidden" id="adminEmpty">
             Отзывов не найдено

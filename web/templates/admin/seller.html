@@ -38,21 +38,23 @@
             <a href="/panel/seller?status=blocked" class="chip {% if product_filter == 'blocked' %}active{% endif %}">Заблокированные</a>
         </div>
 
-        <table class="data-table admin-table">
-            <thead>
-                <tr>
-                    <th>Магазин</th>
-                    <th>Владелец</th>
-                    <th>Товаров</th>
-                    <th>Статус</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-            <tbody id="adminSellersBody"
-                   data-status="{{ product_filter or '' }}"
-                   data-prompt="{{ search_prompt or '' }}">
-            </tbody>
-        </table>
+        <div class="admin-table-scroll">
+            <table class="data-table admin-table">
+                <thead>
+                    <tr>
+                        <th>Магазин</th>
+                        <th>Владелец</th>
+                        <th>Товаров</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="adminSellersBody"
+                       data-status="{{ product_filter or '' }}"
+                       data-prompt="{{ search_prompt or '' }}">
+                </tbody>
+            </table>
+        </div>
 
         <div class="empty-state hidden" id="adminEmpty">
             Магазинов не найдено

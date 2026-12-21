@@ -31,16 +31,16 @@
         tr.dataset.name = category.name || '';
 
         tr.innerHTML = `
-            <td>#${category.id}</td>
-            <td>
+            <td data-label="ID">#${category.id}</td>
+            <td data-label="Название">
                 <div class="entity-cell-body">
                     <div class="entity-cell-title" title="${Shopium.escapeHtml(category.name || '')}">
                         ${Shopium.escapeHtml(category.name || 'Без названия')}
                     </div>
                 </div>
             </td>
-            <td>${Shopium.escapeHtml(Shopium.formatDate(category.create) || '—')}</td>
-            <td>
+            <td data-label="Дата создания">${Shopium.escapeHtml(Shopium.formatDate(category.create) || '—')}</td>
+            <td data-label="Действия">
                 <div class="action-buttons">
                     <button class="btn btn-sm btn-soft-info" data-action="edit" data-cid="${category.id}">
                         Переименовать
@@ -108,7 +108,11 @@
         }
 
         if (action === 'delete') {
-            if (!confirm('Удалить категорию «' + (tr.dataset.name || '') + '»?')) return;
+            if (!(await Shopium.confirm('Удалить категорию «' + (tr.dataset.name || '') + '»?', {
+                title: 'Удаление категории',
+                okText: 'Удалить',
+                danger: true
+            }))) return;
 
             const original = btn.textContent;
             btn.disabled = true;

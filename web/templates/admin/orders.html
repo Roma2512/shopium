@@ -40,23 +40,25 @@
             <a href="/panel/orders?status=cancelled" class="chip {% if product_filter == 'cancelled' %}active{% endif %}">Отменённые</a>
         </div>
 
-        <table class="data-table admin-table">
-            <thead>
-                <tr>
-                    <th>Заказ</th>
-                    <th>Пользователь</th>
-                    <th>Товары</th>
-                    <th>Сумма</th>
-                    <th>Дата</th>
-                    <th>Статус</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-            <tbody id="adminOrdersBody"
-                   data-status="{{ product_filter or '' }}"
-                   data-prompt="{{ search_prompt or '' }}">
-            </tbody>
-        </table>
+        <div class="admin-table-scroll">
+            <table class="data-table admin-table">
+                <thead>
+                    <tr>
+                        <th>Заказ</th>
+                        <th>Пользователь</th>
+                        <th>Товары</th>
+                        <th>Сумма</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="adminOrdersBody"
+                       data-status="{{ product_filter or '' }}"
+                       data-prompt="{{ search_prompt or '' }}">
+                </tbody>
+            </table>
+        </div>
 
         <div class="empty-state hidden" id="adminEmpty">
             Заказов не найдено

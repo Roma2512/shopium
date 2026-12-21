@@ -54,11 +54,11 @@
         const st = o.status || 'created';
 
         tr.innerHTML = `
-            <td>
+            <td data-label="Заказ">
                 <div class="order-id">#${o.id}</div>
                 ${o.address ? `<div class="order-user">${Shopium.escapeHtml(o.address)}</div>` : ''}
             </td>
-           <td>
+           <td data-label="Пользователь">
                 <div class="entity-cell">
                     <img class="entity-cell-media round"
                          src="${Shopium.escapeHtml(avatar)}"
@@ -69,15 +69,15 @@
                     </div>
                 </div>
             </td>
-            <td class="order-items">${Shopium.escapeHtml(renderItems(o))}</td>
-            <td class="order-total">${total} ₽</td>
-            <td class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(o.create, true))}</td>
-            <td>
+            <td data-label="Товары" class="order-items">${Shopium.escapeHtml(renderItems(o))}</td>
+            <td data-label="Сумма" class="order-total">${total} ₽</td>
+            <td data-label="Дата" class="date-muted">${Shopium.escapeHtml(Shopium.formatDate(o.create, true))}</td>
+            <td data-label="Статус">
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
                     ${Shopium.escapeHtml(Shopium.orderStatusLabel(st))}
                 </span>
             </td>
-            <td>
+            <td data-label="Действия">
                 <div class="action-buttons">${renderActionsHtml(st, o.id)}</div>
             </td>
         `;

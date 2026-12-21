@@ -38,20 +38,22 @@
             <a href="/panel/users?status=admin" class="chip {% if product_filter == 'admin' %}active{% endif %}">Администраторы</a>
         </div>
 
-        <table class="data-table admin-table">
-            <thead>
-                <tr>
-                    <th>Пользователь</th>
-                    <th>Роль</th>
-                    <th>Регистрация</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-            <tbody id="adminUsersBody"
-                   data-status="{{ product_filter or '' }}"
-                   data-prompt="{{ search_prompt or '' }}">
-            </tbody>
-        </table>
+        <div class="admin-table-scroll">
+            <table class="data-table admin-table">
+                <thead>
+                    <tr>
+                        <th>Пользователь</th>
+                        <th>Роль</th>
+                        <th>Регистрация</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="adminUsersBody"
+                       data-status="{{ product_filter or '' }}"
+                       data-prompt="{{ search_prompt or '' }}">
+                </tbody>
+            </table>
+        </div>
 
         <div class="empty-state hidden" id="adminEmpty">
             Пользователей не найдено

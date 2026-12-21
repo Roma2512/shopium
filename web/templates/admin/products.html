@@ -42,21 +42,23 @@
             <a href="/panel/products?status=archived" class="chip {% if product_filter == 'archived' %}active{% endif %}">Архивированные</a>
         </div>
 
-        <table class="data-table admin-table">
-            <thead>
-                <tr>
-                    <th>Товар</th>
-                    <th>Продавец</th>
-                    <th>Цена</th>
-                    <th>Статус</th>
-                    <th>Действия</th>
-                </tr>
-            </thead>
-            <tbody id="adminProductsBody"
-                   data-status="{{ product_filter or '' }}"
-                   data-prompt="{{ search_prompt or '' }}">
-            </tbody>
-        </table>
+        <div class="admin-table-scroll">
+            <table class="data-table admin-table">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Продавец</th>
+                        <th>Цена</th>
+                        <th>Статус</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="adminProductsBody"
+                       data-status="{{ product_filter or '' }}"
+                       data-prompt="{{ search_prompt or '' }}">
+                </tbody>
+            </table>
+        </div>
 
         <div class="empty-state hidden" id="adminEmpty">
             Товаров не найдено

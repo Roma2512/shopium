@@ -415,7 +415,188 @@
         });
     }
 
+    /* =====================================================
+       ДИАЛОГИ: alert / confirm / prompt
+       ===================================================== */
+    function openDialog(options) {
+        return new Promise((resolve) => {
+            const opts = options || {};
+            const type = opts.type || 'alert';
+            const isPrompt = type === 'prompt';
+            const isConfirm = type === 'confirm';
+
+            const overlay = document.createElement('div');
+            overlay.className = 'shopium-dialog-overlay';
+
+            const dialog = document.createElement('div');
+            dialog.className = 'shopium-dialog' +
+                (opts.danger ? ' shopium-dialog--danger' : '');
+            dialog.setAttribute('role', isConfirm || isPrompt ? 'dialog' : 'alertdialog');
+            dialog.setAttribute('aria-modal', 'true');
+
+            const titleId = 'shopium-dialog-title-' + Date.now();
+            dialog.setAttribute('aria-labelledby', titleId);
+
+            const previousFocus = document.activeElement;
+            let settled = false;
+
+            const finish = (value) => {
+                if (settled) return;
+                settled = true;
+                document.removeEventListener('keydown', onKeyDown, true);
+                overlay.classList.remove('active');
+                setTimeout(() => {
+                    overlay.remove();
+                    if (previousFocus && typeof previousFocus.focus === 'function') {
+                        previousFocus.focus();
+                    }
+                }, 150);
+                resolve(value);
+            };
+
+            const onKeyDown = (event) => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    finish(isPrompt ? null : false);
+                } else if (event.key === 'Enter') {
+                    if (event.target && event.target.tagName === 'TEXTAREA') return;
+                    event.preventDefault();
+                    confirmAction();
+                } else if (event.key === 'Tab') {
+                    const focusable = Array.from(dialog.querySelectorAll(
+                        'button:not(:disabled), input:not(:disabled)'
+                    ));
+                    if (!focusable.length) return;
+                    const first = focusable[0];
+                    const last = focusable[focusable.length - 1];
+                    if (event.shiftKey && document.activeElement === first) {
+                        event.preventDefault();
+                        last.focus();
+                    } else if (!event.shiftKey && document.activeElement === last) {
+                        event.preventDefault();
+                        first.focus();
+                    }
+                }
+            };
+
+            const header = document.createElement('div');
+            header.className = 'shopium-dialog-header';
+
+            const title = document.createElement('h2');
+            title.className = 'shopium-dialog-title';
+            title.id = titleId;
+            title.textContent = opts.title || (isConfirm ? 'Подтверждение' : isPrompt ? 'Ввод' : 'Уведомление');
+            header.appendChild(title);
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'shopium-dialog-close';
+            closeBtn.setAttribute('aria-label', 'Закрыть');
+            closeBtn.textContent = '×';
+            closeBtn.addEventListener('click', () => finish(isPrompt ? null : false));
+            header.appendChild(closeBtn);
+            dialog.appendChild(header);
+
+            if (opts.message) {
+                const message = document.createElement('p');
+                message.className = 'shopium-dialog-message';
+                message.textContent = opts.message;
+                dialog.appendChild(message);
+            }
+
+            let input = null;
+            if (isPrompt) {
+                input = document.createElement('input');
+                input.type = opts.inputType || 'text';
+                input.className = 'shopium-dialog-input';
+                input.value = opts.defaultValue != null ? String(opts.defaultValue) : '';
+                if (opts.placeholder) input.placeholder = opts.placeholder;
+                if (opts.maxLength) input.maxLength = opts.maxLength;
+                dialog.appendChild(input);
+            }
+
+            const footer = document.createElement('div');
+            footer.className = 'shopium-dialog-actions';
+
+            const confirmAction = () => {
+                if (isPrompt) {
+                    if (opts.required && !input.value.trim()) {
+                        input.focus();
+                        input.classList.add('shopium-dialog-input--invalid');
+                        return;
+                    }
+                    finish(input.value);
+                } else if (isConfirm) {
+                    finish(true);
+                } else {
+                    finish(undefined);
+                }
+            };
+
+            if (isConfirm || isPrompt) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'btn btn-outline';
+                cancelBtn.textContent = opts.cancelText || 'Отмена';
+                cancelBtn.addEventListener('click', () => finish(isPrompt ? null : false));
+                footer.appendChild(cancelBtn);
+            }
+
+            const okBtn = document.createElement('button');
+            okBtn.type = 'button';
+            okBtn.className = 'btn btn-primary shopium-dialog-confirm';
+            okBtn.textContent = opts.okText || (isConfirm ? 'Подтвердить' : isPrompt ? 'Сохранить' : 'ОК');
+            okBtn.addEventListener('click', confirmAction);
+            footer.appendChild(okBtn);
+
+            dialog.appendChild(footer);
+            overlay.appendChild(dialog);
+            document.body.appendChild(overlay);
+
+            if (input) {
+                input.addEventListener('input', () => {
+                    input.classList.remove('shopium-dialog-input--invalid');
+                });
+            }
+
+            overlay.addEventListener('mousedown', (event) => {
+                if (event.target === overlay) finish(isPrompt ? null : false);
+            });
+
+            document.addEventListener('keydown', onKeyDown, true);
+            requestAnimationFrame(() => overlay.classList.add('active'));
+
+            setTimeout(() => {
+                if (input) {
+                    input.focus();
+                    input.select();
+                } else {
+                    okBtn.focus();
+                }
+            }, 50);
+        });
+    }
+
+    function alert(message, options) {
+        return openDialog(Object.assign({ type: 'alert', message }, options || {}));
+    }
+
+    function confirm(message, options) {
+        return openDialog(Object.assign({ type: 'confirm', message }, options || {}));
+    }
+
+    function prompt(message, defaultValue, options) {
+        return openDialog(Object.assign({
+            type: 'prompt',
+            message,
+            defaultValue
+        }, options || {}));
+    }
+
     window.Shopium = {
+        alert,
+        confirm,
+        prompt,
         ready,
         readCookie,
         getToken,

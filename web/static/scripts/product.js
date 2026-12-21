@@ -259,6 +259,12 @@ async function orderProduct(pid, quantity) {
     }
 
     const btn = document.getElementById('orderBtn');
+    const checkout = await ShopiumCheckout.open({
+        title: 'Оформление заказа',
+        summary: 'Оплата и оформление товара'
+    });
+    if (!checkout) return;
+
     if (btn) {
         btn.disabled = true;
         btn.textContent = 'Оформляем…';
@@ -269,7 +275,8 @@ async function orderProduct(pid, quantity) {
             mode: 'order',
             token: token,
             pid: pid,
-            quantity: quantity
+            quantity: quantity,
+            address: checkout.address
         });
 
         if (data && data.ok) {

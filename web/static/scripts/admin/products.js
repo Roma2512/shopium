@@ -68,7 +68,7 @@
         const sellerId = p.seller_id ?? (p.seller && p.seller.id);
 
         tr.innerHTML = `
-            <td data-href="/product/${Shopium.escapeHtml(p.id)}">
+            <td data-label="Товар" data-href="/product/${Shopium.escapeHtml(p.id)}">
                 <div class="entity-cell">
                     <img class="entity-cell-media" src="${Shopium.escapeHtml(img)}" alt="" loading="lazy">
                     <div class="entity-cell-body">
@@ -79,14 +79,14 @@
                     </div>
                 </div>
             </td>
-            <td${sellerId != null ? ` data-href="/seller/${Shopium.escapeHtml(sellerId)}"` : ''}>${Shopium.escapeHtml(sellerDisplay(p))}</td>
-            <td class="order-total">${price} ₽</td>
-            <td>
+            <td data-label="Продавец"${sellerId != null ? ` data-href="/seller/${Shopium.escapeHtml(sellerId)}"` : ''}>${Shopium.escapeHtml(sellerDisplay(p))}</td>
+            <td data-label="Цена" class="order-total">${price} ₽</td>
+            <td data-label="Статус">
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
                     ${Shopium.escapeHtml(Shopium.productStatusLabel(st))}
                 </span>
             </td>
-            <td>
+            <td data-label="Действия">
                 <div class="action-buttons">${renderActionsHtml(st, p.id)}</div>
             </td>
         `;

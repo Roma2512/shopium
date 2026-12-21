@@ -201,7 +201,7 @@ class ApiPages:
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user: return jsonify({"ok": False, "msg": "no_auth"})
                     address = data.get("address", "")
-                    # TODO: if not address: return jsonify({"ok": False, "msg": "no_address"})
+                    if not address: return jsonify({"ok": False, "msg": "no_address"})
 
                     if not add_order(user.id, address, data.get("pid", 0), data.get("quantity", 1)):
                         return jsonify({"ok": False, "msg": "fail"})
@@ -219,7 +219,7 @@ class ApiPages:
                     cart = get_cart(user.id)
                     if not cart: return jsonify({"ok": False, "msg": "empty_cart"})
                     address = data.get("address", "")
-                    # TODO: if not address: return jsonify({"ok": False, "msg": "no_address"})
+                    if not address: return jsonify({"ok": False, "msg": "no_address"})
 
                     for item in cart.items:
                         add_order(user.id, address, item.product_id, item.quantity)

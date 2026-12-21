@@ -51,7 +51,7 @@
         const st = s.status || 'pending';
 
         tr.innerHTML = `
-            <td data-href="/seller/${Shopium.escapeHtml(s.id)}">
+            <td data-label="Магазин" data-href="/seller/${Shopium.escapeHtml(s.id)}">
                 <div class="entity-cell">
                     <img class="entity-cell-media round" src="${Shopium.escapeHtml(avatar)}" alt="" loading="lazy">
                     <div class="entity-cell-body">
@@ -62,14 +62,14 @@
                     </div>
                 </div>
             </td>
-            <td>${Shopium.escapeHtml(owner)}</td>
-            <td>${Shopium.escapeHtml(productsCount)}</td>
-            <td>
+            <td data-label="Владелец">${Shopium.escapeHtml(owner)}</td>
+            <td data-label="Товаров">${Shopium.escapeHtml(productsCount)}</td>
+            <td data-label="Статус">
                 <span class="status-badge status-${Shopium.escapeHtml(st)}">
                     ${Shopium.escapeHtml(Shopium.sellerStatusLabel(st))}
                 </span>
             </td>
-            <td>
+            <td data-label="Действия">
                 <div class="action-buttons">${renderActionsHtml(st, s.id)}</div>
             </td>
         `;

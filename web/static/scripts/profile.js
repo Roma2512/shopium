@@ -161,14 +161,22 @@ async function orderAll() {
         return;
     }
 
-    if (!confirm('Оформить заказ на все товары из корзины?')) return;
+    const checkout = await ShopiumCheckout.open({
+        title: 'Оформление заказа',
+        summary: 'Оплата всех товаров из корзины'
+    });
+    if (!checkout) return;
 
     const original = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Оформление…';
 
     try {
-        const data = await Shopium.api({ mode: 'order_cart', token: token });
+        const data = await Shopium.api({
+            mode: 'order_cart',
+            token: token,
+            address: checkout.address
+        });
 
         if (data && data.ok) {
             Shopium.showToast('Заказ оформлен!', 'success');
@@ -193,6 +201,12 @@ async function buySingle(pid, cid, btn) {
         return;
     }
 
+    const checkout = await ShopiumCheckout.open({
+        title: 'Оформление заказа',
+        summary: 'Покупка товара из корзины'
+    });
+    if (!checkout) return;
+
     const original = btn.textContent;
     btn.disabled = true;
     btn.textContent = '...';
@@ -204,7 +218,8 @@ async function buySingle(pid, cid, btn) {
             mode: 'order',
             token: token,
             pid: pid,
-            quantity: quantity
+            quantity: quantity,
+            address: checkout.address
         });
 
         if (data && data.ok) {
