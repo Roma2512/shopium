@@ -55,10 +55,6 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include="Converters\" />
-	</ItemGroup>
-
-	<ItemGroup>
 		<ProjectReference Include="..\Shopium.Shared\Shopium.Shared.csproj" />
 	</ItemGroup>
 
