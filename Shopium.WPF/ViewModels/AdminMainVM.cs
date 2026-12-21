@@ -12,37 +12,10 @@ using Shopium.WPF.Services;
 
 namespace Shopium.WPF.ViewModels
 {
-    public class CategoryItem
-    {
-        public int Id { get; set; }
-        public string Name { get; set; } = "";
-        public DateTime? Create { get; set; }
-
-        public string IdText => $"#{Id}";
-        public string CreateText => Create.HasValue
-            ? Create.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.CurrentCulture)
-            : "—";
-    }
-
-    public class ProductItem
-    {
-        public int Id { get; set; }
-        public string Title { get; set; } = "";
-        public string Seller { get; set; } = "";
-        public string PriceText { get; set; } = "";
-        public string Status { get; set; } = "";
-        public string StatusLabel { get; set; } = "";
-        public string Initial => string.IsNullOrWhiteSpace(Title)
-            ? "?"
-            : Title.Trim()[0].ToString().ToUpperInvariant();
-        public string IdText => $"#{Id}";
-        public List<object> Actions { get; } = new();
-    }
-
     public class AdminMainVM : VM
     {
+        #region Privates
         private const int PageSize = 20;
-
         private string _activeSection = "products";
         private bool _categoriesLoading;
         private bool _productsLoading;
@@ -54,6 +27,7 @@ namespace Shopium.WPF.ViewModels
         private bool _productsHasMore;
         private string _productStatus = "";
         private CategoryItem? _editingCategory;
+        #endregion
 
         #region Collections
         public ObservableCollection<CategoryItem> Categories { get; } = new();
@@ -62,31 +36,17 @@ namespace Shopium.WPF.ViewModels
 
         #region Commands
         public ButtonCommand RunChecked => new ButtonCommand(OnNavChecked);
-
         public ButtonCommand RunSearchCommand => new ButtonCommand(async _ => await SearchAsync());
-
         public ButtonCommand FilterCheck => new ButtonCommand(async p =>
         {
             _productStatus = p?.ToString() ?? "";
             await LoadProductsAsync(true);
         });
-
-        public ButtonCommand LoadMore => new ButtonCommand(async _ =>
-        {
-            if (_activeSection == "categories")
-                await LoadCategoriesAsync(false);
-            else if (_activeSection == "products")
-                await LoadProductsAsync(false);
-        });
-
+        public ButtonCommand LoadMore => new ButtonCommand(async _ => await LoadMoreFunc());
         public ButtonCommand AddCategoryCommand => new ButtonCommand(OnAddCategory);
-
         public ButtonCommand EditCategoryCommand => new ButtonCommand(OnEditCategory);
-
         public ButtonCommand CancelEditCategoryCommand => new ButtonCommand(_ => CloseEditModal());
-
         public ButtonCommand SaveEditCategoryCommand => new ButtonCommand(OnSaveCategory);
-
         public ButtonCommand DeleteCategoryCommand => new ButtonCommand(OnDeleteCategory);
         #endregion
 
@@ -273,6 +233,13 @@ namespace Shopium.WPF.ViewModels
         #endregion
 
         #region Categories
+        private async Task LoadMoreFunc()
+        {
+            if (_activeSection == "categories")
+                await LoadCategoriesAsync(false);
+            else if (_activeSection == "products")
+                await LoadProductsAsync(false);
+        }
         private async Task SearchAsync()
         {
             if (_activeSection == "categories")
