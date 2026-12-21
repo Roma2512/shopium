@@ -9,5 +9,4 @@ public partial class MainWindow : Window
         InitializeComponent();
         HostPageControl.Content = new LoginPage();
     }
-    
 }

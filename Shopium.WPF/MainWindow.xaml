@@ -5,15 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Shopium.WPF"
         mc:Ignorable="d" MinWidth="932" MinHeight="425"
-        Title="MainWindow" Height="650" Width="932">
+        Title="Shopium" Height="650" Width="932">
     <Grid>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition/>
-        </Grid.ColumnDefinitions>
-        <Grid.RowDefinitions>
-            <RowDefinition/>
-        </Grid.RowDefinitions>
-
         <ContentControl x:Name="HostPageControl" Grid.Row="1"/>
     </Grid>
 </Window>

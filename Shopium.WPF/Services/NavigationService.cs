@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using Shopium.WPF.Views;
+using System.Windows;
 using System.Windows.Controls;
 
 namespace Shopium.WPF.Services
@@ -10,6 +11,12 @@ namespace Shopium.WPF.Services
             if (Application.Current.MainWindow is MainWindow mainWindow)
             {
                 mainWindow.HostPageControl.Content = page;
+                mainWindow.Title = page switch
+                {
+                    Seller_MainPage => "Shopium Business",
+                    Admin_MainPage => "Shopium Panel",
+                    _ => "Shopium"
+                };
             }
         }
     }
