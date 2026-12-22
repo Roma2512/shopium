@@ -85,7 +85,9 @@ loginForm.addEventListener('submit', async (e) => {
             return;
         }
         if (data.token) Shopium.setTokenCookie(data.token);
-        window.location.href = '/';
+        const nextUrl = new URLSearchParams(location.search).get('next');
+        const back = (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) ? nextUrl : '/';
+        window.location.href = back;
     } catch (err) {
         console.error(err);
         showError('Ошибка сети. Попробуйте ещё раз.');
@@ -140,7 +142,7 @@ registerForm.addEventListener('submit', async (e) => {
         }
         if (data.token) Shopium.setTokenCookie(data.token);
         showOk('Аккаунт создан. Входим…');
-        setTimeout(() => { window.location.href = '/'; }, 800);
+        setTimeout(() => { window.location.href = back; }, 800);
     } catch (err) {
         console.error(err);
         showError('Ошибка сети. Попробуйте ещё раз.');

@@ -220,13 +220,11 @@ textarea {
 .btn-primary:active:not(:disabled) { background: var(--primary-active); }
 
 .btn-outline {
-    background: var(--btn-light);
     color: var(--primary);
     border: 1px solid var(--border-strong);
 }
 .btn-outline:hover:not(:disabled) {
     border-color: var(--primary);
-    background: var(--btn-light-hover);
 }
 
 .btn-success {

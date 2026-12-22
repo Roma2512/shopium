@@ -6,7 +6,10 @@ function getProductId() {
     const raw = page && page.dataset.productId;
     return raw ? Number(raw) : null;
 }
-
+function goToRegister() {
+    document.cookie = 'token=; path=/; max-age=0; samesite=Lax';
+    window.location.href = '/auth/reg?next=' + encodeURIComponent(location.pathname + location.search);
+}
 // =====================================================
 //  ГАЛЕРЕЯ (несколько изображений)
 // =====================================================
@@ -119,6 +122,10 @@ async function loadProductCartState(pid) {
 
     try {
         const data = await Shopium.api({ mode: 'cart', token: token });
+        if (data && data.msg === 'no_auth') {
+            document.cookie = 'token=; path=/; max-age=0; samesite=Lax';
+            return;
+        }
         if (!data || !data.ok || !Array.isArray(data.cart)) return;
 
         const found = data.cart.find((entry) => (
@@ -141,7 +148,7 @@ async function updateCartQuantity(quantity) {
 
     const token = Shopium.getToken();
     if (!token) {
-        window.location.href = '/auth/login';
+        goToRegister();
         return;
     }
 
@@ -164,6 +171,11 @@ async function updateCartQuantity(quantity) {
             cid: cartItem.cid,
             quantity: quantity
         });
+
+        if (data && data.msg === 'no_auth') {
+            goToRegister();
+            return;
+        }
 
         if (!data || !data.ok) {
             setInCartState(cartItem.cid, previous);
@@ -196,8 +208,8 @@ function applyQuantity(value) {
 // =====================================================
 async function addToCart(pid, successMsg) {
     const token = Shopium.getToken();
-    if (!token) {
-        window.location.href = '/auth/login';
+     if (!token) {
+        goToRegister();
         return;
     }
 
@@ -224,6 +236,9 @@ async function addToCart(pid, successMsg) {
             const totalQty = cartItem ? cartItem.quantity + quantity : quantity;
             if (cid != null) {
                 setInCartState(cid, totalQty);
+            } else if (data && data.msg === 'no_auth') {
+                goToRegister();
+                return;
             } else {
                 await loadProductCartState(pid);
                 if (!cartItem && addBtn) {
@@ -254,7 +269,7 @@ async function addToCart(pid, successMsg) {
 async function orderProduct(pid, quantity) {
     const token = Shopium.getToken();
     if (!token) {
-        window.location.href = '/auth/login';
+        goToRegister();
         return;
     }
 
@@ -282,6 +297,9 @@ async function orderProduct(pid, quantity) {
         if (data && data.ok) {
             Shopium.showToast('Заказ оформлен!', 'success');
             if (btn) btn.innerHTML = 'Заказано ' + Shopium.iconHtml('check');
+        } else if (data && data.msg === 'no_auth') {
+            goToRegister();
+            return;
         } else {
             Shopium.showToast('Не удалось оформить заказ', 'error');
             if (btn) {
@@ -352,6 +370,25 @@ Shopium.ready(() => {
 //  АВТОРИЗАЦИЯ + ФОРМА ОТЗЫВА
 // =====================================================
 let selectedRating = 0;
+let currentUser = null;
+let currentUserPromise = null;
+
+function fetchCurrentUser() {
+    if (!currentUserPromise) {
+        const token = Shopium.getToken();
+        currentUserPromise = token
+            ? Shopium.api({ mode: 'auth', token })
+                .then((d) => (currentUser = (d && d.ok && d.user) ? d.user : null))
+                .catch(() => (currentUser = null))
+            : Promise.resolve(null);
+    }
+    return currentUserPromise;
+}
+
+function goAuth() {
+    document.cookie = 'token=; path=/; max-age=0; samesite=Lax';
+    window.location.href = '/auth/reg?next=' + encodeURIComponent(location.pathname + location.search);
+}
 
 Shopium.ready(async () => {
     const ratingInput = document.getElementById('ratingInput');
@@ -361,37 +398,21 @@ Shopium.ready(async () => {
         stars.forEach((star) => {
             star.addEventListener('mouseenter', () => {
                 const val = Number(star.dataset.value);
-                stars.forEach((s) => {
-                    s.classList.toggle('hover', Number(s.dataset.value) <= val);
-                });
+                stars.forEach((s) => s.classList.toggle('hover', Number(s.dataset.value) <= val));
             });
-
             star.addEventListener('click', () => {
                 selectedRating = Number(star.dataset.value);
-                stars.forEach((s) => {
-                    s.classList.toggle('active', Number(s.dataset.value) <= selectedRating);
-                });
+                stars.forEach((s) => s.classList.toggle('active', Number(s.dataset.value) <= selectedRating));
             });
         });
-
         ratingInput.addEventListener('mouseleave', () => {
             stars.forEach((s) => s.classList.remove('hover'));
         });
     }
 
-    const token = Shopium.getToken();
     const formCard = document.getElementById('reviewFormCard');
-
-    if (token && formCard) {
-        try {
-            const data = await Shopium.api({ mode: 'auth', token: token });
-            if (data && data.ok) {
-                formCard.classList.remove('hidden');
-            }
-        } catch (err) {
-            console.error('auth check error:', err);
-        }
-    }
+    const me = await fetchCurrentUser();
+    if (me && formCard) formCard.classList.remove('hidden');
 
     const submitBtn = document.getElementById('reviewSubmitBtn');
     if (submitBtn) {
@@ -400,12 +421,8 @@ Shopium.ready(async () => {
                 Shopium.showToast('Поставьте оценку', 'error');
                 return;
             }
-
             const currentToken = Shopium.getToken();
-            if (!currentToken) {
-                Shopium.showToast('Войдите в аккаунт', 'error');
-                return;
-            }
+            if (!currentToken) { goAuth(); return; }
 
             const textEl = document.getElementById('reviewText');
             const text = textEl ? textEl.value.trim() : '';
@@ -425,6 +442,8 @@ Shopium.ready(async () => {
                 if (data && data.ok) {
                     Shopium.showToast('Отзыв отправлен', 'success');
                     setTimeout(() => location.reload(), 800);
+                } else if (data && data.msg === 'no_auth') {
+                    goAuth();
                 } else {
                     Shopium.showToast('Вы можете оставить отзыв только один раз и после получения заказа', 'error');
                     submitBtn.disabled = false;
@@ -443,7 +462,7 @@ Shopium.ready(async () => {
 // =====================================================
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
 // =====================================================
-Shopium.ready(() => {
+Shopium.ready(async() => {
     const PRODUCT_ID = getProductId();
     const PAGE_SIZE = 10;
 
@@ -458,10 +477,15 @@ Shopium.ready(() => {
 
     if (!listEl || !PRODUCT_ID) return;
 
+    const me = await fetchCurrentUser();
+    const MY_UID = me ? Number(me.id) : null;
+
     let sumRating = 0;
     let totalCount = 0;
 
-    // Бэкенд отдаёт ISO-строку в поле create; formatDate может ждать timestamp
+    const ICON_EDIT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
+    const ICON_TRASH = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
+
     const parseReviewDate = (value) => {
         if (!value) return '';
         if (typeof value === 'number') return Shopium.formatDate(value);
@@ -469,58 +493,7 @@ Shopium.ready(() => {
         return Number.isFinite(ts) ? Shopium.formatDate(ts) : String(value);
     };
 
-    const renderReviewCard = (review) => {
-        // Бэкенд возвращает вложенный user: { username, avatar } | false
-        const user = review.user || null;
-        const authorName = (user && user.username) || 'Аноним';
-        const initial = authorName ? authorName[0].toUpperCase() : '?';
-        const date = parseReviewDate(review.create);
-        const comment = review.comment || review.text || '';
-        const rating = Number(review.rating) || 0;
-        const id = review.id || '';
-
-        const avatarUrl = (user && user.avatar)
-            ? Shopium.avatarUrl(user.avatar)
-            : '';
-
-        const card = document.createElement('div');
-        card.className = 'review-card';
-        if (id) card.dataset.reviewId = id;
-
-        card.innerHTML = `
-            <div class="review-card-header">
-                <div class="review-avatar">
-                    ${avatarUrl
-                        ? `<img src="${Shopium.escapeHtml(avatarUrl)}"
-                                alt=""
-                                loading="lazy"
-                                data-fallback-text="${Shopium.escapeHtml(initial)}">`
-                        : `<span class="review-avatar-fallback">${Shopium.escapeHtml(initial)}</span>`}
-                </div>
-                <div class="review-meta">
-                    <div class="review-author">${Shopium.escapeHtml(authorName)}</div>
-                    <div class="review-date">${Shopium.escapeHtml(date)}</div>
-                </div>
-                <div class="review-stars">${Shopium.renderStarSpans(rating)}</div>
-            </div>
-            ${comment ? `<div class="review-comment">${Shopium.escapeHtml(comment)}</div>` : ''}
-        `;
-
-        // Fallback при битой картинке
-        const img = card.querySelector('.review-avatar img');
-        if (img) {
-            img.addEventListener('error', () => {
-                const span = document.createElement('span');
-                span.className = 'review-avatar-fallback';
-                span.textContent = img.dataset.fallbackText || '?';
-                img.replaceWith(span);
-            });
-        }
-
-        return card;
-    };
-
-    const updateSummary = () => {
+    function updateSummary() {
         if (!summaryEl) return;
         if (totalCount === 0) {
             summaryEl.classList.add('hidden');
@@ -531,6 +504,183 @@ Shopium.ready(() => {
         if (avgEl) avgEl.textContent = Number.isFinite(avg) ? avg.toFixed(1) : '0.0';
         if (avgStarsEl) avgStarsEl.innerHTML = Shopium.renderStarSpans(Math.round(avg || 0));
         if (countEl) countEl.textContent = totalCount + ' ' + Shopium.reviewsWord(totalCount);
+    }
+
+    function enterEditMode(card, review) {
+        if (card.dataset.editing) return;
+        card.dataset.editing = '1';
+        Array.from(card.children).forEach((ch) => ch.classList.add('review-hidden'));
+
+        const box = document.createElement('div');
+        box.className = 'review-edit';
+        box.innerHTML = `
+            <div class="review-edit-title">Редактирование отзыва</div>
+            <div class="rating-input review-edit-stars" aria-label="Оценка">
+                ${[1, 2, 3, 4, 5].map((i) => `<span class="star${i <= (Number(review.rating) || 0) ? ' active' : ''}" data-value="${i}"><img src="/static/images/star.webp" alt="" class="icon"></span>`).join('')}
+            </div>
+            <textarea class="form-textarea review-textarea" rows="3" placeholder="Расскажите о товаре…">${Shopium.escapeHtml(review.comment || '')}</textarea>
+            <div class="review-edit-actions">
+                <button class="btn btn-outline btn-sm" type="button" data-edit="cancel">Отмена</button>
+                <button class="btn btn-primary btn-sm" type="button" data-edit="save">Сохранить</button>
+            </div>`;
+        card.appendChild(box);
+
+        let pending = Number(review.rating) || 0;
+        const stars = box.querySelectorAll('.star');
+        const paint = (val, cls) => stars.forEach((s) => s.classList.toggle(cls, Number(s.dataset.value) <= val));
+        stars.forEach((s) => {
+            s.addEventListener('mouseenter', () => paint(Number(s.dataset.value), 'hover'));
+            s.addEventListener('click', () => { pending = Number(s.dataset.value); paint(pending, 'active'); });
+        });
+        box.querySelector('.review-edit-stars').addEventListener('mouseleave', () => {
+            stars.forEach((s) => s.classList.remove('hover'));
+        });
+
+        const textarea = box.querySelector('textarea');
+        const saveBtn = box.querySelector('[data-edit="save"]');
+        const cancelBtn = box.querySelector('[data-edit="cancel"]');
+
+        const exit = () => {
+            box.remove();
+            delete card.dataset.editing;
+            Array.from(card.children).forEach((ch) => ch.classList.remove('review-hidden'));
+        };
+        cancelBtn.addEventListener('click', exit);
+
+        saveBtn.addEventListener('click', async () => {
+            if (pending < 1) { Shopium.showToast('Поставьте оценку', 'error'); return; }
+            saveBtn.disabled = true;
+            cancelBtn.disabled = true;
+            saveBtn.textContent = 'Сохраняем…';
+            const comment = textarea.value.trim();
+            try {
+                const data = await Shopium.api({
+                    mode: 'update_my_review',
+                    token: Shopium.getToken(),
+                    rid: review.id,
+                    rating: pending,
+                    comment: comment
+                });
+                if (data && data.ok) {
+                    sumRating += pending - (Number(review.rating) || 0);
+                    review.rating = pending;
+                    review.comment = comment;
+                    card.replaceWith(renderReviewCard(review));
+                    updateSummary();
+                    Shopium.showToast('Отзыв обновлён', 'success');
+                } else if (data && data.msg === 'no_auth') {
+                    goAuth();
+                } else {
+                    Shopium.showToast('Не удалось сохранить отзыв', 'error');
+                    saveBtn.disabled = false;
+                    cancelBtn.disabled = false;
+                    saveBtn.textContent = 'Сохранить';
+                }
+            } catch (err) {
+                console.error('update_my_review error:', err);
+                Shopium.showToast('Ошибка сети. Попробуйте позже.', 'error');
+                saveBtn.disabled = false;
+                cancelBtn.disabled = false;
+                saveBtn.textContent = 'Сохранить';
+            }
+        });
+
+        textarea.focus();
+    }
+
+    async function deleteReview(card, review) {
+        const confirmed = await Shopium.confirm('Отзыв будет удалён без возможности восстановления.', {
+            title: 'Удалить отзыв?',
+            okText: 'Удалить',
+            cancelText: 'Отмена',
+            danger: true
+        });
+        if (!confirmed) return;
+
+        card.classList.add('review-card--busy');
+        try {
+            const data = await Shopium.api({
+                mode: 'delete_my_review',
+                token: Shopium.getToken(),
+                rid: review.id
+            });
+            if (data && data.ok) {
+                sumRating -= Number(review.rating) || 0;
+                totalCount = Math.max(0, totalCount - 1);
+                card.remove();
+                updateSummary();
+                if (totalCount === 0 && emptyEl) emptyEl.classList.remove('hidden');
+                Shopium.showToast('Отзыв удалён', 'success');
+            } else if (data && data.msg === 'no_auth') {
+                goAuth();
+            } else {
+                card.classList.remove('review-card--busy');
+                Shopium.showToast('Не удалось удалить отзыв', 'error');
+            }
+        } catch (err) {
+            console.error('delete_my_review error:', err);
+            card.classList.remove('review-card--busy');
+            Shopium.showToast('Ошибка сети. Попробуйте позже.', 'error');
+        }
+    }
+
+    const renderReviewCard = (review) => {
+        const user = review.user || null;
+        const authorName = (user && user.username) || 'Аноним';
+        const initial = authorName ? authorName[0].toUpperCase() : '?';
+        const date = parseReviewDate(review.create);
+        const comment = review.comment || review.text || '';
+        const rating = Number(review.rating) || 0;
+        const id = review.id || '';
+        const isMine = MY_UID != null && Number(review.uid) === MY_UID;
+
+        const avatarUrl = (user && user.avatar) ? Shopium.avatarUrl(user.avatar) : '';
+
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        if (id) card.dataset.reviewId = id;
+
+        card.innerHTML = `
+             <div class="review-card-header">
+                <div class="review-avatar">
+                    ${avatarUrl
+                        ? `<img src="${Shopium.escapeHtml(avatarUrl)}" alt="" loading="lazy" data-fallback-text="${Shopium.escapeHtml(initial)}">`
+                        : `<span class="review-avatar-fallback">${Shopium.escapeHtml(initial)}</span>`}
+                </div>
+                <div class="review-meta">
+                    <div class="review-author">${Shopium.escapeHtml(authorName)}</div>
+                    <div class="review-date">${Shopium.escapeHtml(date)}</div>
+                </div>
+                <div class="review-header-side">
+                    <div class="review-stars">${Shopium.renderStarSpans(rating)}</div>
+                    ${isMine ? `
+                    <div class="review-actions">
+                        <button class="review-icon-btn" type="button" data-action="edit"
+                                title="Изменить отзыв" aria-label="Изменить отзыв">${ICON_EDIT}</button>
+                        <button class="review-icon-btn review-icon-btn--danger" type="button" data-action="delete"
+                                title="Удалить отзыв" aria-label="Удалить отзыв">${ICON_TRASH}</button>
+                    </div>` : ''}
+                </div>
+            </div>
+            ${comment ? `<div class="review-comment">${Shopium.escapeHtml(comment)}</div>` : ''}
+        `;
+
+        const img = card.querySelector('.review-avatar img');
+        if (img) {
+            img.addEventListener('error', () => {
+                const span = document.createElement('span');
+                span.className = 'review-avatar-fallback';
+                span.textContent = img.dataset.fallbackText || '?';
+                img.replaceWith(span);
+            });
+        }
+
+        if (isMine) {
+            card.querySelector('[data-action="edit"]').addEventListener('click', () => enterEditMode(card, review));
+            card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteReview(card, review));
+        }
+
+        return card;
     };
 
     const reviews = Shopium.createPagedList({

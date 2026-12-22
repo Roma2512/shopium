@@ -111,7 +111,7 @@ class ApiPages:
                     user = self.auth.auth_user(data.get("token", ""))
                     if not user:
                         return {"ok": False, "msg": "no_auth"}
-                    order_uid = data.get("uid", 0)
+                    order_uid = data.get("uid") or None
                     if user.role != "admin" and user.role != "seller":
                         if user.id != order_uid:
                             order_uid = user.id
@@ -654,6 +654,33 @@ class ApiPages:
                         return jsonify({"ok": False, "msg": "bad_req"})
 
                     ok = remove_review(rid)
+                    return jsonify({"ok": bool(ok), **({} if ok else {"msg": "fail"})})
+
+                case "update_my_review":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False, "msg": "no_auth"})
+                    review = get_review(data.get("rid"))
+                    if not review or review.uid != user.id:
+                        return jsonify({"ok": False, "msg": "no_access"})
+                    rating = data.get("rating")
+                    comment = data.get("comment", data.get("text", ""))
+                    if rating is not None:
+                        try:
+                            rating = int(rating)
+                        except (TypeError, ValueError):
+                            return jsonify({"ok": False, "msg": "bad_rating"})
+                        if rating < 1 or rating > 5:
+                            return jsonify({"ok": False, "msg": "bad_rating"})
+                    ok = update_review(review.id, rating=rating, comment=comment)
+                    return jsonify({"ok": bool(ok), **({} if ok else {"msg": "fail"})})
+
+                case "delete_my_review":
+                    user = self.auth.auth_user(data.get("token", ""))
+                    if not user: return jsonify({"ok": False, "msg": "no_auth"})
+                    review = get_review(data.get("rid"))
+                    if not review or review.uid != user.id:
+                        return jsonify({"ok": False, "msg": "no_access"})
+                    ok = remove_review(review.id)
                     return jsonify({"ok": bool(ok), **({} if ok else {"msg": "fail"})})
 
                 case _:
