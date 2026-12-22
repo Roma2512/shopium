@@ -82,11 +82,12 @@
     color: var(--primary);
     cursor: pointer;
     transition: border-color .15s, background .15s;
-    background: var(--surface);
+    background: var(--btn-light);
 }
 .avatar-upload:hover {
     border-color: var(--primary);
     background: var(--primary-a04);
+    background: var(--btn-light-hover)
 }
 .avatar-upload input[type="file"] { display: none; }
 .avatar-upload.disabled {

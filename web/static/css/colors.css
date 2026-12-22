@@ -7,7 +7,7 @@
     --global: #F8F9FA;
     --global-dark: #6C757D;
     --primary: #1D3557;
-    --primary-hover: #142943;
+    --primary-hover: #0f1f32;
     --primary-active: #10233a;
     --surface: var(--white);
     --text: #212529;
@@ -20,6 +20,8 @@
     --border-light: #e5e5e5;
     --border-auth: #DEE2E6;
     --surface-muted: #f3f3f3;
+    --btn-light: #f6f6f6;
+    --btn-light-hover: #e9e9e9;
     --price: #e53935;
 
     /* Цвета состояний и акцентов */
