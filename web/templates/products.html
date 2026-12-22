@@ -17,7 +17,7 @@
 <div class="category-filters" id="categoryFilters" aria-label="Категории">
     <button class="chip active" type="button" data-category="">Все категории</button>
     {% for category in categories %}
-        <button class="chip" type="button" data-category="{{ category.id }}">{{ category.name }}</button>
+        <button class="chip{% if loop.index > 5 %} cat-hidden{% endif %}" type="button" data-category="{{ category.id }}">{{ category.name }}</button>
     {% endfor %}
 </div>
 {% endif %}

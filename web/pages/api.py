@@ -60,8 +60,14 @@ class ApiPages:
                         return jsonify({"ok": False, "msg": "bad_limit"})
                     pid = data.get("pid")
                     sid = data.get("sid")
+                    rating = data.get("rating")
+                    prompt = data.get("prompt", "")
 
-                    for review in get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid, limit=limit, offset=offset):
+                    source = (search_review(prompt, product_id=pid, seller_id=sid,user_id=data.get("uid"), limit=limit, offset=offset)
+                              if prompt else
+                              get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid,rating=rating, limit=limit, offset=offset))
+
+                    for review in source:
                         item = self._to_json(review)
                         item["product"] = self._to_json(get_product(review.product_id))
                         user = get_user(review.uid)

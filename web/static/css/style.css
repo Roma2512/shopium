@@ -220,11 +220,14 @@ textarea {
 .btn-primary:active:not(:disabled) { background: var(--primary-active); }
 
 .btn-outline {
-    background: var(--surface);
+    background: var(--btn-light);
     color: var(--primary);
     border: 1px solid var(--border-strong);
 }
-.btn-outline:hover:not(:disabled) { border-color: var(--primary); }
+.btn-outline:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--btn-light-hover);
+}
 
 .btn-success {
     background: var(--success);
@@ -261,6 +264,7 @@ textarea {
     padding: 6px 12px;
     border-radius: var(--radius-sm);
     font-size: 12px;
+    width: 140px;
 }
 .btn-block { width: 100%; }
 
@@ -334,9 +338,9 @@ textarea {
     align-items: center;
     justify-content: center;
     padding: 8px 16px;
-    border-radius: 20px;
+    border-radius: 10px;
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--btn-light);
     color: var(--global-dark);
     font-size: 13px;
     font-weight: 600;

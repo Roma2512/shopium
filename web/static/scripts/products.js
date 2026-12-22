@@ -164,6 +164,25 @@ function startSearch(text) {
 }
 
 if (categoryFilters) {
+    const hiddenChips = Array.from(categoryFilters.querySelectorAll('.chip.cat-hidden'));
+    if (hiddenChips.length) {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'chip chip-toggle';
+        categoryFilters.appendChild(toggle);
+
+        const setExpanded = (expanded) => {
+            hiddenChips.forEach((c) => c.classList.toggle('cat-hidden', !expanded));
+            toggle.textContent = expanded ? 'Свернуть ▴' : 'Показать все ▾';
+        };
+
+        toggle.addEventListener('click', () => {
+            setExpanded(hiddenChips[0].classList.contains('cat-hidden'));
+        });
+
+        const activeChip = categoryFilters.querySelector('.chip.active');
+        setExpanded(!!(activeChip && activeChip.classList.contains('cat-hidden')));
+    }
     categoryFilters.addEventListener('click', (event) => {
         const chip = event.target.closest('.chip[data-category]');
         if (!chip) return;

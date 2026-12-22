@@ -16,3 +16,6 @@
 }
 #end.active { display: block; }
 #sentinel { height: 1px; }
+
+.category-filters .chip.cat-hidden { display: none; }
+.category-filters .chip-toggle { color: var(--primary); }
