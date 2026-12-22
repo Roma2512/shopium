@@ -9,10 +9,18 @@
     x:DataType="vm:ProfileViewModel" Title="{loc:Translate TabProfile}">
     <ScrollView>
         <VerticalStackLayout Padding="24" Spacing="16">
-            <Label Text="{Binding Username}" Style="{StaticResource Title}" />
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Username}" Style="{StaticResource Title}" />
+                    <Label Text="{Binding Email}" Style="{StaticResource Secondary}" />
+                </VerticalStackLayout>
+            </Border>
+            <Button Text="{loc:Translate MyOrders}" Command="{Binding OpenOrdersCommand}" />
+            <Button Text="{loc:Translate Settings}" Command="{Binding OpenSettingsCommand}"
+        Style="{StaticResource SecondaryButton}" />
             <c:LanguagePicker />
-            <Button Text="{loc:Translate MyOrders}" Command="{Binding OpenOrdersCommand}" Style="{StaticResource SecondaryButton}" />
-            <Button Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}" />
+            <Button Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}"
+        Style="{StaticResource SecondaryButton}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -1,8 +1,7 @@
-﻿using Shopium.Models;
-using Shopium.Services;
-using System.Text.Json;
+﻿using System.Text.Json;
+using Shopium.Models;
 
-namespace Shopium;
+namespace Shopium.Services;
 
 public class ApiAuthService(ApiClient api) : IAuthService
 {
@@ -59,5 +58,28 @@ public class ApiAuthService(ApiClient api) : IAuthService
             Email = user.GetProperty("email").GetString()!,
             Role = role
         };
+    }
+
+    public async Task ChangeUsernameAsync(string username)
+    {
+        var response = await api.PostAsync("settings", new { username });
+        if (!response.IsOk())
+            throw new ServiceException(ServiceError.Server);
+    }
+
+    public async Task ChangePasswordAsync(string password, string newPassword)
+    {
+        var response = await api.PostAsync("password", new { password, new_password = newPassword });
+        if (response.IsOk())
+            return;
+
+        throw new ServiceException(response.TryGetProperty("err", out var err)
+            ? err.GetInt32() switch
+            {
+                0 => ServiceError.WrongPassword,
+                1 => ServiceError.PasswordTooShort,
+                _ => ServiceError.Unknown
+            }
+            : ServiceError.Server);
     }
 }

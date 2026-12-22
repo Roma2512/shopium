@@ -9,4 +9,9 @@ public partial class ProfilePage : ContentPage
         InitializeComponent();
         BindingContext = viewModel;
     }
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        ((ProfileViewModel)BindingContext).Refresh();
+    }
 }

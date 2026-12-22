@@ -189,9 +189,6 @@
   <data name="TabStatistics" xml:space="preserve">
     <value>Статистика</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Раздел появится позже</value>
-  </data>
   <data name="Loading" xml:space="preserve">
     <value>Загрузка</value>
   </data>
@@ -281,18 +278,6 @@
   </data>
   <data name="ErrorPriceRange" xml:space="preserve">
     <value>Проверьте значения цены</value>
-  </data>
-  <data name="StatesDemo" xml:space="preserve">
-    <value>Проверка состояний</value>
-  </data>
-  <data name="ShowLoading" xml:space="preserve">
-    <value>Показать загрузку</value>
-  </data>
-  <data name="ShowError" xml:space="preserve">
-    <value>Показать ошибку</value>
-  </data>
-  <data name="ShowEmpty" xml:space="preserve">
-    <value>Показать пустой список</value>
   </data>
   <data name="ProductTitle" xml:space="preserve">
     <value>Товар</value>
@@ -392,5 +377,29 @@
   </data>
   <data name="OrderStatusCancelled" xml:space="preserve">
     <value>Отменён</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Имя профиля</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Сохранено</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Сменить пароль</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Текущий пароль</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Новый пароль</value>
+  </data>
+  <data name="ErrorWrongPassword" xml:space="preserve">
+    <value>Текущий пароль указан неверно</value>
   </data>
 </root>

@@ -2,7 +2,7 @@
 
 namespace Shopium.Services;
 
-public class SessionService(IAuthService auth, ISecureStorage storage)
+public class SessionService(IAuthService auth, ISecureStorage storage, ApiClient api)
 {
     private const string TokenKey = "auth_token";
 
@@ -53,9 +53,19 @@ public class SessionService(IAuthService auth, ISecureStorage storage)
         return CurrentUser;
     }
 
+    public async Task ChangeUsernameAsync(string username)
+    {
+        await auth.ChangeUsernameAsync(username);
+        CurrentUser!.Username = username;
+    }
+
+    public Task ChangePasswordAsync(string password, string newPassword) =>
+        auth.ChangePasswordAsync(password, newPassword);
+
     public void Logout()
     {
         storage.Remove(TokenKey);
+        api.Token = null;
         CurrentUser = null;
     }
 

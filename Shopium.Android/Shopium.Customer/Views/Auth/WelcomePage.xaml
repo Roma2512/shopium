@@ -4,7 +4,6 @@
     xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
     xmlns:c="clr-namespace:Shopium.Controls"
     xmlns:vm="clr-namespace:Shopium.ViewModels"
-    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
     x:Class="Shopium.Views.Auth.WelcomePage"
     x:DataType="vm:WelcomeViewModel" NavigationPage.HasNavigationBar="False">
     <ScrollView>
@@ -15,8 +14,6 @@
             <Button Text="{loc:Translate RegisterCustomer}" Command="{Binding RegisterCustomerCommand}"
                     Style="{StaticResource SecondaryButton}" />
             <c:LanguagePicker Margin="0,24,0,0" />
-            <Button Text="{loc:Translate StatesDemo}" Command="{Binding ShowStatesCommand}"
-                    Style="{StaticResource SecondaryButton}" IsVisible="{Binding IsDebug}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

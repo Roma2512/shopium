@@ -1,4 +1,3 @@
-using Shopium.Models;
 using Shopium.Services;
 using Shopium.Views.Customer;
 using Shopium.Views.Shared;
@@ -16,6 +15,7 @@ public class AppShell : Shell
         Routing.RegisterRoute(nameof(ProductDetailsPage), typeof(ProductDetailsPage));
         Routing.RegisterRoute(nameof(CheckoutPage), typeof(CheckoutPage));
         Routing.RegisterRoute(nameof(OrderHistoryPage), typeof(OrderHistoryPage));
+        Routing.RegisterRoute(nameof(SettingsPage), typeof(SettingsPage));
 
         var tabs = new TabBar();
         tabs.Items.Add(CreateTab("TabHome", "home.png", Resolve<HomePage>, "home"));
@@ -27,8 +27,6 @@ public class AppShell : Shell
     }
 
     private Page Resolve<TPage>() where TPage : Page => _services.GetRequiredService<TPage>();
-
-    private static Func<Page> Placeholder(string titleKey) => () => new PlaceholderPage(titleKey);
 
     private static ShellContent CreateTab(string titleKey, string icon, Func<Page> createPage, string? route = null)
     {

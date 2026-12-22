@@ -13,7 +13,8 @@ public enum ServiceError
     UsernameHasAt,
     PasswordTooShort,
     InvalidEmail,
-    EmailTaken
+    EmailTaken,
+    WrongPassword
 }
 
 public class ServiceException(ServiceError error) : Exception(error.ToString())

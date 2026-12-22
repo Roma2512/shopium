@@ -189,9 +189,6 @@
   <data name="TabStatistics" xml:space="preserve">
     <value>Statistics</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>This section is coming later</value>
-  </data>
   <data name="Loading" xml:space="preserve">
     <value>Loading</value>
   </data>
@@ -281,18 +278,6 @@
   </data>
   <data name="ErrorPriceRange" xml:space="preserve">
     <value>Check the price values</value>
-  </data>
-  <data name="StatesDemo" xml:space="preserve">
-    <value>State preview</value>
-  </data>
-  <data name="ShowLoading" xml:space="preserve">
-    <value>Show loading</value>
-  </data>
-  <data name="ShowError" xml:space="preserve">
-    <value>Show error</value>
-  </data>
-  <data name="ShowEmpty" xml:space="preserve">
-    <value>Show empty state</value>
   </data>
   <data name="ProductTitle" xml:space="preserve">
     <value>Product</value>
@@ -392,5 +377,29 @@
   </data>
   <data name="OrderStatusCancelled" xml:space="preserve">
     <value>Cancelled</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Profile name</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Change password</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Current password</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>New password</value>
+  </data>
+  <data name="ErrorWrongPassword" xml:space="preserve">
+    <value>Current password is incorrect</value>
   </data>
 </root>

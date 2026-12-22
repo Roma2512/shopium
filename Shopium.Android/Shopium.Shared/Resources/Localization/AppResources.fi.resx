@@ -189,9 +189,6 @@
   <data name="TabStatistics" xml:space="preserve">
     <value>Tilastot</value>
   </data>
-  <data name="ComingSoon" xml:space="preserve">
-    <value>Osio tulee myöhemmin</value>
-  </data>
   <data name="Loading" xml:space="preserve">
     <value>Ladataan</value>
   </data>
@@ -281,18 +278,6 @@
   </data>
   <data name="ErrorPriceRange" xml:space="preserve">
     <value>Tarkista hinnat</value>
-  </data>
-  <data name="StatesDemo" xml:space="preserve">
-    <value>Tilojen testaus</value>
-  </data>
-  <data name="ShowLoading" xml:space="preserve">
-    <value>Näytä lataus</value>
-  </data>
-  <data name="ShowError" xml:space="preserve">
-    <value>Näytä virhe</value>
-  </data>
-  <data name="ShowEmpty" xml:space="preserve">
-    <value>Näytä tyhjä lista</value>
   </data>
   <data name="ProductTitle" xml:space="preserve">
     <value>Tuote</value>
@@ -392,5 +377,29 @@
   </data>
   <data name="OrderStatusCancelled" xml:space="preserve">
     <value>Peruttu</value>
+  </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="ProfileName" xml:space="preserve">
+    <value>Profiilin nimi</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Tallenna</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Tallennettu</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Vaihda salasana</value>
+  </data>
+  <data name="CurrentPassword" xml:space="preserve">
+    <value>Nykyinen salasana</value>
+  </data>
+  <data name="NewPassword" xml:space="preserve">
+    <value>Uusi salasana</value>
+  </data>
+  <data name="ErrorWrongPassword" xml:space="preserve">
+    <value>Nykyinen salasana on väärä</value>
   </data>
 </root>
