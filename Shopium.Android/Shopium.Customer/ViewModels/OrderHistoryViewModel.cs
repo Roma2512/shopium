@@ -9,7 +9,7 @@ public partial class OrderHistoryViewModel(IOrderService orderService) : BaseVie
 {
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
-    private IReadOnlyList<Order> _orders = [];
+    private IReadOnlyList<OrderGroup> _groups = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -18,21 +18,19 @@ public partial class OrderHistoryViewModel(IOrderService orderService) : BaseVie
     [ObservableProperty]
     private bool _isRefreshing;
 
-    public bool IsEmpty => IsLoaded && Orders.Count == 0;
+    private IReadOnlyList<Order> _orders = [];
+
+    public bool IsEmpty => IsLoaded && Groups.Count == 0;
 
     [RelayCommand]
-    private Task LoadAsync() => RunAsync(async () =>
-    {
-        Orders = await orderService.GetMineAsync();
-        IsLoaded = true;
-    });
+    private Task LoadAsync() => RunAsync(async () => Show(await orderService.GetMineAsync()));
+
     [RelayCommand]
     private async Task RefreshAsync()
     {
         try
         {
-            Orders = await orderService.GetMineAsync();
-            IsLoaded = true;
+            Show(await orderService.GetMineAsync());
             ErrorKey = null;
         }
         catch (ServiceException ex)
@@ -45,4 +43,16 @@ public partial class OrderHistoryViewModel(IOrderService orderService) : BaseVie
         }
     }
 
+    protected override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        Show(_orders);
+    }
+
+    private void Show(IReadOnlyList<Order> orders)
+    {
+        _orders = orders;
+        Groups = OrderGroup.Build(orders, LocalizationService.Instance["OrderFrom"]);
+        IsLoaded = true;
+    }
 }
