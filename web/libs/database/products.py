@@ -668,7 +668,7 @@ def get_review(review_id):
         session.close()
 
 
-def get_reviews(product_id=None, seller_id=None, uid=None, limit=-1, offset=0):
+def get_reviews(product_id=None, seller_id=None, uid=None, rating=None, limit=-1, offset=0):
     session = SESSION()
     try:
         query = session.query(Review).order_by(Review.create.desc())
