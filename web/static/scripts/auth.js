@@ -76,7 +76,12 @@ loginForm.addEventListener('submit', async (e) => {
         });
 
         if (!data || data.ok !== true) {
-            showError('Неверный email или пароль');
+            if (data.err === 1){
+                showError('Неверный email или пароль');
+            } else {
+                showError('Много попыток попробуйте позже');
+            }
+
             return;
         }
         if (data.token) Shopium.setTokenCookie(data.token);

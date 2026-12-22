@@ -7,6 +7,9 @@ class ApiPages:
         self.app = app
         self.auth = auth
 
+        self.ips_ban = {}
+        self.user_ban = {}
+
         self.app.add_url_rule("/api", view_func=self.apiPage, methods=['GET', 'POST'])
 
     def _to_json(self, obj):
@@ -302,10 +305,10 @@ class ApiPages:
                     password = data.get("password", "")
                     new_password = data.get("new_password", "")
                     if not verify_password(password, user.password):
-                        return jsonify({"ok": False, "err": 0, "msg": "bad_pass"})
+                        return jsonify({"ok": False, "err": 0})
 
                     if len(new_password) < 6:
-                        return jsonify({"ok": False, "err": 1, "msg": "bad_pass"})
+                        return jsonify({"ok": False, "err": 1})
 
                     ok = update_user(user.id, password=hash_password(new_password))
                     if ok:
@@ -318,10 +321,23 @@ class ApiPages:
                     password = data.get("password", "")
                     user = get_user_by_identifier(identifier)
                     time.sleep(random.randint(1, 100)/100)
-                    if user and verify_password(password, user.password):
-                        return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
+                    if user:
+                        user_ban = self.user_ban.get(str(user.id), {})
+                        if user_ban and (datetime.now() - user_ban.get("last", datetime.now()) < timedelta(seconds=1) or user_ban.get("attempts", 0) > 5):
+                            if datetime.now() - user_ban.get("last", datetime.now()) < timedelta(hours=1):
+                                return jsonify({"ok": False, "err": 0})
+                        if verify_password(password, user.password):
+                            if user_ban:
+                                del self.user_ban[str(user.id)]
+                            return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
+                        else:
+                            if not user_ban:
+                                self.user_ban[str(user.id)] = {}
+                            self.user_ban[str(user.id)]["attempts"] = user_ban.get("attempts", 0) + 1
+                            self.user_ban[str(user.id)]["last"] = datetime.now()
+                            return jsonify({"ok": False, "err": 1})
                     else:
-                        return jsonify({"ok": False, "err": 1, "msg": "bad_pass"})
+                        return jsonify({"ok": False, "err": 1})
 
                 case "registration":
                     username = (data.get("username") or "").strip()
@@ -329,22 +345,22 @@ class ApiPages:
                     password = data.get("password", "")
 
                     if not username or not email or not password:
-                        return jsonify({"ok": False, "err": 1, "msg": "bad_req"})
+                        return jsonify({"ok": False, "err": 1})
                     if len(username) < 2 or len(username) > 32:
-                        return jsonify({"ok": False, "err": 2, "msg": "bad_name"})
+                        return jsonify({"ok": False, "err": 2})
                     if "@" in username:
-                        return jsonify({"ok": False, "err": 3, "msg": "bad_name"})
+                        return jsonify({"ok": False, "err": 3})
                     if len(password) < 6:
-                        return jsonify({"ok": False, "err": 4, "msg": "bad_pass"})
+                        return jsonify({"ok": False, "err": 4})
                     if "@" not in email or "." not in email.split("@")[-1]:
-                        return jsonify({"ok": False, "err": 5, "msg": "bad_email"})
+                        return jsonify({"ok": False, "err": 5})
 
                     if get_user_by_username(username):
-                        return jsonify({"ok": False, "err": 6, "msg": "taken"})
+                        return jsonify({"ok": False, "err": 6})
 
                     user = add_user(email=email, password=hash_password(password), username=username, role="customer")
                     if not user:
-                        return jsonify({"ok": False, "err": 7, "msg": "fail"})
+                        return jsonify({"ok": False, "err": 7})
 
                     return jsonify({"ok": True, "token": self.auth.add_token(user.id)})
 

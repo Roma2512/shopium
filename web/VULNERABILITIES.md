@@ -13,7 +13,7 @@
 | 7 | Бессмысленно | Flask `debug=True` на `0.0.0.0` + отключённая обработка исключений в API | `web/app.py`, `web/pages/api.py` |
 | 8 | Исправлено | Утечка сессий БД (не закрываются сессии) → DoS | `web/libs/database/users.py` |
 | 9 | Исправлено | Слабые/неправильные механики авторизации: логирование паролей, не-HttpOnly cookie, отсутствие отзыва токенов, баг `remove_tokens` | `web/pages/api.py`, `web/libs/authorization.py`, `web/static/scripts/common.js` |
-| 10 | Средний | Brute-force логина/регистрации/пароля, отсутствие rate limiting | `web/pages/api.py` |
+| 10 | Исправлено | Brute-force логина/регистрации/пароля, отсутствие rate limiting | `web/pages/api.py` |
 | 11 | Средний | Дублирование username через `settings`, отсутствие валидации email/username | `web/pages/api.py`, `web/libs/database/users.py` |
 | 12 | Средний | Некорректная бизнес-логика заказов (заказ неактивных товаров, `product.quantity`, потеря заказов, гонка остатков) | `web/pages/api.py`, `web/libs/database/products.py` |
 | 13 | Средний | Нет ограничений на размер загружаемых изображений/base64 → DoS | `web/pages/api.py` |
