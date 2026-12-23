@@ -28,7 +28,7 @@ class ApiPages:
             match data.get("mode", ""):
                 case "products":
                     products = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
 
@@ -46,7 +46,7 @@ class ApiPages:
 
                 case "categories":
                     categories = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
                     for category in search_categories(data.get("prompt", ""), limit=limit, offset=offset):
@@ -55,7 +55,7 @@ class ApiPages:
 
                 case "reviews":
                     reviews = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
                     pid = data.get("pid")
@@ -63,10 +63,7 @@ class ApiPages:
                     rating = data.get("rating")
                     prompt = data.get("prompt", "")
 
-                    source = (search_review(prompt, product_id=pid, seller_id=sid,user_id=data.get("uid"), limit=limit, offset=offset)
-                              if prompt else
-                              get_reviews(product_id=pid, uid=data.get("uid"), seller_id=sid,rating=rating, limit=limit, offset=offset))
-
+                    source = search_review(prompt, product_id=pid, seller_id=sid, rating=rating, user_id=data.get("uid"), limit=limit, offset=offset)
                     for review in source:
                         item = self._to_json(review)
                         item["product"] = self._to_json(get_product(review.product_id))
@@ -83,7 +80,7 @@ class ApiPages:
 
                 case "sellers":
                     sellers = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
                     for seller in search_seller(data.get("prompt", ""), data.get("status"), limit, offset):
@@ -93,7 +90,7 @@ class ApiPages:
 
                 case "users":
                     users = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
                     for user in search_user(data.get("prompt", ""), data.get("role"), limit, offset):
@@ -117,7 +114,7 @@ class ApiPages:
                             order_uid = user.id
 
                     orders = []
-                    limit, offset = data.get("limit", 30), data.get("offset", 0)
+                    limit, offset = int(data.get("limit", 30)), int(data.get("offset", 0))
                     if limit > 100 or limit < 1:
                         return jsonify({"ok": False, "msg": "bad_limit"})
 
@@ -191,6 +188,7 @@ class ApiPages:
                     cart = get_cart(user.id)
                     if not cart: return jsonify({"ok": False, "msg": "no_cart"})
                     quantity = data.get("quantity")
+                    quantity = int(quantity) if isinstance(quantity, int) else None
                     if quantity is None: return jsonify({"ok": False, "msg": "bad_qty"})
 
                     cart_item = None
@@ -550,13 +548,19 @@ class ApiPages:
                     if not user or not user.seller or user.seller.status == "pending":
                         return jsonify({"ok": False, "msg": "pending"})
                     product = get_product(data.get("pid"))
+                    price = data.get("price", 0)
+                    stock = data.get("stock", 0)
+                    if price <= 0 or price > 100000000:
+                        return jsonify({"ok": False, "msg": "invalid_price"})
+                    if stock <= 0:
+                        return jsonify({"ok": False, "msg": "invalid_stock"})
                     if not product:
-                        out = add_product(seller_id=user.seller.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"))
+                        out = add_product(seller_id=user.seller.id, title=data.get("title"), description=data.get("description"), price=price, stock=stock)
                     else:
                         if not user.seller.id == product.seller_id:
                             return jsonify({"ok": False, "msg": "no_access"})
 
-                        out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=data.get("price"), stock=data.get("stock"), status="draft")
+                        out = update_product(product_id=product.id, title=data.get("title"), description=data.get("description"), price=price, stock=stock, status="draft")
                     ok = bool(out)
                     return jsonify({"ok": ok, **({} if ok else {"msg": "fail"})})
 
@@ -663,6 +667,7 @@ class ApiPages:
                     if not review or review.uid != user.id:
                         return jsonify({"ok": False, "msg": "no_access"})
                     rating = data.get("rating")
+                    rating = int(rating) if isinstance(rating, int) else None
                     comment = data.get("comment", data.get("text", ""))
                     if rating is not None:
                         try:

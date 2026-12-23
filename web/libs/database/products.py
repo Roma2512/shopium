@@ -413,7 +413,7 @@ def add_order(uid, address, product_id, quantity):
     try:
         # Проверяем существование товара
         product = session.query(Product).filter_by(id=product_id).first()
-        if not product:
+        if not product and product.status == "active":
             return False
 
         quantity = int(quantity)
@@ -668,7 +668,7 @@ def get_review(review_id):
         session.close()
 
 
-def get_reviews(product_id=None, seller_id=None, uid=None, rating=None, limit=-1, offset=0):
+def get_reviews(product_id=None, seller_id=None, uid=None, limit=-1, offset=0):
     session = SESSION()
     try:
         query = session.query(Review).order_by(Review.create.desc())
@@ -693,6 +693,7 @@ def get_reviews(product_id=None, seller_id=None, uid=None, rating=None, limit=-1
 
 
 def search_review(prompt: str, product_id=None, seller_id=None, user_id=None,
+                  rating: int = None,
                   limit: int = -1, offset: int = 0):
     session = SESSION()
     try:
@@ -704,6 +705,8 @@ def search_review(prompt: str, product_id=None, seller_id=None, user_id=None,
                 query = query.filter(Review.seller_id == seller_id)
             if user_id is not None:
                 query = query.filter(Review.uid == user_id)
+            if rating is not None:
+                query = query.filter(Review.rating == rating)
             if limit > 0:
                 query = query.limit(limit)
             if offset > 0:
@@ -724,8 +727,10 @@ def search_review(prompt: str, product_id=None, seller_id=None, user_id=None,
                 query = query.filter(Review.product_id == product_id)
             if seller_id is not None:
                 query = query.filter(Review.seller_id == seller_id)
-            if uid is not None:
-                query = query.filter(Review.uid == uid)
+            if user_id is not None:
+                query = query.filter(Review.uid == user_id)
+            if rating is not None:
+                query = query.filter(Review.rating == rating)
             review = query.first()
             if review:
                 session.expunge(review)
@@ -755,8 +760,10 @@ def search_review(prompt: str, product_id=None, seller_id=None, user_id=None,
             query = query.filter(Review.product_id == product_id)
         if seller_id is not None:
             query = query.filter(Review.seller_id == seller_id)
-        if uid is not None:
-            query = query.filter(Review.uid == uid)
+        if user_id is not None:
+            query = query.filter(Review.uid == user_id)
+        if rating is not None:
+            query = query.filter(Review.rating == rating)
 
         query = query.order_by(desc("relevance_score"))
 

@@ -14,7 +14,7 @@ class User(DataBase):
     id = db.Column(db.Integer, primary_key=True)
     email = db.Column(db.String(255), unique=True, nullable=False)
     password = db.Column(db.String, nullable=False)
-    username = db.Column(db.String(32), nullable=False)
+    username = db.Column(db.String(32), unique=True, nullable=False)
     avatar = db.Column(db.String, nullable=True, default="")
     role = db.Column(db.String(20), nullable=False, default="customer")  # customer / seller / admin
     create = db.Column(db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

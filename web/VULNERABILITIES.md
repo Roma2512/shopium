@@ -14,11 +14,11 @@
 | 8 | Исправлено | Утечка сессий БД (не закрываются сессии) → DoS | `web/libs/database/users.py` |
 | 9 | Исправлено | Слабые/неправильные механики авторизации: логирование паролей, не-HttpOnly cookie, отсутствие отзыва токенов, баг `remove_tokens` | `web/pages/api.py`, `web/libs/authorization.py`, `web/static/scripts/common.js` |
 | 10 | Исправлено | Brute-force логина/регистрации/пароля, отсутствие rate limiting | `web/pages/api.py` |
-| 11 | Средний | Дублирование username через `settings`, отсутствие валидации email/username | `web/pages/api.py`, `web/libs/database/users.py` |
-| 12 | Средний | Некорректная бизнес-логика заказов (заказ неактивных товаров, `product.quantity`, потеря заказов, гонка остатков) | `web/pages/api.py`, `web/libs/database/products.py` |
+| 11 | Исправлено | Дублирование username через `settings`, отсутствие валидации email/username | `web/pages/api.py`, `web/libs/database/users.py` |
+| 12 | Исправлено | Некорректная бизнес-логика заказов (заказ неактивных товаров, `product.quantity`, потеря заказов, гонка остатков) | `web/pages/api.py`, `web/libs/database/products.py` |
 | 13 | Средний | Нет ограничений на размер загружаемых изображений/base64 → DoS | `web/pages/api.py` |
-| 14 | Средний | Отрицательные цены/остатки и отсутствие серверной валидации товаров | `web/pages/api.py`, `web/libs/database/products.py` |
-| 15 | Средний | Публичный доступ к черновикам/заблокированным товарам и магазинам | `web/pages/api.py`, `web/pages/products.py`, `web/pages/seller.py` |
+| 14 | Исправлено | Отрицательные цены/остатки и отсутствие серверной валидации товаров | `web/pages/api.py`, `web/libs/database/products.py` |
+| 15 | Мало смысла | Публичный доступ к черновикам/заблокированным товарам и магазинам | `web/pages/api.py`, `web/pages/products.py`, `web/pages/seller.py` |
 | 16 | Низкий | Динамический путь шаблона в админке | `web/pages/admin.py` |
 | 17 | Низкий | Хрупкая «санитизация» путей в `/cover` и `/avatar` | `web/pages/products.py`, `web/pages/profile.py` |
 ---
