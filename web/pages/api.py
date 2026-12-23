@@ -1,6 +1,6 @@
 from web.libs import *
 from PIL import Image
-import base64, hashlib, io, random, time
+import base64, hashlib, io, random, time, re
 
 class ApiPages:
     def __init__(self, app, auth: Authorization):
@@ -356,9 +356,9 @@ class ApiPages:
                         return jsonify({"ok": False, "err": 3})
                     if len(password) < 6:
                         return jsonify({"ok": False, "err": 4})
-                    if "@" not in email or "." not in email.split("@")[-1]:
+                    EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+                    if not isinstance(email, str) or not EMAIL_REGEX.match(email.strip()):
                         return jsonify({"ok": False, "err": 5})
-
                     if get_user_by_username(username):
                         return jsonify({"ok": False, "err": 6})
 
