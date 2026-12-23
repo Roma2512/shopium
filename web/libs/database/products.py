@@ -836,3 +836,17 @@ def get_average_rating(product_id=None, seller_id=None):
         return 0.0
     finally:
         session.close()
+
+def get_reviews_count(product_id=None, seller_id=None):
+    session = SESSION()
+    try:
+        query = session.query(func.count(Review.id))
+        if product_id is not None:
+            query = query.filter(Review.product_id == product_id)
+        if seller_id is not None:
+            query = query.filter(Review.seller_id == seller_id)
+        return int(query.scalar() or 0)
+    except Exception:
+        return 0
+    finally:
+        session.close()

@@ -52,6 +52,19 @@ function renderProduct(p) {
     title.className = 'title';
     title.textContent = p.title || 'Без названия';
 
+    const rating = document.createElement('div');
+    rating.className = 'rating';
+    const ratingValue = Number(p.rating) || 0;
+    const reviewsCount = Number(p.reviews_count) || 0;
+    if (reviewsCount > 0) {
+        rating.innerHTML =
+            '<span class="rating-stars">' + Shopium.renderStarSpans(Math.round(ratingValue)) + '</span>' +
+            '<span class="rating-value">' + ratingValue.toFixed(1) + '</span>' +
+            '<span class="rating-count">' + reviewsCount + ' ' + Shopium.reviewsWord(reviewsCount) + '</span>';
+    } else {
+        rating.innerHTML = '<span class="rating-count">Нет отзывов</span>';
+    }
+
     const stock = document.createElement('div');
     stock.className = 'stock';
     stock.textContent = 'В наличии: ' + (p.stock ?? 0);
@@ -60,7 +73,7 @@ function renderProduct(p) {
     price.className = 'price';
     price.textContent = Shopium.formatRub(p.price);
 
-    info.append(title, stock, price);
+    info.append(title, rating, stock, price);
     card.append(img, info);
     return card;
 }

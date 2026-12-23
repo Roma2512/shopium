@@ -40,7 +40,10 @@ class ApiPages:
                         offset=offset,
                         category=data.get("category")
                     ):
-                        products.append(self._to_json(product))
+                        item = self._to_json(product)
+                        item["rating"] = round(get_average_rating(product_id=product.id),1)
+                        item["reviews_count"] = get_reviews_count(product_id=product.id)
+                        products.append(item)
 
                     return jsonify({"ok": True, "products": products})
 
