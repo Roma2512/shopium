@@ -17,6 +17,11 @@ namespace Shopium.WPF.Services
                     Admin_MainPage => "Shopium Panel",
                     _ => "Shopium"
                 };
+                mainWindow.MinWidth = page switch
+                {
+                    Admin_MainPage => 980,
+                    _ => 932
+                };
             }
         }
     }

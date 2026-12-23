@@ -8,12 +8,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
+using Shopium.WPF.Services;
 
 namespace Shopium.WPF.Views
 {
@@ -26,14 +21,7 @@ namespace Shopium.WPF.Views
         {
             InitializeComponent();
         }
-        private void LoginButton_Click(object sender, RoutedEventArgs e)
-        {
-            var mainWindow = Application.Current.MainWindow as MainWindow;
-            if (mainWindow != null)
-            {
-                mainWindow.HostPageControl.Content = new LoginPage();
-            }
-        }
+        private void LoginButton_Click(object sender, RoutedEventArgs e) => NavigationService.NavigateTo(new LoginPage());
         private async void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             JsonElement result;
