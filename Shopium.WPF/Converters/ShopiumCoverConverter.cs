@@ -11,21 +11,23 @@ public class ShopiumCoverConverter : IValueConverter
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        var fileName = value?.ToString();
+        var images = value as IEnumerable<string>;
+        var fileName = images?.FirstOrDefault();
         Debug.WriteLine($"[GetImage-Filename]: {fileName}");
         if (string.IsNullOrWhiteSpace(fileName))
             return null;
 
         var url = $"{BaseUrl}{fileName}";
         Debug.WriteLine($"[GetImage-Url]: {url}");
-        var image = new BitmapImage();
-        image.BeginInit();
-        image.UriSource = new Uri(url, UriKind.Absolute);
-        image.CacheOption = BitmapCacheOption.OnLoad;
-        image.EndInit();
-        image.Freeze();
+        var bitmap = new BitmapImage();
+        bitmap.BeginInit();
+        bitmap.UriSource = new Uri(url, UriKind.Absolute);
+        bitmap.CacheOption = BitmapCacheOption.OnLoad;
+        bitmap.EndInit();
+        bitmap.Freeze();
 
-        return image;
+        return bitmap;
+
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)=>throw new NotSupportedException();
