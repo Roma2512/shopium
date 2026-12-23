@@ -6,12 +6,15 @@
       xmlns:local="clr-namespace:Shopium.WPF.Views"
       xmlns:loc="clr-namespace:Shopium.WPF.Localization"
       xmlns:vm="clr-namespace:Shopium.WPF.ViewModels"
+      xmlns:conv="clr-namespace:Shopium.WPF.Converters"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.DataContext>
         <vm:AdminMainVM/>
     </UserControl.DataContext>
-
+    <UserControl.Resources>
+        <conv:ShopiumCoverConverter x:Key="ShopiumCoverConverter" />
+    </UserControl.Resources>
     <Grid Background="{StaticResource PageBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -358,8 +361,9 @@
 																   FontWeight="SemiBold"
 																   HorizontalAlignment="Center"
 																   VerticalAlignment="Center" />
-                                                        <Image Source="{Binding PreviewImage}"
-															   Stretch="UniformToFill" />
+                                                        <Image Source="{Binding [Images][0], 
+                                                                Converter={StaticResource ShopiumCoverConverter}}"
+                                                                Stretch="UniformToFill" />
                                                     </Grid>
                                                 </Border>
 
