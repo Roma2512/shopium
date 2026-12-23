@@ -66,11 +66,11 @@ namespace Shopium.WPF.Views
                         case "admin":
                             NavigationService.NavigateTo(new Admin_MainPage());
                             break;
-                        case "customer":
-                            MessageBox.Show("App available only for sellers", "Access error");
-                            break;
                         case "seller":
                             NavigationService.NavigateTo(new Seller_MainPage(currentuser));
+                            break;
+                        default:
+                            MessageBox.Show("App available only for sellers", "Access error");
                             break;
                     }
                 }
