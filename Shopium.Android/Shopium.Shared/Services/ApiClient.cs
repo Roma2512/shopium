@@ -2,6 +2,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Globalization;
 
 namespace Shopium;
 
@@ -67,4 +68,9 @@ json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Num
 json.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
 ? value.GetString() ?? ""
 : "";
+    public static DateTime GetDate(this JsonElement json, string name) =>
+    DateTime.TryParse(json.GetText(name), CultureInfo.InvariantCulture,
+        DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var date)
+        ? date.ToLocalTime()
+        : default;
 }

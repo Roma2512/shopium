@@ -402,4 +402,31 @@
   <data name="ErrorWrongPassword" xml:space="preserve">
     <value>Current password is incorrect</value>
   </data>
+  <data name="Reviews" xml:space="preserve">
+    <value>Reviews</value>
+  </data>
+  <data name="NoReviews" xml:space="preserve">
+    <value>No reviews yet</value>
+  </data>
+  <data name="YourReview" xml:space="preserve">
+    <value>Your review</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="SendReview" xml:space="preserve">
+    <value>Submit review</value>
+  </data>
+  <data name="DeleteReview" xml:space="preserve">
+    <value>Delete review</value>
+  </data>
+  <data name="ErrorReviewDuplicate" xml:space="preserve">
+    <value>You have already reviewed this product</value>
+  </data>
+  <data name="ErrorReviewNotDelivered" xml:space="preserve">
+    <value>You can review a product after it is delivered</value>
+  </data>
 </root>

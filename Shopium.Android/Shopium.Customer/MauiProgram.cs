@@ -30,6 +30,7 @@ public static class MauiProgram
     }
 
     private static IServiceCollection AddDataServices(this IServiceCollection services) => services
+        .AddSingleton<IReviewService, ApiReviewService>()
         .AddSingleton<ApiClient>()
         .AddSingleton<IAuthService, ApiAuthService>()
         .AddSingleton<ICategoryService, ApiCategoryService>()

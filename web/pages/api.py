@@ -453,7 +453,7 @@ class ApiPages:
 
                 case "seller_create":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role.seller or user.role == "admin":
+                    if not user or user.seller or user.role == "admin":
                         return jsonify({"ok": False, "msg": "bad_role"})
 
                     store_name = data.get("store_name", "")
@@ -691,4 +691,4 @@ class ApiPages:
                 case _:
                     return jsonify({"ok": False, "msg": "unknown_mode"})
         #except:
-        #    return jsonify({"ok": False, "msg": "unknown_mode"})
+        #    return jsonify({"ok": False, "msg": "unknown_error"})

@@ -25,6 +25,49 @@
                 </Border>
                 <Label Text="{loc:Translate OutOfStock}" Style="{StaticResource ErrorText}" IsVisible="{Binding IsOutOfStock}" />
                 <Button Text="{loc:Translate AddToCart}" Command="{Binding AddToCartCommand}" IsEnabled="{Binding InStock}" />
+
+                <Grid ColumnDefinitions="*,Auto" Margin="0,12,0,0">
+                    <Label Text="{loc:Translate Reviews}" Style="{StaticResource Subtitle}" />
+                    <Label Grid.Column="1" Text="{Binding AverageRating, StringFormat='★ {0:F1}'}"
+                           Style="{StaticResource Subtitle}" IsVisible="{Binding HasReviews}" />
+                </Grid>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="{loc:Translate YourReview}" Style="{StaticResource Secondary}" />
+                        <Picker Title="{loc:Translate Rating}" ItemsSource="{Binding Ratings}"
+                                SelectedItem="{Binding Rating}" />
+                        <Editor Text="{Binding Comment}" Placeholder="{loc:Translate Comment}" AutoSize="TextChanges" />
+                        <Label Text="{Binding ReviewError}" Style="{StaticResource ErrorText}"
+                               IsVisible="{Binding HasReviewError}" />
+                        <Button Text="{loc:Translate SendReview}" Command="{Binding SaveReviewCommand}"
+                                IsVisible="{Binding CanAddReview}" />
+                        <Button Text="{loc:Translate Save}" Command="{Binding SaveReviewCommand}"
+                                IsVisible="{Binding HasMyReview}" />
+                        <Button Text="{loc:Translate DeleteReview}" Command="{Binding DeleteReviewCommand}"
+                                Style="{StaticResource SecondaryButton}" IsVisible="{Binding HasMyReview}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{loc:Translate NoReviews}" Style="{StaticResource Secondary}"
+                       IsVisible="{Binding HasNoReviews}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reviews}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="m:Review">
+                            <Border Style="{StaticResource Card}">
+                                <VerticalStackLayout Spacing="4">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <Label Text="{Binding Username}" Style="{StaticResource Subtitle}" />
+                                        <Label Grid.Column="1" Text="{Binding Stars}" />
+                                    </Grid>
+                                    <Label Text="{Binding Comment}" />
+                                    <Label Text="{Binding CreatedAt, StringFormat='{0:d}'}"
+                                           Style="{StaticResource Secondary}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
         <c:LoadingView IsVisible="{Binding IsBusy}" />
