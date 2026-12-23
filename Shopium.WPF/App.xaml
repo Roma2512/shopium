@@ -12,6 +12,7 @@
                 <ResourceDictionary Source="./Themes/Styles.xaml"/>
                 <ResourceDictionary Source="./Themes/AdminColors.xaml"/>
                 <ResourceDictionary Source="./Themes/AdminStyles.xaml"/>
+                <ResourceDictionary Source="/Themes/RegisterPageColors.xaml"/>
             </ResourceDictionary.MergedDictionaries>
             <conv:StockToBoolConverter x:Key="StockToBoolConverter"/>
         </ResourceDictionary>

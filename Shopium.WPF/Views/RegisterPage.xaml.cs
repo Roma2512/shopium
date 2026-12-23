@@ -38,7 +38,7 @@ namespace Shopium.WPF.Views
                 {
                     username = UsernameBox.Text,
                     password = PassBox.Text,
-                    email = $"{randomLetters}@gmail.com"
+                    email = MailBox.Text
                 });
             }
             catch (Exception ex)
