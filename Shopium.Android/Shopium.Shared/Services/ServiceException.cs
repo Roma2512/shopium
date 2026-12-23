@@ -14,7 +14,9 @@ public enum ServiceError
     PasswordTooShort,
     InvalidEmail,
     EmailTaken,
-    WrongPassword
+    WrongPassword,
+    ReviewDuplicate,
+    ReviewNotDelivered
 }
 
 public class ServiceException(ServiceError error) : Exception(error.ToString())

@@ -402,4 +402,31 @@
   <data name="ErrorWrongPassword" xml:space="preserve">
     <value>Nykyinen salasana on väärä</value>
   </data>
+  <data name="Reviews" xml:space="preserve">
+    <value>Arvostelut</value>
+  </data>
+  <data name="NoReviews" xml:space="preserve">
+    <value>Ei vielä arvosteluja</value>
+  </data>
+  <data name="YourReview" xml:space="preserve">
+    <value>Arvostelusi</value>
+  </data>
+  <data name="Rating" xml:space="preserve">
+    <value>Arvosana</value>
+  </data>
+  <data name="Comment" xml:space="preserve">
+    <value>Kommentti</value>
+  </data>
+  <data name="SendReview" xml:space="preserve">
+    <value>Lähetä arvostelu</value>
+  </data>
+  <data name="DeleteReview" xml:space="preserve">
+    <value>Poista arvostelu</value>
+  </data>
+  <data name="ErrorReviewDuplicate" xml:space="preserve">
+    <value>Olet jo arvostellut tämän tuotteen</value>
+  </data>
+  <data name="ErrorReviewNotDelivered" xml:space="preserve">
+    <value>Voit arvostella tuotteen toimituksen jälkeen</value>
+  </data>
 </root>
