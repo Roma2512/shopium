@@ -1,6 +1,4 @@
-// =====================================================
 //  МОИ ТОВАРЫ — список через /api (mode: "products")
-// =====================================================
 (function () {
     const pageEl = document.querySelector('.sp-page');
     const rawShopId = pageEl && pageEl.dataset.shopId;
