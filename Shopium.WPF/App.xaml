@@ -16,6 +16,8 @@
             </ResourceDictionary.MergedDictionaries>
             <conv:StockToBoolConverter x:Key="StockToBoolConverter"/>
             <conv:CoverConverter x:Key="CoverConverter"/>
+            <conv:FilePathToImageConverter x:Key="FilePathToImageConverter" />
+            <conv:AvatarConverter x:Key="AvatarConverter" />
         </ResourceDictionary>
 
     </Application.Resources>

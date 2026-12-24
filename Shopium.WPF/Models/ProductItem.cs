@@ -13,15 +13,19 @@ public class ProductItem
 {
     public int Id { get; set; }
     public string Title { get; set; } = "";
+    public string Description { get; set; } = "";
     [DataMember(Name = "images")]
     public List<string>? Images { get; set; }
     public string Seller { get; set; } = "";
+    public decimal Price { get; set; }
     public string PriceText { get; set; } = "";
     public string Status { get; set; } = "";
     public string StatusLabel { get; set; } = "";
+    public int Stock { get; set; }
+    public string StockText => Stock + " шт.";
     public string Initial => string.IsNullOrWhiteSpace(Title)
         ? "?"
         : Title.Trim()[0].ToString().ToUpperInvariant();
     public string IdText => $"#{Id}";
-    public List<object> Actions { get; } = new();
+    public List<ActionItem> Actions { get; set; } = new();
 }
