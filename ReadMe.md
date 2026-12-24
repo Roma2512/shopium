@@ -6,9 +6,9 @@ Shopium — кроссплатформенная e-commerce платформа �
 
 | Платформа | Роли | Разработчик |
 | --------- | ---- | ----------- |
-| **Web** | Клиент, Продавец, Администратор | [Roma2512](https://github.com/Roma2512),[gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
-| **Android** | Клиент, Продавец | [j4nqq](https://github.com/j4nqq),[gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
-| **WPF (Desktop)** | Продавец, Администратор | [xeroxives](https://github.com/xeroxives),[gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
+| **Web** | Клиент, Продавец, Администратор | [Roma2512](https://chat.deepseek.com/), [gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
+| **Android** | Клиент, Продавец | [j4nqq](https://claude.com/), [gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
+| **WPF (Desktop)** | Продавец, Администратор | [xeroxives](https://chat.qwen.ai/), [gammaqwer5-lab](https://github.com/gammaqwer5-lab) |
 
 ## 📂 Структура проекта
 
