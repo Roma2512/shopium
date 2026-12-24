@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Auth.SellerRegisterPage"
+    x:DataType="vm:SellerRegisterViewModel" Title="{loc:Translate RegisterSeller}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Entry Text="{Binding Username}" Placeholder="{loc:Translate Username}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Text="{Binding Email}" Placeholder="{loc:Translate Email}" Keyboard="Email" />
+            <Entry Text="{Binding Password}" Placeholder="{loc:Translate Password}" IsPassword="True" />
+            <Entry Text="{Binding PasswordRepeat}" Placeholder="{loc:Translate PasswordRepeat}" IsPassword="True" />
+            <Entry Text="{Binding StoreName}" Placeholder="{loc:Translate StoreName}" MaxLength="70" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding HasError}" />
+            <Button Text="{loc:Translate Register}" Command="{Binding RegisterCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

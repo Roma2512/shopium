@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Seller.PendingPage"
+    x:DataType="vm:PendingViewModel" NavigationPage.HasNavigationBar="False">
+    <RefreshView IsRefreshing="{Binding IsRefreshing}" Command="{Binding RefreshCommand}">
+        <ScrollView>
+            <VerticalStackLayout Padding="24" Spacing="16">
+                <Label Text="{Binding Message}" Style="{StaticResource Subtitle}"
+                       HorizontalTextAlignment="Center" Margin="0,48,0,0" />
+                <Entry Text="{Binding StoreName}" Placeholder="{loc:Translate StoreName}" MaxLength="70"
+                       IsVisible="{Binding CanApply}" />
+                <Button Text="{loc:Translate SendApplication}" Command="{Binding ApplyCommand}"
+                        IsVisible="{Binding CanApply}" />
+                <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding HasError}" />
+                <Button Text="{loc:Translate CheckStatus}" Command="{Binding CheckCommand}" />
+                <c:LanguagePicker />
+                <Button Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}"
+                        Style="{StaticResource SecondaryButton}" />
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>

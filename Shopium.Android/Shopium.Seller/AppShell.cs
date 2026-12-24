@@ -1,0 +1,29 @@
+using Shopium.Services;
+
+namespace Shopium;
+
+public class AppShell : Shell
+{
+    public AppShell(IServiceProvider services)
+    {
+        var tabs = new TabBar();
+        tabs.Items.Add(CreateTab("TabStatistics", "statistics.png", () => new ContentPage()));
+        tabs.Items.Add(CreateTab("TabOrders", "orders.png", () => new ContentPage()));
+        tabs.Items.Add(CreateTab("TabProducts", "products.png", () => new ContentPage()));
+        tabs.Items.Add(CreateTab("TabProfile", "profile.png", () => new ContentPage()));
+
+        Items.Add(tabs);
+    }
+
+    private static ShellContent CreateTab(string titleKey, string icon, Func<Page> createPage)
+    {
+        var content = new ShellContent
+        {
+            Icon = icon,
+            ContentTemplate = new DataTemplate(createPage)
+        };
+        content.SetBinding(BaseShellItem.TitleProperty,
+            new Binding($"[{titleKey}]", source: LocalizationService.Instance));
+        return content;
+    }
+}
