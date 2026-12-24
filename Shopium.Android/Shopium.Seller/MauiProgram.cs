@@ -29,6 +29,7 @@ public static class MauiProgram
     }
 
     private static IServiceCollection AddDataServices(this IServiceCollection services) => services
+        .AddSingleton<ISellerProductService, ApiSellerProductService>()
         .AddSingleton<ApiClient>()
         .AddSingleton<IAuthService, ApiAuthService>()
         .AddSingleton<IStoreService, ApiStoreService>();
@@ -39,6 +40,8 @@ public static class MauiProgram
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
+        .AddTransient<SellerProductsPage>().AddTransient<SellerProductsViewModel>()
+        .AddTransient<ProductFormPage>().AddTransient<ProductFormViewModel>()
         .AddTransient<WelcomePage>().AddTransient<WelcomeViewModel>()
         .AddTransient<LoginPage>().AddTransient<LoginViewModel>()
         .AddTransient<SellerRegisterPage>().AddTransient<SellerRegisterViewModel>()
