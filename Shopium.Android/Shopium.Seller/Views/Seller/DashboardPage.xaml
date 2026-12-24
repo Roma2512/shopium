@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Seller.DashboardPage"
+    x:DataType="vm:DashboardViewModel" Title="{loc:Translate TabStatistics}">
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="12">
+                <Label Text="{Binding StoreName}" Style="{StaticResource Title}" />
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{loc:Translate Revenue}" Style="{StaticResource Secondary}" />
+                        <Label Text="{Binding Data.Revenue, StringFormat='{0:N2} ₽'}" Style="{StaticResource Title}" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                        <Label Grid.Row="0" Text="{loc:Translate NewOrders}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding Data.NewOrders}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Row="1" Text="{loc:Translate SentOrders}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Data.SentOrders}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Row="2" Text="{loc:Translate DeliveredOrders}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Data.DeliveredOrders}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Row="3" Text="{loc:Translate CancelledOrders}" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Data.CancelledOrders}" Style="{StaticResource Subtitle}" />
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                        <Label Grid.Row="0" Text="{loc:Translate ProductsTotal}" />
+                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding Data.Products}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Row="1" Text="{loc:Translate ProductsActive}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Data.ActiveProducts}" Style="{StaticResource Subtitle}" />
+                        <Label Grid.Row="2" Text="{loc:Translate ProductsPending}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Data.PendingProducts}" Style="{StaticResource Subtitle}" />
+                    </Grid>
+                </Border>
+                <Label Text="{loc:Translate TopProducts}" Style="{StaticResource Subtitle}" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Data.Top}" Spacing="8">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TopProduct">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                                <Label Text="{Binding Name}" />
+                                <Label Grid.Column="1" Text="{Binding Orders}" Style="{StaticResource Subtitle}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Button Text="{loc:Translate Retry}" Command="{Binding LoadCommand}"
+                        Style="{StaticResource SecondaryButton}" />
+            </VerticalStackLayout>
+        </ScrollView>
+        <c:LoadingView IsVisible="{Binding IsBusy}" />
+        <c:ErrorView IsVisible="{Binding HasError}" Message="{Binding ErrorMessage}"
+                     RetryCommand="{Binding LoadCommand}" />
+    </Grid>
+</ContentPage>
