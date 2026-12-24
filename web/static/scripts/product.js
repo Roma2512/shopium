@@ -1,6 +1,4 @@
-// =====================================================
 //  ТОВАР: ГАЛЕРЕЯ, КОРЗИНА, ЗАКАЗ, ОТЗЫВЫ, ПОИСК
-// =====================================================
 function getProductId() {
     const page = document.querySelector('.product-page[data-product-id]');
     const raw = page && page.dataset.productId;
@@ -10,9 +8,8 @@ function goToRegister() {
     document.cookie = 'token=; path=/; max-age=0; samesite=Lax';
     window.location.href = '/auth/reg?next=' + encodeURIComponent(location.pathname + location.search);
 }
-// =====================================================
+
 //  ГАЛЕРЕЯ (несколько изображений)
-// =====================================================
 Shopium.ready(() => {
     const mainImg = document.getElementById('productMainImg');
     const thumbs = document.getElementById('productThumbs');
@@ -42,9 +39,7 @@ Shopium.ready(() => {
     });
 });
 
-// =====================================================
 //  КОЛИЧЕСТВО ТОВАРА
-// =====================================================
 let cartItem = null;
 
 function getQtyInput() {
@@ -203,9 +198,7 @@ function applyQuantity(value) {
     return Promise.resolve();
 }
 
-// =====================================================
 //  ДОБАВЛЕНИЕ В КОРЗИНУ
-// =====================================================
 async function addToCart(pid, successMsg) {
     const token = Shopium.getToken();
      if (!token) {
@@ -263,9 +256,7 @@ async function addToCart(pid, successMsg) {
     }
 }
 
-// =====================================================
 //  ОФОРМЛЕНИЕ ЗАКАЗА (кнопка «Заказать»)
-// =====================================================
 async function orderProduct(pid, quantity) {
     const token = Shopium.getToken();
     if (!token) {
@@ -317,9 +308,7 @@ async function orderProduct(pid, quantity) {
     }
 }
 
-// =====================================================
 //  КНОПКИ ТОВАРА
-// =====================================================
 Shopium.ready(() => {
     const pid = getProductId();
     if (!pid) return;
@@ -366,9 +355,7 @@ Shopium.ready(() => {
     loadProductCartState(pid);
 });
 
-// =====================================================
 //  АВТОРИЗАЦИЯ + ФОРМА ОТЗЫВА
-// =====================================================
 let selectedRating = 0;
 let currentUser = null;
 let currentUserPromise = null;
@@ -383,6 +370,27 @@ function fetchCurrentUser() {
             : Promise.resolve(null);
     }
     return currentUserPromise;
+}
+
+let myReview = null;
+let myReviewPromise = null;
+
+function fetchMyReview() {
+    if (!myReviewPromise) {
+        myReviewPromise = fetchCurrentUser().then(async (me) => {
+            const pid = getProductId();
+            if (!me || !pid) return null;
+            try {
+                const data = await Shopium.api({ mode: 'reviews', pid: pid, uid: me.id, limit: 1 });
+                myReview = (data && data.ok && Array.isArray(data.reviews) && data.reviews.length) ? data.reviews[0] : null;
+            } catch (err) {
+                console.error('my review load error:', err);
+                myReview = null;
+            }
+            return myReview;
+        });
+    }
+    return myReviewPromise;
 }
 
 function goAuth() {
@@ -412,7 +420,8 @@ Shopium.ready(async () => {
 
     const formCard = document.getElementById('reviewFormCard');
     const me = await fetchCurrentUser();
-    if (me && formCard) formCard.classList.remove('hidden');
+    await fetchMyReview();
+    if (me && !myReview && formCard) formCard.classList.remove('hidden');
 
     const submitBtn = document.getElementById('reviewSubmitBtn');
     if (submitBtn) {
@@ -459,9 +468,7 @@ Shopium.ready(async () => {
     }
 });
 
-// =====================================================
 //  ДИНАМИЧЕСКАЯ ЗАГРУЗКА ОТЗЫВОВ
-// =====================================================
 Shopium.ready(async() => {
     const PRODUCT_ID = getProductId();
     const PAGE_SIZE = 10;
@@ -480,9 +487,13 @@ Shopium.ready(async() => {
     const me = await fetchCurrentUser();
     const MY_UID = me ? Number(me.id) : null;
 
+    await fetchMyReview();
+
     let sumRating = 0;
     let totalCount = 0;
+    let activeRating = 0;
 
+    const ICON_DOTS = '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="12" cy="19" r="1.7"/></svg>';
     const ICON_EDIT = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>';
     const ICON_TRASH = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
 
@@ -610,6 +621,12 @@ Shopium.ready(async() => {
                 card.remove();
                 updateSummary();
                 if (totalCount === 0 && emptyEl) emptyEl.classList.remove('hidden');
+                if (myReview && Number(review.id) === Number(myReview.id)) {
+                    myReview = null;
+                    myReviewPromise = Promise.resolve(null);
+                    const formCard = document.getElementById('reviewFormCard');
+                    if (formCard) formCard.classList.remove('hidden');
+                }
                 Shopium.showToast('Отзыв удалён', 'success');
             } else if (data && data.msg === 'no_auth') {
                 goAuth();
@@ -654,11 +671,13 @@ Shopium.ready(async() => {
                 <div class="review-header-side">
                     <div class="review-stars">${Shopium.renderStarSpans(rating)}</div>
                     ${isMine ? `
-                    <div class="review-actions">
-                        <button class="review-icon-btn" type="button" data-action="edit"
-                                title="Изменить отзыв" aria-label="Изменить отзыв">${ICON_EDIT}</button>
-                        <button class="review-icon-btn review-icon-btn--danger" type="button" data-action="delete"
-                                title="Удалить отзыв" aria-label="Удалить отзыв">${ICON_TRASH}</button>
+                   <div class="review-menu">
+                        <button class="review-icon-btn" type="button" data-action="menu"
+                                title="Действия с отзывом" aria-label="Действия с отзывом" aria-haspopup="true">${ICON_DOTS}</button>
+                        <div class="review-menu-popup hidden">
+                            <button class="review-menu-item" type="button" data-action="edit">${ICON_EDIT}<span>Изменить</span></button>
+                            <button class="review-menu-item review-menu-item--danger" type="button" data-action="delete">${ICON_TRASH}<span>Удалить</span></button>
+                        </div>
                     </div>` : ''}
                 </div>
             </div>
@@ -676,12 +695,36 @@ Shopium.ready(async() => {
         }
 
         if (isMine) {
-            card.querySelector('[data-action="edit"]').addEventListener('click', () => enterEditMode(card, review));
-            card.querySelector('[data-action="delete"]').addEventListener('click', () => deleteReview(card, review));
+            const menuBtn = card.querySelector('[data-action="menu"]');
+            const menu = card.querySelector('.review-menu-popup');
+            menuBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const wasHidden = menu.classList.contains('hidden');
+                document.querySelectorAll('.review-menu-popup').forEach((m) => m.classList.add('hidden'));
+                menu.classList.toggle('hidden', !wasHidden);
+            });
+            card.querySelector('[data-action="edit"]').addEventListener('click', () => {
+                menu.classList.add('hidden');
+                enterEditMode(card, review);
+            });
+            card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+                menu.classList.add('hidden');
+                deleteReview(card, review);
+            });
         }
 
         return card;
     };
+
+    function pinMyReview() {
+        if (!myReview) return;
+        if (activeRating && Number(myReview.rating) !== activeRating) return;
+        sumRating += Number(myReview.rating) || 0;
+        totalCount++;
+        listEl.appendChild(renderReviewCard(myReview));
+        updateSummary();
+    }
+    pinMyReview();
 
     const reviews = Shopium.createPagedList({
         container: listEl,
@@ -693,13 +736,20 @@ Shopium.ready(async() => {
         buildPayload: ({ offset, limit }) => ({
             mode: 'reviews',
             pid: PRODUCT_ID,
+            rating: activeRating || null,
             limit: limit,
             offset: offset
         }),
+        onEmpty: () => {
+            if (emptyEl) emptyEl.textContent = activeRating
+                ? 'Нет отзывов с такой оценкой.'
+                : 'Отзывов пока нет. Будьте первым, кто оставит отзыв!';
+        },
         extractItems: (data) => Array.isArray(data.reviews) ? data.reviews : [],
-        renderRow: renderReviewCard,
+        renderRow: (review) => (myReview && Number(review.id) === Number(myReview.id)) ? null : renderReviewCard(review),
         onPage: (items) => {
             items.forEach((r) => {
+                if (myReview && Number(r.id) === Number(myReview.id)) return;
                 sumRating += Number(r.rating) || 0;
                 totalCount++;
             });
@@ -709,11 +759,30 @@ Shopium.ready(async() => {
     });
 
     if (reviews) reviews.load();
+
+    const filterEl = document.getElementById('reviewsFilter');
+    if (filterEl) {
+        filterEl.addEventListener('click', (event) => {
+            const chip = event.target.closest('.chip');
+            if (!chip || !reviews) return;
+            const rating = Number(chip.dataset.rating) || 0;
+            if (rating === activeRating) return;
+            activeRating = rating;
+            filterEl.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c === chip));
+            sumRating = 0;
+            totalCount = 0;
+            reviews.reload();
+            pinMyReview();
+        });
+    }
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('.review-menu')) return;
+        document.querySelectorAll('.review-menu-popup:not(.hidden)').forEach((m) => m.classList.add('hidden'));
+    });
 });
 
-// =====================================================
 //  ПОИСК В МЕНЮ (автокомплит)
-// =====================================================
 Shopium.ready(() => {
     const searchInput = document.querySelector('.menu-search-input');
     const suggestions = document.getElementById('searchSuggestions');

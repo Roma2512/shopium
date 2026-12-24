@@ -208,6 +208,13 @@
                     </div>
                 </div>
 
+                <div class="reviews-filter" id="reviewsFilter">
+                    <button class="chip active" type="button" data-rating="0">Все</button>
+                    {% for i in range(5, 0, -1) %}
+                        <button class="chip" type="button" data-rating="{{ i }}">{{ i }} <img src="/static/images/star.webp" alt="" class="icon"></button>
+                    {% endfor %}
+                </div>
+
                 <div class="review-form-card hidden" id="reviewFormCard">
                     <div class="review-form-title">Оставить отзыв</div>
 

@@ -1,4 +1,5 @@
 using Shopium.Services;
+using Shopium.Views.Seller;
 
 namespace Shopium;
 
@@ -6,10 +7,12 @@ public class AppShell : Shell
 {
     public AppShell(IServiceProvider services)
     {
+        Routing.RegisterRoute(nameof(ProductFormPage), typeof(ProductFormPage));
+
         var tabs = new TabBar();
         tabs.Items.Add(CreateTab("TabStatistics", "statistics.png", () => new ContentPage()));
-        tabs.Items.Add(CreateTab("TabOrders", "orders.png", () => new ContentPage()));
-        tabs.Items.Add(CreateTab("TabProducts", "products.png", () => new ContentPage()));
+        tabs.Items.Add(CreateTab("TabOrders", "orders.png", services.GetRequiredService<SellerOrdersPage>));
+        tabs.Items.Add(CreateTab("TabProducts", "products.png", services.GetRequiredService<SellerProductsPage>));
         tabs.Items.Add(CreateTab("TabProfile", "profile.png", () => new ContentPage()));
 
         Items.Add(tabs);
