@@ -48,6 +48,7 @@ namespace Shopium.WPF.Views
             }
             try
             {
+                Debug.WriteLine($"[DEBUG] result: {result}");
                 if (result.GetProperty("ok").GetBoolean())
                 {
                     var _token = result.GetProperty("token").GetString();
