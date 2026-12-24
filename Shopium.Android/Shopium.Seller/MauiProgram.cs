@@ -41,6 +41,7 @@ public static class MauiProgram
         .AddSingleton<INavigator, Navigator>();
 
     private static IServiceCollection AddScreens(this IServiceCollection services) => services
+        .AddTransient<ProfilePage>().AddTransient<ProfileViewModel>()
         .AddTransient<DashboardPage>().AddTransient<DashboardViewModel>()
         .AddTransient<SellerOrdersPage>().AddTransient<SellerOrdersViewModel>()
         .AddTransient<SellerProductsPage>().AddTransient<SellerProductsViewModel>()

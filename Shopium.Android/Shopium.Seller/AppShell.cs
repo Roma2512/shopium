@@ -13,7 +13,7 @@ public class AppShell : Shell
         tabs.Items.Add(CreateTab("TabStatistics", "statistics.png", services.GetRequiredService<DashboardPage>));
         tabs.Items.Add(CreateTab("TabOrders", "orders.png", services.GetRequiredService<SellerOrdersPage>));
         tabs.Items.Add(CreateTab("TabProducts", "products.png", services.GetRequiredService<SellerProductsPage>));
-        tabs.Items.Add(CreateTab("TabProfile", "profile.png", () => new ContentPage()));
+        tabs.Items.Add(CreateTab("TabProfile", "profile.png", services.GetRequiredService<ProfilePage>));
 
         Items.Add(tabs);
     }

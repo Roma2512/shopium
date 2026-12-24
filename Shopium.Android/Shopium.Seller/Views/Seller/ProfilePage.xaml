@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Seller.ProfilePage"
+    x:DataType="vm:ProfileViewModel" Title="{loc:Translate TabProfile}">
+    <ScrollView>
+        <VerticalStackLayout Padding="16" Spacing="16">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding Username}" Style="{StaticResource Title}" />
+                    <Label Text="{Binding Email}" Style="{StaticResource Secondary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Translate StoreName}" Style="{StaticResource Subtitle}" />
+                    <Entry Text="{Binding StoreName}" MaxLength="70" />
+                    <Button Text="{loc:Translate Save}" Command="{Binding RenameCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="{loc:Translate ChangePassword}" Style="{StaticResource Subtitle}" />
+                    <Entry Text="{Binding CurrentPassword}" Placeholder="{loc:Translate CurrentPassword}" IsPassword="True" />
+                    <Entry Text="{Binding NewPassword}" Placeholder="{loc:Translate NewPassword}" IsPassword="True" />
+                    <Entry Text="{Binding NewPasswordRepeat}" Placeholder="{loc:Translate PasswordRepeat}" IsPassword="True" />
+                    <Button Text="{loc:Translate ChangePassword}" Command="{Binding ChangePasswordCommand}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding HasError}" />
+            <c:LanguagePicker />
+            <Button Text="{loc:Translate Logout}" Command="{Binding LogoutCommand}"
+                    Style="{StaticResource SecondaryButton}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
