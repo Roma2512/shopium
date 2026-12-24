@@ -7,6 +7,28 @@
     padding: 22px 22px 0;
 }
 
+.product-card .rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1;
+}
+.product-card .rating-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 14px;
+}
+.product-card .rating-value {
+    font-weight: 700;
+    color: var(--text-strong);
+}
+.product-card .rating-count {
+    color: var(--text-soft);
+}
+
 #loader { padding: 26px; font-size: 15px; }
 #end {
     display: none;

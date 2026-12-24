@@ -4,614 +4,708 @@
       xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:Shopium.WPF.Views"
+      xmlns:loc="clr-namespace:Shopium.WPF.Localization"
       xmlns:vm="clr-namespace:Shopium.WPF.ViewModels"
+      xmlns:conv="clr-namespace:Shopium.WPF.Converters"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800">
     <UserControl.DataContext>
         <vm:AdminMainVM/>
     </UserControl.DataContext>
-    <Grid Margin="28,32">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
+    <UserControl.Resources>
+        <conv:ShopiumCoverConverter x:Key="ShopiumCoverConverter" />
+    </UserControl.Resources>
+    <Grid Background="{StaticResource PageBackgroundBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-        <!-- Sidebar -->
-        <Border Grid.Column="0"
-                Background="White"
-                BorderBrush="{StaticResource BorderSoftBrush}"
-                BorderThickness="1"
-                CornerRadius="16"
-                Padding="16"
-                VerticalAlignment="Top"
-                Margin="0,0,24,0">
-            <StackPanel>
-                <TextBlock Text="Админ"
-                           FontSize="16"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource PrimaryBrush}"
-                           Margin="10,4,10,14" />
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             IsChecked="True"
-                             Command="{Binding RunChecked}" CommandParameter="NavProducts"
-                             >
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="📦" Margin="0,0,8,0" />
-                        <TextBlock Text="Товары" />
-                    </StackPanel>
-                </RadioButton>
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             Tag="Заказы"
-                             Command="{Binding RunChecked}" CommandParameter="NavStub_Order">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🧾" Margin="0,0,8,0" />
-                        <TextBlock Text="Заказы" />
-                    </StackPanel>
-                </RadioButton>
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             Tag="Пользователи"
-                             Command="{Binding RunChecked}" CommandParameter="NavStub_Users">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="👥" Margin="0,0,8,0" />
-                        <TextBlock Text="Пользователи" />
-                    </StackPanel>
-                </RadioButton>
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             Tag="Отзывы"
-                             Command="{Binding RunChecked}" CommandParameter="NavStub_Reviews">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="⭐" Margin="0,0,8,0" />
-                        <TextBlock Text="Отзывы" />
-                    </StackPanel>
-                </RadioButton>
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             Tag="Продавцы"
-                             Command="{Binding RunChecked}" CommandParameter="NavStub_Sellers">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🏪" Margin="0,0,8,0" />
-                        <TextBlock Text="Продавцы" />
-                    </StackPanel>
-                </RadioButton>
-
-                <RadioButton GroupName="AdminNav"
-                             Style="{StaticResource AdminNavRadio}"
-                             Tag="Категории"
-                             Command="{Binding RunChecked}" CommandParameter="NavStub_Categories">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="🗂" Margin="0,0,8,0" />
-                        <TextBlock Text="Категории" />
-                    </StackPanel>
-                </RadioButton>
-            </StackPanel>
-        </Border>
-
-        <!-- Content -->
-        <Grid Grid.Column="1">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
-            <!-- Header -->
-            <Grid Grid.Row="0" Margin="0,0,0,20">
+        <!-- ================= Шапка ================= -->
+        <Border Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource ControlBorderBrush}" BorderThickness="0,0,0,1"
+                Effect="{StaticResource HeaderShadow}" Padding="24,10">
+            <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="TitleText"
-                           Text="{Binding Title}"
-                           FontSize="24"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource PrimaryBrush}"
-                           VerticalAlignment="Center" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="40" Height="40" CornerRadius="12" Background="{StaticResource LogoGradient}">
+                        <!--
+                        <TextBlock Text="S" FontSize="20" FontWeight="Bold" Foreground="White"
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        -->
+                        <Image Source="/Assets/ico.png"/>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal">
-                    <TextBox x:Name="SearchBox"
-                             Style="{StaticResource SearchBox}"
-                             Width="320"
-                             Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}">
-                        <TextBox.InputBindings>
-                            <KeyBinding Key="Enter" Command="{Binding RunSearchCommand}" />
-                        </TextBox.InputBindings>
-                    </TextBox>
-                    <Button Content="Найти"
-                            Style="{StaticResource PrimaryButton}"
-                            Margin="8,0,0,0"
-                            Command="{Binding RunSearchCommand}"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Shopium" FontSize="20" FontWeight="Bold"
+                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="{loc:Loc Header.Tagline}" FontSize="12"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+
+                    <Button x:Name="ProfileButton" Style="{StaticResource RoundIconButton}" Margin="10,0,0,0"
+                            ToolTip="{loc:Loc Menu.Profile}" Command="{Binding TopHeadCommand}" CommandParameter="ProfileButton">
+                        <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Button.ContextMenu>
+                            <ContextMenu Style="{StaticResource AppContextMenu}" Width="240">
+                                <MenuItem Style="{StaticResource AppMenuItem}" Header="{loc:Loc Menu.Profile}"
+                                          Command="{Binding TopHeadCommand}" CommandParameter="MenuProfile">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource AppMenuItem}" Header="{loc:Loc Menu.Settings}"
+                                          Command="{Binding TopHeadCommand}" CommandParameter="MenuSettings">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="&#xE713;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Style="{StaticResource AppMenuItem}" Header="{loc:Loc Menu.LanguageCurrency}"
+                                          Command="{Binding TopHeadCommand}" CommandParameter="MenuLanguageCurrency">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="&#xE774;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Border Height="1" Background="{StaticResource ControlBorderBrush}" Margin="8,4"/>
+                                <MenuItem Style="{StaticResource AppMenuItem}" Header="{loc:Loc Menu.Logout}"
+                                          Command="{Binding TopHeadCommand}" CommandParameter="MenuLogout">
+                                    <MenuItem.Icon>
+                                        <TextBlock Text="&#xF3B1;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                                   Foreground="{StaticResource DangerBrush}"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+
+                    <!--<Button Style="{StaticResource PillButton}" Margin="10,0,0,0"
+                            Click="Orders_Click" ToolTip="{loc:Loc Orders.Button}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BF;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{loc:Loc Orders.Button}" VerticalAlignment="Center" FontSize="14"/>
+                        </StackPanel>
+                    </Button>-->
                 </StackPanel>
             </Grid>
+        </Border>
 
-            <!-- Filters -->
-            <WrapPanel Grid.Row="1" Margin="0,0,0,16"
-                       Visibility="{Binding FiltersVisibility}">
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             IsChecked="True"
-                             Command="{Binding FilterCheck}" CommandParameter=""
-                             Content="Все" />
+        <Grid Margin="28,32" Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="240" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             Command="{Binding FilterCheck}" CommandParameter="draft"
-                             Content="Черновики" />
+            <!-- Sidebar -->
+            <Border Grid.Column="0"
+					Background="White"
+					BorderBrush="{StaticResource BorderSoftBrush}"
+					BorderThickness="1"
+					CornerRadius="16"
+					Padding="16"
+					VerticalAlignment="Top"
+					Margin="0,0,24,0">
+                <StackPanel>
+                    <TextBlock Text="Админ"
+							   FontSize="16"
+							   FontWeight="Bold"
+							   Foreground="{StaticResource PrimaryBrush}"
+							   Margin="10,4,10,14" />
 
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             Command="{Binding FilterCheck}" CommandParameter="pending"
-                             Content="На проверке" />
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 IsChecked="True"
+								 Command="{Binding RunChecked}" CommandParameter="NavProducts"
+								 >
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="📦" Margin="0,0,8,0" />
+                            <TextBlock Text="Товары" />
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             Command="{Binding FilterCheck}" CommandParameter="active"
-                             Content="Активные" />
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 Tag="Заказы"
+								 Command="{Binding RunChecked}" CommandParameter="NavStub_Order">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🧾" Margin="0,0,8,0" />
+                            <TextBlock Text="Заказы" />
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             Command="{Binding FilterCheck}" CommandParameter="blocked"
-                             Content="Заблокированные" />
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 Tag="Пользователи"
+								 Command="{Binding RunChecked}" CommandParameter="NavStub_Users">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="👥" Margin="0,0,8,0" />
+                            <TextBlock Text="Пользователи" />
+                        </StackPanel>
+                    </RadioButton>
 
-                <RadioButton GroupName="StatusFilter"
-                             Style="{StaticResource FilterRadio}"
-                             Command="{Binding FilterCheck}" CommandParameter="archived"
-                             Content="Архивированные" />
-            </WrapPanel>
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 Tag="Отзывы"
+								 Command="{Binding RunChecked}" CommandParameter="NavStub_Reviews">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⭐" Margin="0,0,8,0" />
+                            <TextBlock Text="Отзывы" />
+                        </StackPanel>
+                    </RadioButton>
 
-            <!-- Category add form -->
-            <StackPanel Grid.Row="1"
-                        Orientation="Horizontal"
-                        Margin="0,0,0,16"
-                        Visibility="{Binding CategoryAddVisibility}">
-                <TextBox Style="{StaticResource SearchBox}"
-                         Width="360"
-                         MaxLength="255"
-                         Text="{Binding CategoryNewName,UpdateSourceTrigger=PropertyChanged}">
-                    <TextBox.InputBindings>
-                        <KeyBinding Key="Enter" Command="{Binding AddCategoryCommand}" />
-                    </TextBox.InputBindings>
-                </TextBox>
-                <Button Content="+ Добавить категорию"
-                        Style="{StaticResource PrimaryButton}"
-                        Margin="8,0,0,0"
-                        Command="{Binding AddCategoryCommand}" />
-            </StackPanel>
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 Tag="Продавцы"
+								 Command="{Binding RunChecked}" CommandParameter="NavStub_Sellers">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🏪" Margin="0,0,8,0" />
+                            <TextBlock Text="Продавцы" />
+                        </StackPanel>
+                    </RadioButton>
 
-            <!-- Table -->
-            <Border Grid.Row="2"
-                    Background="White"
-                    BorderBrush="{StaticResource BorderSoftBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    ClipToBounds="True"
-                    Visibility="{Binding ProductsVisibility}">
-                <Grid>
-                    <DataGrid x:Name="ProductsGrid"
-                              ItemsSource="{Binding Products}"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              CanUserDeleteRows="False"
-                              IsReadOnly="True"
-                              SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
-                              HorizontalGridLinesBrush="{StaticResource BorderSoftBrush}"
-                              Background="Transparent"
-                              BorderThickness="0"
-                              RowHeaderWidth="0"
-                              RowHeight="58"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Auto">
+                    <RadioButton GroupName="AdminNav"
+								 Style="{StaticResource AdminNavRadio}"
+								 Tag="Категории"
+								 Command="{Binding RunChecked}" CommandParameter="NavStub_Categories">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="🗂" Margin="0,0,8,0" />
+                            <TextBlock Text="Категории" />
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
 
-                        <DataGrid.Resources>
+            <!-- Content -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                            <Style TargetType="DataGridColumnHeader">
-                                <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource GlobalDarkBrush}" />
-                                <Setter Property="FontWeight" Value="SemiBold" />
-                                <Setter Property="FontSize" Value="13" />
-                                <Setter Property="Padding" Value="12,10" />
-                                <Setter Property="BorderBrush" Value="{StaticResource BorderSoftBrush}" />
-                                <Setter Property="BorderThickness" Value="0,0,0,1" />
-                            </Style>
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                            <Style TargetType="DataGridRow">
-                                <Setter Property="Background" Value="White" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource PrimaryA02Brush}" />
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource PrimaryA05Brush}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
+                    <TextBlock x:Name="TitleText"
+							   Text="{Binding Title}"
+							   FontSize="24"
+							   FontWeight="Bold"
+							   Foreground="{StaticResource PrimaryBrush}"
+							   VerticalAlignment="Center" />
 
-                            <Style TargetType="DataGridCell">
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="BorderThickness" Value="0" />
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <TextBox x:Name="SearchBox"
+								 Style="{StaticResource SearchBox}"
+								 Width="320"
+								 Text="{Binding SearchText,UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding RunSearchCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <Button Content="Найти"
+								Style="{StaticResource PrimaryButton}"
+								Margin="8,0,0,0"
+								Command="{Binding RunSearchCommand}"/>
+                    </StackPanel>
+                </Grid>
 
-                        </DataGrid.Resources>
+                <!-- Filters -->
+                <WrapPanel Grid.Row="1" Margin="0,0,0,16"
+						   Visibility="{Binding FiltersVisibility}">
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 IsChecked="True"
+								 Command="{Binding FilterCheck}" CommandParameter=""
+								 Content="Все" />
 
-                        <DataGrid.Columns>
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 Command="{Binding FilterCheck}" CommandParameter="draft"
+								 Content="Черновики" />
 
-                            <DataGridTemplateColumn Header="Товар" Width="*" MinWidth="280">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal">
-                                            <Border Width="42"
-                                                    Height="42"
-                                                    CornerRadius="21"
-                                                    Background="{StaticResource PrimaryA05Brush}"
-                                                    ClipToBounds="True">
-                                                <Grid>
-                                                    <TextBlock Text="{Binding Initial}"
-                                                               Foreground="{StaticResource PrimaryBrush}"
-                                                               FontWeight="SemiBold"
-                                                               HorizontalAlignment="Center"
-                                                               VerticalAlignment="Center" />
-                                                    <Image Source="{Binding ImageSource}"
-                                                           Stretch="UniformToFill" />
-                                                </Grid>
-                                            </Border>
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 Command="{Binding FilterCheck}" CommandParameter="pending"
+								 Content="На проверке" />
 
-                                            <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}"
-                                                           FontWeight="SemiBold"
-                                                           Foreground="{StaticResource TextBrush}"
-                                                           TextTrimming="CharacterEllipsis"
-                                                           MaxWidth="240" />
-                                                <TextBlock Text="{Binding IdText}"
-                                                           FontSize="12"
-                                                           Foreground="{StaticResource GlobalDarkBrush}" />
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 Command="{Binding FilterCheck}" CommandParameter="active"
+								 Content="Активные" />
+
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 Command="{Binding FilterCheck}" CommandParameter="blocked"
+								 Content="Заблокированные" />
+
+                    <RadioButton GroupName="StatusFilter"
+								 Style="{StaticResource FilterRadio}"
+								 Command="{Binding FilterCheck}" CommandParameter="archived"
+								 Content="Архивированные" />
+                </WrapPanel>
+
+                <!-- Category add form -->
+                <StackPanel Grid.Row="1"
+							Orientation="Horizontal"
+							Margin="0,0,0,16"
+							Visibility="{Binding CategoryAddVisibility}">
+                    <TextBox Style="{StaticResource SearchBox}"
+							 Width="360"
+							 MaxLength="255"
+							 Text="{Binding CategoryNewName,UpdateSourceTrigger=PropertyChanged}">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Enter" Command="{Binding AddCategoryCommand}" />
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <Button Content="+ Добавить категорию"
+							Style="{StaticResource PrimaryButton}"
+							Margin="8,0,0,0"
+							Command="{Binding AddCategoryCommand}" />
+                </StackPanel>
+
+                <!-- Table -->
+                <Border Grid.Row="2"
+						Background="White"
+						BorderBrush="{StaticResource BorderSoftBrush}"
+						BorderThickness="1"
+						CornerRadius="16"
+						ClipToBounds="True"
+						Visibility="{Binding ProductsVisibility}">
+                    <Grid>
+                        <DataGrid x:Name="ProductsGrid"
+								  ItemsSource="{Binding Products}"
+								  AutoGenerateColumns="False"
+								  CanUserAddRows="False"
+								  CanUserDeleteRows="False"
+								  IsReadOnly="True"
+								  SelectionMode="Single"
+								  HeadersVisibility="Column"
+								  GridLinesVisibility="Horizontal"
+								  HorizontalGridLinesBrush="{StaticResource BorderSoftBrush}"
+								  Background="Transparent"
+								  BorderThickness="0"
+								  RowHeaderWidth="0"
+								  RowHeight="58"
+								  VerticalScrollBarVisibility="Auto"
+								  HorizontalScrollBarVisibility="Hidden">
+
+                            <DataGrid.Resources>
+
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}" />
+                                    <Setter Property="Foreground" Value="{StaticResource GlobalDarkBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="FontSize" Value="13" />
+                                    <Setter Property="Padding" Value="12,10" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderSoftBrush}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                </Style>
+
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Background" Value="White" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource PrimaryA02Brush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource PrimaryA05Brush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+
+                            </DataGrid.Resources>
+
+                            <DataGrid.Columns>
+
+                                <DataGridTemplateColumn Header="Товар" Width="*" MinWidth="280">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="42"
+														Height="42"
+														CornerRadius="21"
+														Background="{StaticResource PrimaryA05Brush}"
+														ClipToBounds="True">
+                                                    <Grid>
+                                                        <TextBlock Text="{Binding Initial}"
+																   Foreground="{StaticResource PrimaryBrush}"
+																   FontWeight="SemiBold"
+																   HorizontalAlignment="Center"
+																   VerticalAlignment="Center" />
+                                                        <Image Source="{Binding Images, 
+                                                                Converter={StaticResource ShopiumCoverConverter}}"
+                                                                Stretch="UniformToFill" />
+                                                    </Grid>
+                                                </Border>
+
+                                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Title}"
+															   FontWeight="SemiBold"
+															   Foreground="{StaticResource TextBrush}"
+															   TextTrimming="CharacterEllipsis"
+															   MaxWidth="240" />
+                                                    <TextBlock Text="{Binding IdText}"
+															   FontSize="12"
+															   Foreground="{StaticResource GlobalDarkBrush}" />
+                                                </StackPanel>
                                             </StackPanel>
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                            <DataGridTextColumn Header="Продавец"
-                                                Binding="{Binding Seller}"
-                                                Width="Auto"
-                                                MinWidth="140">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
+                                <DataGridTextColumn Header="Продавец"
+													Binding="{Binding Seller}"
+													Width="Auto"
+													MinWidth="140">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                            <DataGridTextColumn Header="Цена"
-                                                Binding="{Binding PriceText}"
-                                                Width="Auto">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
+                                <DataGridTextColumn Header="Цена"
+													Binding="{Binding PriceText}"
+													Width="Auto">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Header="Статус" Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <Border Padding="8,4"
-                                                CornerRadius="999"
-                                                HorizontalAlignment="Left">
-                                            <Border.Style>
-                                                <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{StaticResource MutedA15Brush}" />
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding Status}" Value="pending">
-                                                            <Setter Property="Background" Value="#26F59E0B" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="active">
-                                                            <Setter Property="Background" Value="#262ECC71" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="blocked">
-                                                            <Setter Property="Background" Value="#1FE74C3C" />
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding Status}" Value="archived">
-                                                            <Setter Property="Background" Value="#26838383" />
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Border.Style>
-
-                                            <TextBlock Text="{Binding StatusLabel}"
-                                                       FontSize="12"
-                                                       FontWeight="SemiBold">
-                                                <TextBlock.Style>
-                                                    <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#6C757D" />
+                                <DataGridTemplateColumn Header="Статус" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Padding="8,4"
+													CornerRadius="9"
+													HorizontalAlignment="Left">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource MutedA15Brush}" />
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding Status}" Value="pending">
-                                                                <Setter Property="Foreground" Value="#B45309" />
+                                                                <Setter Property="Background" Value="#26F59E0B" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="active">
-                                                                <Setter Property="Foreground" Value="#1E6B32" />
+                                                                <Setter Property="Background" Value="#262ECC71" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="blocked">
-                                                                <Setter Property="Foreground" Value="#991B1B" />
+                                                                <Setter Property="Background" Value="#1FE74C3C" />
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding Status}" Value="archived">
-                                                                <Setter Property="Foreground" Value="#6B7280" />
+                                                                <Setter Property="Background" Value="#26838383" />
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
-                                                </TextBlock.Style>
-                                            </TextBlock>
-                                        </Border>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                                </Border.Style>
 
-                            <DataGridTemplateColumn Header="Действия" Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <WrapPanel />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Style="{StaticResource ActionButton}"
-                                                            Content="{Binding Label}"
-                                                            Tag="{Binding}"
-                                                            
-                                                            Background="{Binding BackgroundBrush}"
-                                                            Foreground="{Binding ForegroundBrush}" />
-                                                    <!--Click="ActionButton_Click"-->
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                                                <TextBlock Text="{Binding StatusLabel}"
+														   FontSize="12"
+														   FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Foreground" Value="#6C757D" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="pending">
+                                                                    <Setter Property="Foreground" Value="#B45309" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="active">
+                                                                    <Setter Property="Foreground" Value="#1E6B32" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="blocked">
+                                                                    <Setter Property="Foreground" Value="#991B1B" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="archived">
+                                                                    <Setter Property="Foreground" Value="#6B7280" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                        </DataGrid.Columns>
-                    </DataGrid>
+                                <DataGridTemplateColumn Header="Действия" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <WrapPanel />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource ActionButton}"
+																Content="{Binding Label}"
+																Tag="{Binding}"
+																
+																Background="{Binding BackgroundBrush}"
+																Foreground="{Binding ForegroundBrush}" />
+                                                        <!--Click="ActionButton_Click"-->
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
 
-                    <TextBlock x:Name="EmptyPanel"
-                               Text="Товаров не найдено"
-                               Foreground="{StaticResource GlobalDarkBrush}"
-                               FontSize="15"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Visibility="{Binding ProductsEmptyVisibility}" />
-                </Grid>
-            </Border>
+                            </DataGrid.Columns>
+                        </DataGrid>
 
-            <!-- Categories table -->
-            <Border Grid.Row="2"
-                    Background="White"
-                    BorderBrush="{StaticResource BorderSoftBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    ClipToBounds="True"
-                    Visibility="{Binding CategoriesVisibility}">
-                <Grid>
-                    <DataGrid ItemsSource="{Binding Categories}"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              CanUserDeleteRows="False"
-                              IsReadOnly="True"
-                              SelectionMode="Single"
-                              HeadersVisibility="Column"
-                              GridLinesVisibility="Horizontal"
-                              HorizontalGridLinesBrush="{StaticResource BorderSoftBrush}"
-                              Background="Transparent"
-                              BorderThickness="0"
-                              RowHeaderWidth="0"
-                              RowHeight="58"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Auto">
-                        <DataGrid.Resources>
-                            <Style TargetType="DataGridColumnHeader">
-                                <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource GlobalDarkBrush}" />
-                                <Setter Property="FontWeight" Value="SemiBold" />
-                                <Setter Property="FontSize" Value="13" />
-                                <Setter Property="Padding" Value="12,10" />
-                                <Setter Property="BorderBrush" Value="{StaticResource BorderSoftBrush}" />
-                                <Setter Property="BorderThickness" Value="0,0,0,1" />
-                            </Style>
+                        <TextBlock x:Name="EmptyPanel"
+								   Text="Товаров не найдено"
+								   Foreground="{StaticResource GlobalDarkBrush}"
+								   FontSize="15"
+								   HorizontalAlignment="Center"
+								   VerticalAlignment="Center"
+								   Visibility="{Binding ProductsEmptyVisibility}" />
+                    </Grid>
+                </Border>
 
-                            <Style TargetType="DataGridRow">
-                                <Setter Property="Background" Value="White" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource PrimaryA02Brush}" />
-                                    </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{StaticResource PrimaryA05Brush}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
+                <!-- Categories table -->
+                <Border Grid.Row="2"
+						Background="White"
+						BorderBrush="{StaticResource BorderSoftBrush}"
+						BorderThickness="1"
+						CornerRadius="16"
+						ClipToBounds="True"
+						Visibility="{Binding CategoriesVisibility}">
+                    <Grid>
+                        <DataGrid ItemsSource="{Binding Categories}"
+								  AutoGenerateColumns="False"
+								  CanUserAddRows="False"
+								  CanUserDeleteRows="False"
+								  IsReadOnly="True"
+								  SelectionMode="Single"
+								  HeadersVisibility="Column"
+								  GridLinesVisibility="Horizontal"
+								  HorizontalGridLinesBrush="{StaticResource BorderSoftBrush}"
+								  Background="Transparent"
+								  BorderThickness="0"
+								  RowHeaderWidth="0"
+								  RowHeight="58"
+								  VerticalScrollBarVisibility="Auto"
+								  HorizontalScrollBarVisibility="Auto">
+                            <DataGrid.Resources>
+                                <Style TargetType="DataGridColumnHeader">
+                                    <Setter Property="Background" Value="{StaticResource SurfaceMutedBrush}" />
+                                    <Setter Property="Foreground" Value="{StaticResource GlobalDarkBrush}" />
+                                    <Setter Property="FontWeight" Value="SemiBold" />
+                                    <Setter Property="FontSize" Value="13" />
+                                    <Setter Property="Padding" Value="12,10" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderSoftBrush}" />
+                                    <Setter Property="BorderThickness" Value="0,0,0,1" />
+                                </Style>
 
-                            <Style TargetType="DataGridCell">
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="BorderThickness" Value="0" />
-                                <Setter Property="VerticalAlignment" Value="Center" />
-                                <Style.Triggers>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                                    </Trigger>
-                                </Style.Triggers>
-                            </Style>
-                        </DataGrid.Resources>
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Background" Value="White" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource PrimaryA02Brush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="{StaticResource PrimaryA05Brush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
 
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="ID"
-                                                Binding="{Binding IdText}"
-                                                Width="Auto" />
+                                <Style TargetType="DataGridCell">
+                                    <Setter Property="Background" Value="Transparent" />
+                                    <Setter Property="BorderThickness" Value="0" />
+                                    <Setter Property="VerticalAlignment" Value="Center" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="Transparent" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.Resources>
 
-                            <DataGridTextColumn Header="Название"
-                                                Binding="{Binding Name}"
-                                                Width="*">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="FontWeight" Value="SemiBold" />
-                                        <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ID"
+													Binding="{Binding IdText}"
+													Width="Auto" />
 
-                            <DataGridTextColumn Header="Дата создания"
-                                                Binding="{Binding CreateText}"
-                                                Width="Auto">
-                                <DataGridTextColumn.ElementStyle>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                                        <Setter Property="VerticalAlignment" Value="Center" />
-                                    </Style>
-                                </DataGridTextColumn.ElementStyle>
-                            </DataGridTextColumn>
+                                <DataGridTextColumn Header="Название"
+													Binding="{Binding Name}"
+													Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                            <DataGridTemplateColumn Header="Действия" Width="Auto">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Button Content="Переименовать"
-                                                    Style="{StaticResource ActionButton}"
-                                                    Background="{StaticResource PrimaryA10Brush}"
-                                                    Foreground="{StaticResource PrimaryBrush}"
-                                                    Command="{Binding DataContext.EditCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}" />
-                                            <Button Content="Удалить"
-                                                    Style="{StaticResource ActionButton}"
-                                                    Background="{StaticResource DangerA12Brush}"
-                                                    Foreground="{StaticResource DangerBrush}"
-                                                    Command="{Binding DataContext.DeleteCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
+                                <DataGridTextColumn Header="Дата создания"
+													Binding="{Binding CreateText}"
+													Width="Auto">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
-                    <TextBlock Text="Категорий не найдено"
-                               Foreground="{StaticResource GlobalDarkBrush}"
-                               FontSize="15"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Visibility="{Binding CategoriesEmptyVisibility}" />
-                </Grid>
-            </Border>
+                                <DataGridTemplateColumn Header="Действия" Width="Auto">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Переименовать"
+														Style="{StaticResource ActionButton}"
+														Background="{StaticResource PrimaryA10Brush}"
+														Foreground="{StaticResource PrimaryBrush}"
+														Command="{Binding DataContext.EditCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+														CommandParameter="{Binding}" />
+                                                <Button Content="Удалить"
+														Style="{StaticResource ActionButton}"
+														Background="{StaticResource DangerA12Brush}"
+														Foreground="{StaticResource DangerBrush}"
+														Command="{Binding DataContext.DeleteCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+														CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
 
-            <!-- Stub -->
-            <Border Grid.Row="2"
-                    Background="White"
-                    BorderBrush="{StaticResource BorderSoftBrush}"
-                    BorderThickness="1"
-                    CornerRadius="16"
-                    Visibility="{Binding StubVisibility}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding StubTitle}"
-                               FontSize="20"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource PrimaryBrush}"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="Раздел пока в разработке"
-                               Foreground="{StaticResource GlobalDarkBrush}"
-                               FontSize="14"
-                               Margin="0,8,0,0"
-                               HorizontalAlignment="Center" />
-                </StackPanel>
-            </Border>
+                        <TextBlock Text="Категорий не найдено"
+								   Foreground="{StaticResource GlobalDarkBrush}"
+								   FontSize="15"
+								   HorizontalAlignment="Center"
+								   VerticalAlignment="Center"
+								   Visibility="{Binding CategoriesEmptyVisibility}" />
+                    </Grid>
+                </Border>
 
-            <!-- Footer -->
-            <StackPanel Grid.Row="3"
-                        Margin="0,18,0,0"
-                        HorizontalAlignment="Center">
-                <TextBlock x:Name="StatusText"
-                           Text="{Binding StatusText}"
-                           Foreground="{StaticResource GlobalDarkBrush}"
-                           FontSize="13"
-                           HorizontalAlignment="Center"
-                           Margin="0,0,0,8" />
-
-                <Button x:Name="LoadMoreButton"
-                        Content="Показать ещё"
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding LoadMore}"
-                        Visibility="{Binding LoadMoreVisibility}" />
-            </StackPanel>
-
-            <!-- Edit category modal -->
-            <Border Grid.Row="0"
-                    Grid.RowSpan="4"
-                    Grid.ColumnSpan="2"
-                    Background="#66000000"
-                    Visibility="{Binding EditModalVisibility}">
-                <Border Width="420"
-                        Background="White"
-                        CornerRadius="16"
-                        Padding="22"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center">
-                    <StackPanel>
-                        <TextBlock Text="Редактировать категорию"
-                                   FontSize="18"
-                                   FontWeight="SemiBold"
-                                   Foreground="{StaticResource PrimaryBrush}"
-                                   Margin="0,0,0,16" />
-
-                        <TextBlock Text="Название категории"
-                                   FontSize="13"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
-                                   Margin="0,0,0,6" />
-
-                        <TextBox Style="{StaticResource SearchBox}"
-                                 MaxLength="255"
-                                 Text="{Binding EditCategoryName,UpdateSourceTrigger=PropertyChanged}">
-                            <TextBox.InputBindings>
-                                <KeyBinding Key="Enter" Command="{Binding SaveEditCategoryCommand}" />
-                            </TextBox.InputBindings>
-                        </TextBox>
-
-                        <StackPanel Orientation="Horizontal"
-                                    HorizontalAlignment="Right"
-                                    Margin="0,18,0,0">
-                            <Button Content="Отмена"
-                                    Style="{StaticResource SecondaryButton}"
-                                    Margin="0,0,8,0"
-                                    Command="{Binding CancelEditCategoryCommand}" />
-                            <Button Content="Сохранить"
-                                    Style="{StaticResource PrimaryButton}"
-                                    Command="{Binding SaveEditCategoryCommand}" />
-                        </StackPanel>
+                <!-- Stub -->
+                <Border Grid.Row="2"
+						Background="White"
+						BorderBrush="{StaticResource BorderSoftBrush}"
+						BorderThickness="1"
+						CornerRadius="16"
+						Visibility="{Binding StubVisibility}">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StubTitle}"
+								   FontSize="20"
+								   FontWeight="SemiBold"
+								   Foreground="{StaticResource PrimaryBrush}"
+								   HorizontalAlignment="Center" />
+                        <TextBlock Text="Раздел пока в разработке"
+								   Foreground="{StaticResource GlobalDarkBrush}"
+								   FontSize="14"
+								   Margin="0,8,0,0"
+								   HorizontalAlignment="Center" />
                     </StackPanel>
                 </Border>
-            </Border>
+
+                <!-- Footer -->
+                <StackPanel Grid.Row="3"
+							Margin="0,18,0,0"
+							HorizontalAlignment="Center">
+                    <TextBlock x:Name="StatusText"
+							   Text="{Binding StatusText}"
+							   Foreground="{StaticResource GlobalDarkBrush}"
+							   FontSize="13"
+							   HorizontalAlignment="Center"
+							   Margin="0,0,0,8" />
+
+                    <Button x:Name="LoadMoreButton"
+							Content="Показать ещё"
+							Style="{StaticResource SecondaryButton}"
+							Command="{Binding LoadMore}"
+							Visibility="{Binding LoadMoreVisibility}" />
+                </StackPanel>
+
+                <!-- Edit category modal -->
+                <Border Grid.Row="0"
+						Grid.RowSpan="4"
+						Grid.ColumnSpan="2"
+						Background="#66000000"
+						Visibility="{Binding EditModalVisibility}">
+                    <Border Width="420"
+							Background="White"
+							CornerRadius="16"
+							Padding="22"
+							HorizontalAlignment="Center"
+							VerticalAlignment="Center">
+                        <StackPanel>
+                            <TextBlock Text="Редактировать категорию"
+									   FontSize="18"
+									   FontWeight="SemiBold"
+									   Foreground="{StaticResource PrimaryBrush}"
+									   Margin="0,0,0,16" />
+
+                            <TextBlock Text="Название категории"
+									   FontSize="13"
+									   Foreground="{StaticResource TextSecondaryBrush}"
+									   Margin="0,0,0,6" />
+
+                            <TextBox Style="{StaticResource SearchBox}"
+									 MaxLength="255"
+									 Text="{Binding EditCategoryName,UpdateSourceTrigger=PropertyChanged}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SaveEditCategoryCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+
+                            <StackPanel Orientation="Horizontal"
+										HorizontalAlignment="Right"
+										Margin="0,18,0,0">
+                                <Button Content="Отмена"
+										Style="{StaticResource SecondaryButton}"
+										Margin="0,0,8,0"
+										Command="{Binding CancelEditCategoryCommand}" />
+                                <Button Content="Сохранить"
+										Style="{StaticResource PrimaryButton}"
+										Command="{Binding SaveEditCategoryCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Border>
+            </Grid>
         </Grid>
     </Grid>
 </UserControl>

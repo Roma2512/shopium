@@ -41,7 +41,13 @@
             {% set _ = gallery.append('/static/images/product.webp') %}
         {% endif %}
 
-        <div class="product-page" data-product-id="{{ product.id }}">
+       <div class="product-page" data-product-id="{{ product.id }}">
+            <div class="breadcrumbs">
+                <a href="/">Главная</a> /
+                <a href="/">Каталог</a> /
+                <span>{{ product.title }}</span>
+            </div>
+
             <div class="product-gallery">
                 <img
                     id="productMainImg"
@@ -65,31 +71,7 @@
             </div>
 
             <div class="product-info">
-                <div class="breadcrumbs">
-                    <a href="/">Главная</a> /
-                    <a href="/">Каталог</a> /
-                    <span>{{ product.title }}</span>
-                </div>
-
                 <h1 class="product-title">{{ product.title }}</h1>
-
-                <div class="product-price-block">
-                    <div class="product-price">
-                        {{ "{:,.0f}".format(product.price).replace(',', ' ') }} ₽
-                    </div>
-                    {% if product.stock > 0 %}
-                        <span class="product-stock stock-in">В наличии: {{ product.stock }}</span>
-                    {% else %}
-                        <span class="product-stock stock-out">Нет в наличии</span>
-                    {% endif %}
-                </div>
-
-                <div class="product-section">
-                    <div class="section-label">Описание</div>
-                    <div class="product-desc">
-                        {{ product.description or 'Описание для этого товара пока не добавлено.' }}
-                    </div>
-                </div>
 
                 <div class="product-section">
                     <div class="section-label">Информация</div>
@@ -121,21 +103,25 @@
                     </div>
                 </div>
 
-                {% if product.seller %}
-                    <a class="seller-card" href="/seller/{{ product.seller.id }}">
-                        <div class="seller-avatar">
-                            <img src="/avatar/{{ product.seller.avatar or 'default' }}"
-                                 alt=""
-                                 loading="lazy"
-                                 data-fallback-text="{{ product.seller.store_name[0] if product.seller.store_name else 'S' }}">
-                        </div>
-                        <div>
-                            <div class="seller-label">Продавец</div>
-                            <div class="seller-name">{{ product.seller.store_name }}</div>
-                        </div>
-                        <span class="seller-arrow"><img src="/static/images/left.webp" alt="" class="icon icon-flip"></span>
-                    </a>
-                {% endif %}
+                <div class="product-section">
+                    <div class="section-label">Описание</div>
+                    <div class="product-desc">
+                        {{ product.description or 'Описание для этого товара пока не добавлено.' }}
+                    </div>
+                </div>
+            </div>
+
+            <aside class="product-buy-box">
+                <div class="product-price-block">
+                    <div class="product-price">
+                        {{ "{:,.0f}".format(product.price).replace(',', ' ') }} ₽
+                    </div>
+                    {% if product.stock > 0 %}
+                        <span class="product-stock stock-in">В наличии: {{ product.stock }}</span>
+                    {% else %}
+                        <span class="product-stock stock-out">Нет в наличии</span>
+                    {% endif %}
+                </div>
 
                 <div class="product-actions">
                     <button
@@ -186,7 +172,23 @@
                         {{ 'Заказать' if product.stock > 0 else 'Нет в наличии' }}
                     </button>
                 </div>
-            </div>
+
+                {% if product.seller %}
+                    <a class="seller-card" href="/seller/{{ product.seller.id }}">
+                        <div class="seller-avatar">
+                            <img src="/avatar/{{ product.seller.avatar or 'default' }}"
+                                 alt=""
+                                 loading="lazy"
+                                 data-fallback-text="{{ product.seller.store_name[0] if product.seller.store_name else 'S' }}">
+                        </div>
+                        <div>
+                            <div class="seller-label">Продавец</div>
+                            <div class="seller-name">{{ product.seller.store_name }}</div>
+                        </div>
+                        <span class="seller-arrow"><img src="/static/images/left.webp" alt="" class="icon icon-flip"></span>
+                    </a>
+                {% endif %}
+            </aside>
         </div>
 
         {# =============================

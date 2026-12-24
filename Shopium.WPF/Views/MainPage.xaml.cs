@@ -94,8 +94,13 @@ namespace Shopium.WPF.Views
             MainContent.Visibility = Visibility.Visible;
         }
 
-        private void ShowStub(string caption) =>
+        private void ShowStub(string caption)
+        {
+            Debug.WriteLine($"[ShowStub]: {caption}");
             MessageBox.Show(LocalizationManager.Instance["Stub.NotImplemented"], caption,
                 MessageBoxButton.OK, MessageBoxImage.Information);
+            
+        }
+            
     }
 }

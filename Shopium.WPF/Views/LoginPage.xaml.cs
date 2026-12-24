@@ -66,38 +66,29 @@ namespace Shopium.WPF.Views
                         case "admin":
                             NavigationService.NavigateTo(new Admin_MainPage());
                             break;
-                        case "customer":
-                            NavigationService.NavigateTo(new MainPage(currentuser));
-                            break;
                         case "seller":
                             NavigationService.NavigateTo(new Seller_MainPage(currentuser));
+                            break;
+                        default:
+                            MessageBox.Show("App available only for sellers", "Access error");
                             break;
                     }
                 }
                 else
                 {
-                    var ads = ("asd","qefg");
                     var a = result.GetProperty("err").GetInt32() == 1 ? "Неверный логин или пароль" : "Unexpected error";
-                    //MessageBox.Show(ads[0], ads[1]);
-                    //Debug.WriteLine($"Неверный логин или пароль\n{result.GetString()}");
+                    MessageBox.Show(a,"Error");
                 }
             } catch (InvalidOperationException iex) {
-                Debug.WriteLine(iex);
+                Debug.WriteLine($"[Invalid Operation]: {iex}");
                 return;
             } catch (Exception ex) {
-                Debug.WriteLine(ex);
+                Debug.WriteLine($"[Unexpected error]: {ex}");
                 return;
             }
 
         }
 
-        private void RegisterButton_Click(object sender, MouseButtonEventArgs e)
-        {
-            var mainWindow = Application.Current.MainWindow as MainWindow;
-            if (mainWindow != null)
-            {
-                mainWindow.HostPageControl.Content = new RegisterPage();
-            }
-        }
+        private void RegisterButton_Click(object sender, MouseButtonEventArgs e) => NavigationService.NavigateTo(new RegisterPage());
     }
 }

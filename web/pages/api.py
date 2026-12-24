@@ -1,6 +1,6 @@
 from web.libs import *
 from PIL import Image
-import base64, hashlib, io, random, time
+import base64, hashlib, io, random, time, re
 
 class ApiPages:
     def __init__(self, app, auth: Authorization):
@@ -40,7 +40,10 @@ class ApiPages:
                         offset=offset,
                         category=data.get("category")
                     ):
-                        products.append(self._to_json(product))
+                        item = self._to_json(product)
+                        item["rating"] = round(get_average_rating(product_id=product.id),1)
+                        item["reviews_count"] = get_reviews_count(product_id=product.id)
+                        products.append(item)
 
                     return jsonify({"ok": True, "products": products})
 
@@ -356,9 +359,9 @@ class ApiPages:
                         return jsonify({"ok": False, "err": 3})
                     if len(password) < 6:
                         return jsonify({"ok": False, "err": 4})
-                    if "@" not in email or "." not in email.split("@")[-1]:
+                    EMAIL_REGEX = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+                    if not isinstance(email, str) or not EMAIL_REGEX.match(email.strip()):
                         return jsonify({"ok": False, "err": 5})
-
                     if get_user_by_username(username):
                         return jsonify({"ok": False, "err": 6})
 
@@ -453,7 +456,7 @@ class ApiPages:
 
                 case "seller_create":
                     user = self.auth.auth_user(data.get("token", ""))
-                    if not user or user.role.seller or user.role == "admin":
+                    if not user or user.seller or user.role == "admin":
                         return jsonify({"ok": False, "msg": "bad_role"})
 
                     store_name = data.get("store_name", "")
@@ -691,4 +694,4 @@ class ApiPages:
                 case _:
                     return jsonify({"ok": False, "msg": "unknown_mode"})
         #except:
-        #    return jsonify({"ok": False, "msg": "unknown_mode"})
+        #    return jsonify({"ok": False, "msg": "unknown_error"})

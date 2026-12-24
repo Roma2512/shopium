@@ -1,4 +1,7 @@
-﻿using System;
+﻿using Shopium.WPF.Localization;
+using Shopium.WPF.Models;
+using Shopium.WPF.Services;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
@@ -7,8 +10,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
-using Shopium.WPF.Models;
-using Shopium.WPF.Services;
+using System.Windows.Media;
 
 namespace Shopium.WPF.ViewModels
 {
@@ -30,11 +32,12 @@ namespace Shopium.WPF.ViewModels
         #endregion
 
         #region Collections
-        public ObservableCollection<CategoryItem> Categories { get; } = new();
-        public ObservableCollection<ProductItem> Products { get; } = new();
+        public ObservableCollection<CategoryItem> Categories { get; } = [];
+        public ObservableCollection<ProductItem> Products { get; } = [];
         #endregion
 
         #region Commands
+        public ButtonCommand TopHeadCommand => new(TopHeadFuncs);
         public ButtonCommand RunChecked => new ButtonCommand(OnNavChecked);
         public ButtonCommand RunSearchCommand => new ButtonCommand(async _ => await SearchAsync());
         public ButtonCommand FilterCheck => new ButtonCommand(async p =>
@@ -180,6 +183,34 @@ namespace Shopium.WPF.ViewModels
         #endregion
 
         #region Navigation
+        private async void TopHeadFuncs(object? par)
+        {
+            switch (par.ToString())
+            {
+                case "ProfileButton":
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    break;
+                case "MenuSettings":
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    break;
+
+                case "MenuProfile":
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    ShowStub(LocalizationManager.Instance["Menu.Profile"]);
+                    break;
+
+                case "MenuLanguageCurrency":
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    break;
+                case "MenuLogout":
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    break;
+                default:
+                    Debug.WriteLine($"[TopHeadFuncs]: {par}");
+                    MessageBox.Show($"Unexpected parameter {par}");
+                    break;
+            }
+        }
         private async void OnNavChecked(object? parameter)
         {
             var mode = parameter?.ToString() ?? "";
@@ -490,6 +521,7 @@ namespace Shopium.WPF.ViewModels
                     foreach (var element in arr.EnumerateArray())
                     {
                         Products.Add(ParseProduct(element));
+                        if (added == 0) Debug.WriteLine(element);
                         added++;
                     }
                 }
@@ -499,6 +531,7 @@ namespace Shopium.WPF.ViewModels
                 StatusText = Products.Count > 0 ? $"Показано: {Products.Count}" : "";
                 ProductsEmptyVisibility = Products.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
                 LoadMoreVisibility = _productsHasMore ? Visibility.Visible : Visibility.Collapsed;
+                
             }
             catch (Exception ex)
             {
@@ -551,6 +584,7 @@ namespace Shopium.WPF.ViewModels
         #endregion
 
         #region Helpers
+        
         private static bool IsOk(JsonElement response) =>
             response.ValueKind == JsonValueKind.Object &&
             response.TryGetProperty("ok", out var ok) &&
@@ -567,6 +601,9 @@ namespace Shopium.WPF.ViewModels
             }
             MessageBox.Show(message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+        private void ShowStub(string caption) =>
+            MessageBox.Show(LocalizationManager.Instance["Stub.NotImplemented"], caption,
+                MessageBoxButton.OK, MessageBoxImage.Information);
         #endregion
     }
 }
