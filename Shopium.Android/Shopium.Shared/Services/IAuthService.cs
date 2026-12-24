@@ -8,5 +8,5 @@ public interface IAuthService
     Task<AuthResponse> RegisterCustomerAsync(string username, string email, string password);
     Task<User> GetUserAsync(string token);
     Task ChangeUsernameAsync(string username);
-    Task ChangePasswordAsync(string password, string newPassword);
+    Task<string> ChangePasswordAsync(string password, string newPassword);
 }

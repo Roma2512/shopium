@@ -1,5 +1,14 @@
 namespace Shopium.Models;
 
+public enum ProductStatus
+{
+    Draft,
+    Pending,
+    Active,
+    Archived,
+    Blocked
+}
+
 public class Product
 {
     public int Id { get; set; }
@@ -10,4 +19,5 @@ public class Product
     public string Description { get; set; } = "";
     public decimal Price { get; set; }
     public int Stock { get; set; }
+    public ProductStatus Status { get; set; }
 }

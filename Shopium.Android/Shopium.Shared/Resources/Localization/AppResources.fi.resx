@@ -429,4 +429,127 @@
   <data name="ErrorReviewNotDelivered" xml:space="preserve">
     <value>Voit arvostella tuotteen toimituksen jälkeen</value>
   </data>
+  <data name="SellerAppName" xml:space="preserve">
+    <value>Shopium Seller</value>
+  </data>
+  <data name="SellerWelcomeText" xml:space="preserve">
+    <value>Hallitse kauppaasi puhelimella</value>
+  </data>
+  <data name="StoreNotCreated" xml:space="preserve">
+    <value>Kauppahakemusta ei ole lähetetty</value>
+  </data>
+  <data name="StoreRejected" xml:space="preserve">
+    <value>Hakemus hylättiin. Voit lähettää sen uudelleen.</value>
+  </data>
+  <data name="SendApplication" xml:space="preserve">
+    <value>Lähetä hakemus</value>
+  </data>
+  <data name="CheckStatus" xml:space="preserve">
+    <value>Tarkista tila</value>
+  </data>
+  <data name="ErrorBadStoreName" xml:space="preserve">
+    <value>Kaupan nimi 4–70 merkkiä</value>
+  </data>
+  <data name="ErrorStorePending" xml:space="preserve">
+    <value>Kauppaa ei ole vielä hyväksytty</value>
+  </data>
+  <data name="ErrorBadPrice" xml:space="preserve">
+    <value>Hinnan on oltava yli 0 ja enintään 100 000 000</value>
+  </data>
+  <data name="ErrorBadStock" xml:space="preserve">
+    <value>Varaston on oltava kokonaisluku, vähintään 1</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>Kaikki tilat</value>
+  </data>
+  <data name="ProductStatusDraft" xml:space="preserve">
+    <value>Luonnos</value>
+  </data>
+  <data name="ProductStatusPending" xml:space="preserve">
+    <value>Tarkistettavana</value>
+  </data>
+  <data name="ProductStatusActive" xml:space="preserve">
+    <value>Julkaistu</value>
+  </data>
+  <data name="ProductStatusArchived" xml:space="preserve">
+    <value>Arkistoitu</value>
+  </data>
+  <data name="ProductStatusBlocked" xml:space="preserve">
+    <value>Estetty</value>
+  </data>
+  <data name="AddProduct" xml:space="preserve">
+    <value>Lisää tuote</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Tuotteen nimi</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Kuvaus</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Hinta, ₽</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Varasto</value>
+  </data>
+  <data name="DraftHint" xml:space="preserve">
+    <value>Muokkauksen jälkeen tuote palaa luonnokseksi</value>
+  </data>
+  <data name="SubmitProduct" xml:space="preserve">
+    <value>Lähetä tarkistettavaksi</value>
+  </data>
+  <data name="ArchiveProduct" xml:space="preserve">
+    <value>Arkistoi</value>
+  </data>
+  <data name="UnarchiveProduct" xml:space="preserve">
+    <value>Palauta arkistosta</value>
+  </data>
+  <data name="SendOrder" xml:space="preserve">
+    <value>Lähetä</value>
+  </data>
+  <data name="DeliverOrder" xml:space="preserve">
+    <value>Toimitettu</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>Peruuta tilaus</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>Peruutetaanko tämä tilaus?</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Kyllä</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Ei</value>
+  </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>Toimitettujen tilausten summa</value>
+  </data>
+  <data name="NewOrders" xml:space="preserve">
+    <value>Uudet tilaukset</value>
+  </data>
+  <data name="SentOrders" xml:space="preserve">
+    <value>Lähetetyt</value>
+  </data>
+  <data name="DeliveredOrders" xml:space="preserve">
+    <value>Toimitetut</value>
+  </data>
+  <data name="CancelledOrders" xml:space="preserve">
+    <value>Peruutetut</value>
+  </data>
+  <data name="ProductsTotal" xml:space="preserve">
+    <value>Tuotteita yhteensä</value>
+  </data>
+  <data name="ProductsActive" xml:space="preserve">
+    <value>Julkaistuna</value>
+  </data>
+  <data name="ProductsPending" xml:space="preserve">
+    <value>Tarkistettavana</value>
+  </data>
+  <data name="TopProducts" xml:space="preserve">
+    <value>Suosituimmat tuotteet</value>
+  </data>
+  <data name="RenameWarning" xml:space="preserve">
+    <value>Kauppa siirtyy uudelleen tarkistukseen. Jatketaanko?</value>
+  </data>
 </root>

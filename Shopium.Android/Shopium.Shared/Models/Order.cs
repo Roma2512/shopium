@@ -16,6 +16,11 @@ public class Order
     public decimal Price { get; set; }
     public decimal Total { get; set; }
     public string Address { get; set; } = "";
+    public string Buyer { get; set; } = "";
     public DateTime CreatedAt { get; set; }
     public OrderStatus Status { get; set; }
+
+    public bool CanSend => Status == OrderStatus.Created;
+    public bool CanDeliver => Status == OrderStatus.Sent;
+    public bool CanCancel => Status is OrderStatus.Created or OrderStatus.Sent;
 }

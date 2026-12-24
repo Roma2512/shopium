@@ -1,0 +1,11 @@
+<Shell
+    x:Class="Shopium.Seller.AppShell"
+    xmlns:local="clr-namespace:Shopium.Seller"
+    Title="Shopium.Seller">
+
+    <ShellContent
+        Title="Home"
+        ContentTemplate="{DataTemplate local:MainPage}"
+        Route="MainPage" />
+
+</Shell>

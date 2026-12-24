@@ -16,7 +16,11 @@ public enum ServiceError
     EmailTaken,
     WrongPassword,
     ReviewDuplicate,
-    ReviewNotDelivered
+    ReviewNotDelivered,
+    BadStoreName,
+    BadPrice,
+    BadStock,
+    StorePending
 }
 
 public class ServiceException(ServiceError error) : Exception(error.ToString())

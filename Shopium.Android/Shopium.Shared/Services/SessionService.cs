@@ -8,6 +8,8 @@ public class SessionService(IAuthService auth, ISecureStorage storage, ApiClient
 
     public User? CurrentUser { get; private set; }
 
+    protected virtual bool Accepts(User user) => user.Role == UserRole.Customer;
+
     public async Task<User> LoginAsync(string identifier, string password) =>
         await StartAsync(await auth.LoginAsync(identifier, password));
 
@@ -44,7 +46,7 @@ public class SessionService(IAuthService auth, ISecureStorage storage, ApiClient
             return null;
         }
 
-        if (CurrentUser.Role != UserRole.Customer)
+        if (!Accepts(CurrentUser))
         {
             Logout();
             return null;
@@ -59,8 +61,18 @@ public class SessionService(IAuthService auth, ISecureStorage storage, ApiClient
         CurrentUser!.Username = username;
     }
 
-    public Task ChangePasswordAsync(string password, string newPassword) =>
-        auth.ChangePasswordAsync(password, newPassword);
+    public async Task ChangePasswordAsync(string password, string newPassword)
+    {
+        var token = await auth.ChangePasswordAsync(password, newPassword);
+        if (token.Length == 0)
+            return;
+
+        api.Token = token;
+        await storage.SetAsync(TokenKey, token);
+    }
+
+    public async Task<User> RefreshUserAsync() =>
+        CurrentUser = await auth.GetUserAsync(api.Token!);
 
     public void Logout()
     {
@@ -71,7 +83,7 @@ public class SessionService(IAuthService auth, ISecureStorage storage, ApiClient
 
     private async Task<User> StartAsync(AuthResponse response)
     {
-        if (response.User.Role == UserRole.Customer)
+        if (Accepts(response.User))
         {
             await storage.SetAsync(TokenKey, response.Token);
             CurrentUser = response.User;

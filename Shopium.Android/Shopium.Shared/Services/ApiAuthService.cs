@@ -67,11 +67,11 @@ public class ApiAuthService(ApiClient api) : IAuthService
             throw new ServiceException(ServiceError.Server);
     }
 
-    public async Task ChangePasswordAsync(string password, string newPassword)
+    public async Task<string> ChangePasswordAsync(string password, string newPassword)
     {
         var response = await api.PostAsync("password", new { password, new_password = newPassword });
         if (response.IsOk())
-            return;
+            return response.GetText("token");
 
         throw new ServiceException(response.TryGetProperty("err", out var err)
             ? err.GetInt32() switch

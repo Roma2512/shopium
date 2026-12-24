@@ -429,4 +429,127 @@
   <data name="ErrorReviewNotDelivered" xml:space="preserve">
     <value>You can review a product after it is delivered</value>
   </data>
+  <data name="SellerAppName" xml:space="preserve">
+    <value>Shopium Seller</value>
+  </data>
+  <data name="SellerWelcomeText" xml:space="preserve">
+    <value>Manage your store from your phone</value>
+  </data>
+  <data name="StoreNotCreated" xml:space="preserve">
+    <value>Store application has not been sent</value>
+  </data>
+  <data name="StoreRejected" xml:space="preserve">
+    <value>Application rejected. You can send it again.</value>
+  </data>
+  <data name="SendApplication" xml:space="preserve">
+    <value>Send application</value>
+  </data>
+  <data name="CheckStatus" xml:space="preserve">
+    <value>Check status</value>
+  </data>
+  <data name="ErrorBadStoreName" xml:space="preserve">
+    <value>Store name must be 4–70 characters</value>
+  </data>
+  <data name="ErrorStorePending" xml:space="preserve">
+    <value>The store is not approved yet</value>
+  </data>
+  <data name="ErrorBadPrice" xml:space="preserve">
+    <value>Price must be above 0 and at most 100,000,000</value>
+  </data>
+  <data name="ErrorBadStock" xml:space="preserve">
+    <value>Stock must be a whole number, at least 1</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All statuses</value>
+  </data>
+  <data name="ProductStatusDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="ProductStatusPending" xml:space="preserve">
+    <value>In review</value>
+  </data>
+  <data name="ProductStatusActive" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="ProductStatusArchived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="ProductStatusBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="AddProduct" xml:space="preserve">
+    <value>Add product</value>
+  </data>
+  <data name="ProductName" xml:space="preserve">
+    <value>Product name</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price, ₽</value>
+  </data>
+  <data name="Stock" xml:space="preserve">
+    <value>Stock</value>
+  </data>
+  <data name="DraftHint" xml:space="preserve">
+    <value>After editing, the product returns to draft</value>
+  </data>
+  <data name="SubmitProduct" xml:space="preserve">
+    <value>Submit for review</value>
+  </data>
+  <data name="ArchiveProduct" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="UnarchiveProduct" xml:space="preserve">
+    <value>Restore from archive</value>
+  </data>
+  <data name="SendOrder" xml:space="preserve">
+    <value>Ship</value>
+  </data>
+  <data name="DeliverOrder" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="CancelOrder" xml:space="preserve">
+    <value>Cancel order</value>
+  </data>
+  <data name="CancelOrderQuestion" xml:space="preserve">
+    <value>Cancel this order?</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Revenue" xml:space="preserve">
+    <value>Delivered orders total</value>
+  </data>
+  <data name="NewOrders" xml:space="preserve">
+    <value>New orders</value>
+  </data>
+  <data name="SentOrders" xml:space="preserve">
+    <value>Shipped</value>
+  </data>
+  <data name="DeliveredOrders" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="CancelledOrders" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ProductsTotal" xml:space="preserve">
+    <value>Total products</value>
+  </data>
+  <data name="ProductsActive" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="ProductsPending" xml:space="preserve">
+    <value>In review</value>
+  </data>
+  <data name="TopProducts" xml:space="preserve">
+    <value>Top products</value>
+  </data>
+  <data name="RenameWarning" xml:space="preserve">
+    <value>The store will be reviewed again. Continue?</value>
+  </data>
 </root>
