@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:Shopium.Helpers;assembly=Shopium.Shared"
+    xmlns:c="clr-namespace:Shopium.Controls"
+    xmlns:vm="clr-namespace:Shopium.ViewModels"
+    xmlns:m="clr-namespace:Shopium.Models;assembly=Shopium.Shared"
+    x:Class="Shopium.Views.Auth.LoginPage"
+    x:DataType="vm:LoginViewModel" Title="{loc:Translate Login}">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="12">
+            <Entry Text="{Binding Username}" Placeholder="{loc:Translate LoginIdentifier}" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" />
+            <Entry Text="{Binding Password}" Placeholder="{loc:Translate Password}" IsPassword="True"
+                   ReturnCommand="{Binding LoginCommand}" />
+            <Label Text="{Binding ErrorMessage}" Style="{StaticResource ErrorText}" IsVisible="{Binding HasError}" />
+            <Button Text="{loc:Translate Login}" Command="{Binding LoginCommand}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

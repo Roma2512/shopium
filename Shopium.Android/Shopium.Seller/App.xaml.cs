@@ -1,17 +1,35 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Shopium.Services;
 
-namespace Shopium.Seller
+namespace Shopium;
+
+public partial class App : Application
 {
-    public partial class App : Application
-    {
-        public App()
-        {
-            InitializeComponent();
-        }
+    private readonly SessionService _session;
+    private readonly INavigator _navigator;
 
-        protected override Window CreateWindow(IActivationState? activationState)
+    public App(SessionService session, INavigator navigator)
+    {
+        InitializeComponent();
+        UserAppTheme = AppTheme.Light;
+        _session = session;
+        _navigator = navigator;
+    }
+
+    protected override Window CreateWindow(IActivationState? activationState)
+    {
+        var window = new Window(new ContentPage
         {
-            return new Window(new AppShell());
-        }
+            Content = new ActivityIndicator { IsRunning = true, VerticalOptions = LayoutOptions.Center }
+        });
+        window.Created += async (_, _) => await OpenStartPageAsync();
+        return window;
+    }
+
+    private async Task OpenStartPageAsync()
+    {
+        if (await _session.RestoreAsync() is null)
+            _navigator.ShowAuth();
+        else
+            _navigator.ShowPending();
     }
 }

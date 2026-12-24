@@ -1,13 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
-VisualStudioVersion = 18.13.12514.329 stable
+VisualStudioVersion = 18.13.12514.329
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Customer", "Shopium.Customer\Shopium.Customer.csproj", "{6B1E5A0C-3C52-4C0E-9B3A-2E6F1D7A8C41}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Shared", "Shopium.Shared\Shopium.Shared.csproj", "{263493BA-FFF0-434B-BB29-F87D3CF2AE44}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Seller", "Shopium.Seller\Shopium.Seller.csproj", "{C905B47D-F1AE-4D86-ADC0-42BBFBFB0225}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Shopium.Seller", "Shopium.Seller\Shopium.Seller.csproj", "{C231EF36-2424-BF15-A40B-AF6D324708D8}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -25,10 +25,11 @@ Global
 		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{263493BA-FFF0-434B-BB29-F87D3CF2AE44}.Release|Any CPU.Build.0 = Release|Any CPU
-		{C905B47D-F1AE-4D86-ADC0-42BBFBFB0225}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{C905B47D-F1AE-4D86-ADC0-42BBFBFB0225}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{C905B47D-F1AE-4D86-ADC0-42BBFBFB0225}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{C905B47D-F1AE-4D86-ADC0-42BBFBFB0225}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C231EF36-2424-BF15-A40B-AF6D324708D8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C231EF36-2424-BF15-A40B-AF6D324708D8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C231EF36-2424-BF15-A40B-AF6D324708D8}.Debug|Any CPU.Deploy.0 = Debug|Any CPU
+		{C231EF36-2424-BF15-A40B-AF6D324708D8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C231EF36-2424-BF15-A40B-AF6D324708D8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
