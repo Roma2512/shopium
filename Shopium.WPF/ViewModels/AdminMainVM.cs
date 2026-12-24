@@ -1,4 +1,4 @@
-﻿using Shopium.WPF.Localization;
+using Shopium.WPF.Localization;
 using Shopium.WPF.Models;
 using Shopium.WPF.Services;
 using System;
@@ -553,6 +553,8 @@ namespace Shopium.WPF.ViewModels
                 item.Id = idValue;
             if (element.TryGetProperty("title", out var title) && title.ValueKind == JsonValueKind.String)
                 item.Title = title.GetString() ?? "";
+            if (element.TryGetProperty("images", out var images))
+                item.Images = ParseImages(images);
             if (element.TryGetProperty("seller_id", out var sellerId) && sellerId.TryGetInt32(out var sid))
                 item.Seller = $"Продавец #{sid}";
 
@@ -580,6 +582,50 @@ namespace Shopium.WPF.ViewModels
                 _ => item.Status
             };
             return item;
+        }
+
+        private static List<string> ParseImages(JsonElement images)
+        {
+            var result = new List<string>();
+
+            if (images.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var image in images.EnumerateArray())
+                {
+                    if (image.ValueKind == JsonValueKind.String &&
+                        !string.IsNullOrWhiteSpace(image.GetString()))
+                    {
+                        result.Add(image.GetString()!);
+                    }
+                }
+                return result;
+            }
+
+            if (images.ValueKind != JsonValueKind.String)
+                return result;
+
+            var raw = images.GetString();
+            if (string.IsNullOrWhiteSpace(raw))
+                return result;
+
+            raw = raw.Trim();
+            if (raw.StartsWith('['))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(raw);
+                    return ParseImages(doc.RootElement);
+                }
+                catch (JsonException)
+                {
+                    // Старые записи могут содержать невалидный JSON — разберём как CSV.
+                }
+            }
+
+            result.AddRange(raw
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Where(image => !string.IsNullOrWhiteSpace(image)));
+            return result;
         }
         #endregion
 
