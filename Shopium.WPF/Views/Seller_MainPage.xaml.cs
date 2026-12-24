@@ -13,6 +13,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Shopium.WPF.Models;
+using Shopium.WPF.ViewModels;
 
 namespace Shopium.WPF.Views
 {
@@ -21,10 +22,9 @@ namespace Shopium.WPF.Views
     /// </summary>
     public partial class Seller_MainPage : UserControl
     {
-        private readonly UserModel _currentUser;
-        public Seller_MainPage(UserModel us)
+        public Seller_MainPage()
         {
-            _currentUser = us;
+            DataContext = new SellerMainVM();
             InitializeComponent();
         }
     }

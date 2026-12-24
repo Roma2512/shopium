@@ -48,6 +48,7 @@ namespace Shopium.WPF.Views
             }
             try
             {
+                Debug.WriteLine($"[DEBUG] result: {result}");
                 if (result.GetProperty("ok").GetBoolean())
                 {
                     var _token = result.GetProperty("token").GetString();
@@ -67,7 +68,7 @@ namespace Shopium.WPF.Views
                             NavigationService.NavigateTo(new Admin_MainPage());
                             break;
                         case "seller":
-                            NavigationService.NavigateTo(new Seller_MainPage(currentuser));
+                            NavigationService.NavigateTo(new Seller_MainPage());
                             break;
                         default:
                             MessageBox.Show("App available only for sellers", "Access error");

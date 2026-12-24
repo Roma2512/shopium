@@ -1,60 +1,73 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
-using System.Linq;
-using System.Text;
 using System.Text.Json;
-using System.Threading.Tasks;
 using System.Windows;
 
-namespace Shopium.WPF.Models
+namespace Shopium.WPF.Models;
+public class UserModel
 {
-    public class UserModel
+    public int Id { get; set; } = 0;
+    public string Username { get; set; } = "";
+    public string Token { get; set; } = "";
+    public string Role { get; set; } = "";
+    public string Email { get; set; } = "";
+    public DateTime Create { get; set; } = DateTime.Now;
+    public SellerInfo? Seller { get; set; }
+    public UserModel(){}
+    public UserModel(string username, string role)
     {
-        public int Id { get; set; } = 0;
-        public string Username { get; set; } = "";
-        public string Token { get; set; } = "";
-        public string Role { get; set; } = "";
-        public string Email { get; set; } = "";
-        public DateTime Create { get; set; }= DateTime.Now;
-        public UserModel(){}
-        public UserModel(string username, string role)
-        {
-            Username = username;
-            Role = role;
-        }
+        Username = username;
+        Role = role;
+    }
 
-        public async void BuildUser(JsonElement q)
+    public async void BuildUser(JsonElement q)
+    {
+        try
         {
-            try
+            if (q.GetProperty("ok").GetBoolean() == true)
             {
-                if (q.GetProperty("ok").GetBoolean() == true)
+                var a = q.GetProperty("user");
+                Debug.WriteLine(q);
+                Id = a.GetProperty("id").GetInt32();
+                Username = a.GetProperty("username").GetString();
+                Role = a.GetProperty("role").GetString();
+                Email = a.GetProperty("email").GetString();
+                Create = DateTime.Parse(a.GetProperty("create").GetString(), CultureInfo.InvariantCulture);
+
+                if (q.TryGetProperty("seller", out var sellerEl) &&
+                    sellerEl.ValueKind == JsonValueKind.Object)
                 {
-                    var a = q.GetProperty("user");
-                    Debug.WriteLine(q);
-                    Id = a.GetProperty("id").GetInt32();
-                    Username = a.GetProperty("username").GetString();
-                    Role = a.GetProperty("role").GetString();
-                    Email = a.GetProperty("email").GetString();
-                    Create = DateTime.Parse(a.GetProperty("create").GetString(), CultureInfo.InvariantCulture);
-                }
-                else
-                {
-                    MessageBox.Show($"Token is invalid\n{q.GetProperty("message").GetRawText()}","Auth Error");
-                    return;
+                    Seller = new SellerInfo
+                    {
+                        Id = sellerEl.GetProperty("id").GetInt32(),
+                        StoreName = sellerEl.TryGetProperty("store_name", out var name)
+                            ? name.GetString() ?? "Мой магазин"
+                            : "Мой магазин",
+                        Avatar = sellerEl.TryGetProperty("avatar", out var avatar)
+                            ? avatar.GetString()
+                            : null,
+                        Status = sellerEl.TryGetProperty("status", out var status)
+                            ? status.GetString() ?? "none"
+                            : "none"
+                    };
                 }
             }
-            catch (Exception ex)
+            else
             {
-                Debug.WriteLine(ex);
-                return ;
+                MessageBox.Show($"Token is invalid\n{q.GetProperty("message").GetRawText()}","Auth Error");
+                return;
             }
-            
         }
-        public override string ToString()
+        catch (Exception ex)
         {
-            return $"---| {Id} | User({Username}) | Email({Email}) | Role({Role}) | Create({Create}) |---";
+            Debug.WriteLine(ex);
+            return ;
         }
+    }
+
+    public override string ToString()
+    {
+        return $"---| {Id} | User({Username}) | Email({Email}) | Role({Role}) | Create({Create}) |---";
     }
 }

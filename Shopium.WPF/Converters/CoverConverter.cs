@@ -18,6 +18,7 @@ public sealed class CoverConverter : IValueConverter
     private static readonly HttpClient Http = new();
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
+        return null;
         if (value is not IEnumerable<string> images)
             return null;
 
