@@ -24,7 +24,7 @@ namespace Shopium.WPF.Views
     {
         public Seller_MainPage()
         {
-            DataContext = new SellerMainVM();
+            //DataContext = new SellerMainVM();
             InitializeComponent();
         }
     }

@@ -420,7 +420,8 @@ public class SellerMainVM : VM
     {
         switch (par?.ToString())
         {
-            case "MenuProfile":
+            case "ProfileButton":
+                Debug.WriteLine("qw");
                 ShowStub(LocalizationManager.Instance["Menu.Profile"]);
                 break;
         }
@@ -1034,7 +1035,7 @@ public class SellerMainVM : VM
             OrdersLoadMoreVisibility = Visibility.Collapsed;
             StatusText = "Загрузка…";
         }
-
+        JsonElement response = new();
         try
         {
             var payload = new Dictionary<string, object?>
@@ -1048,7 +1049,15 @@ public class SellerMainVM : VM
                 ["offset"] = _ordersOffset
             };
 
-            var response = await Api.PostAsync("orders", payload
+            //response = await Api.PostAsync("orders", payload
+            //    .Where(kv => kv.Value != null)
+            //    .ToDictionary(kv => kv.Key, kv => kv.Value!));
+            
+            foreach(var item in payload)
+            {
+                Debug.WriteLine(item);
+            }
+            response = Api.Post("orders", payload
                 .Where(kv => kv.Value != null)
                 .ToDictionary(kv => kv.Key, kv => kv.Value!));
 
@@ -1079,12 +1088,13 @@ public class SellerMainVM : VM
         }
         catch (Exception ex)
         {
-            Debug.WriteLine($"[Orders load] {ex}");
+            Debug.WriteLine($"[Orders load] ERROR: ({ex})\n");
             if (requestId == _ordersRequestId)
                 StatusText = "Ошибка загрузки заказов";
         }
         finally
         {
+            Debug.WriteLine($"[Orders load] RESP: ({response})");
             if (requestId == _ordersRequestId)
                 _ordersLoading = false;
         }

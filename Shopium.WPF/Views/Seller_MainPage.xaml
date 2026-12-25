@@ -40,8 +40,16 @@
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource RoundIconButton}" Margin="10,0,0,0"
                             ToolTip="{loc:Loc Menu.Profile}" Command="{Binding TopHeadCommand}" CommandParameter="ProfileButton">
-                        <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="17"
-                                   Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Grid Width="32" Height="32">
+                            <TextBlock Text="&#xE77B;" FontFamily="{StaticResource IconFont}" FontSize="17"
+                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Image Source="{Binding ShopAvatar, Converter={StaticResource AvatarConverter}}"
+                                        Stretch="UniformToFill">
+                                <Image.Clip>
+                                    <EllipseGeometry Center="16,16" RadiusX="16" RadiusY="16"/>
+                                </Image.Clip>
+                            </Image>
+                        </Grid>
                         <Button.ContextMenu>
                             <ContextMenu Style="{StaticResource AppContextMenu}" Width="240">
                                 <MenuItem Style="{StaticResource AppMenuItem}" Header="{loc:Loc Menu.Profile}"
@@ -133,10 +141,12 @@
                     <TextBlock Text="{Binding Title}"
                                FontSize="24" FontWeight="Bold"
                                Foreground="{StaticResource PrimaryBrush}"
-                               VerticalAlignment="Center"/>
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               Margin="0,0,16,0"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                         <TextBox Style="{StaticResource SearchBox}"
-                                 Width="320"
+                                 Width="280"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
                             <TextBox.InputBindings>
                                 <KeyBinding Key="Enter" Command="{Binding RunSearchCommand}"/>
@@ -149,8 +159,108 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- Shop section -->
-                <Grid Grid.Row="1" Visibility="{Binding ShopSectionVisibility}">
+                <!-- Row 1: toolbars (mutually exclusive) -->
+
+                <!-- Products filters + add button -->
+                <Grid Grid.Row="1" Margin="0,0,0,16">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="{Binding ProductsSectionVisibility}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LockVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Button Content="+ Добавить товар"
+                            Style="{StaticResource PrimaryButton}"
+                            HorizontalAlignment="Left"
+                            Margin="0,0,0,12"
+                            Command="{Binding AddProductCommand}"/>
+                    <WrapPanel Grid.Row="1" Visibility="{Binding ProductsFiltersVisibility}">
+                        <RadioButton GroupName="ProductStatusFilter"
+                                     Style="{StaticResource FilterRadio}"
+                                     Margin="0,0,8,8"
+                                     IsChecked="True"
+                                     Command="{Binding ProductFilterCheck}" CommandParameter=""
+                                     Content="Все"/>
+                        <RadioButton GroupName="ProductStatusFilter"
+                                     Style="{StaticResource FilterRadio}"
+                                     Margin="0,0,8,8"
+                                     Command="{Binding ProductFilterCheck}" CommandParameter="draft"
+                                     Content="Черновики"/>
+                        <RadioButton GroupName="ProductStatusFilter"
+                                     Style="{StaticResource FilterRadio}"
+                                     Margin="0,0,8,8"
+                                     Command="{Binding ProductFilterCheck}" CommandParameter="pending"
+                                     Content="На проверке"/>
+                        <RadioButton GroupName="ProductStatusFilter"
+                                     Style="{StaticResource FilterRadio}"
+                                     Margin="0,0,8,8"
+                                     Command="{Binding ProductFilterCheck}" CommandParameter="active"
+                                     Content="Активные"/>
+                        <RadioButton GroupName="ProductStatusFilter"
+                                     Style="{StaticResource FilterRadio}"
+                                     Margin="0,0,8,8"
+                                     Command="{Binding ProductFilterCheck}" CommandParameter="archived"
+                                     Content="Архив"/>
+                    </WrapPanel>
+                </Grid>
+
+                <!-- Orders filters -->
+                <WrapPanel Grid.Row="1" Margin="0,0,0,16">
+                    <WrapPanel.Style>
+                        <Style TargetType="WrapPanel">
+                            <Setter Property="Visibility" Value="{Binding OrdersFiltersVisibility}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LockVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </WrapPanel.Style>
+                    <RadioButton GroupName="OrderStatusFilter"
+                                 Style="{StaticResource FilterRadio}"
+                                 Margin="0,0,8,8"
+                                 IsChecked="True"
+                                 Command="{Binding OrderFilterCheck}" CommandParameter="all"
+                                 Content="Все"/>
+                    <RadioButton GroupName="OrderStatusFilter"
+                                 Style="{StaticResource FilterRadio}"
+                                 Margin="0,0,8,8"
+                                 Command="{Binding OrderFilterCheck}" CommandParameter="created"
+                                 Content="Новые"/>
+                    <RadioButton GroupName="OrderStatusFilter"
+                                 Style="{StaticResource FilterRadio}"
+                                 Margin="0,0,8,8"
+                                 Command="{Binding OrderFilterCheck}" CommandParameter="sent"
+                                 Content="Отправленные"/>
+                    <RadioButton GroupName="OrderStatusFilter"
+                                 Style="{StaticResource FilterRadio}"
+                                 Margin="0,0,8,8"
+                                 Command="{Binding OrderFilterCheck}" CommandParameter="delivered"
+                                 Content="Доставленные"/>
+                    <RadioButton GroupName="OrderStatusFilter"
+                                 Style="{StaticResource FilterRadio}"
+                                 Margin="0,0,8,8"
+                                 Command="{Binding OrderFilterCheck}" CommandParameter="cancelled"
+                                 Content="Отменённые"/>
+                </WrapPanel>
+
+                <!-- Row 2: bodies (mutually exclusive) -->
+
+                <!-- Shop section: card + forms -->
+                <Grid Grid.Row="2" Visibility="{Binding ShopSectionVisibility}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
                     <!-- Shop card -->
                     <Border Background="White"
                             BorderBrush="{StaticResource BorderSoftBrush}"
@@ -158,163 +268,157 @@
                             CornerRadius="16"
                             Padding="16,20"
                             Margin="0,0,0,16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Width="56" Height="56" CornerRadius="28"
-                                        Background="{StaticResource PrimaryA05Brush}" ClipToBounds="True">
-                                    <Grid>
-                                        <TextBlock Text="{Binding ShopInitial}"
-                                                   Foreground="{StaticResource PrimaryBrush}"
-                                                   FontWeight="Bold" FontSize="20"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        <Image Source="{Binding ShopAvatar, Converter={StaticResource AvatarConverter}}"
-                                               Stretch="UniformToFill"/>
-                                    </Grid>
-                                </Border>
-                                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ShopName}"
-                                               FontSize="17" FontWeight="Bold"
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="56" Height="56" CornerRadius="28"
+                                    Background="{StaticResource PrimaryA05Brush}" ClipToBounds="True">
+                                <Grid>
+                                    <TextBlock Text="{Binding ShopInitial}"
                                                Foreground="{StaticResource PrimaryBrush}"
-                                               TextTrimming="CharacterEllipsis" MaxWidth="360"/>
-                                    <Border Padding="8,4" CornerRadius="999"
-                                            HorizontalAlignment="Left" Margin="0,4,0,0">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{StaticResource MutedA15Brush}"/>
+                                               FontWeight="Bold" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Image Source="{Binding ShopAvatar, Converter={StaticResource AvatarConverter}}"
+                                           Stretch="UniformToFill"/>
+                                </Grid>
+                            </Border>
+                            <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding ShopName}"
+                                           FontSize="17" FontWeight="Bold"
+                                           Foreground="{StaticResource PrimaryBrush}"
+                                           TextTrimming="CharacterEllipsis" MaxWidth="360"/>
+                                <Border Padding="8,4" CornerRadius="999"
+                                        HorizontalAlignment="Left" Margin="0,4,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource MutedA15Brush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ShopStatus}" Value="pending">
+                                                    <Setter Property="Background" Value="#26F59E0B"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ShopStatus}" Value="active">
+                                                    <Setter Property="Background" Value="#262ECC71"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding ShopStatus}" Value="blocked">
+                                                    <Setter Property="Background" Value="#1FE74C3C"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding ShopStatusLabel}" FontSize="12" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#6C757D"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding ShopStatus}" Value="pending">
-                                                        <Setter Property="Background" Value="#26F59E0B"/>
+                                                        <Setter Property="Foreground" Value="#B45309"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding ShopStatus}" Value="active">
-                                                        <Setter Property="Background" Value="#262ECC71"/>
+                                                        <Setter Property="Foreground" Value="#1E6B32"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding ShopStatus}" Value="blocked">
-                                                        <Setter Property="Background" Value="#1FE74C3C"/>
+                                                        <Setter Property="Foreground" Value="#991B1B"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
-                                        </Border.Style>
-                                        <TextBlock Text="{Binding ShopStatusLabel}" FontSize="12" FontWeight="SemiBold">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="#6C757D"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding ShopStatus}" Value="pending">
-                                                            <Setter Property="Foreground" Value="#B45309"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding ShopStatus}" Value="active">
-                                                            <Setter Property="Foreground" Value="#1E6B32"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding ShopStatus}" Value="blocked">
-                                                            <Setter Property="Foreground" Value="#991B1B"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                    </Border>
-                                </StackPanel>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
                             </StackPanel>
-                        </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Shop create form -->
+                    <Border Grid.Row="1"
+                            Background="White"
+                            BorderBrush="{StaticResource BorderSoftBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24"
+                            Visibility="{Binding ShopCreateFormVisibility}">
+                        <StackPanel MaxWidth="480" HorizontalAlignment="Left">
+                            <TextBlock Text="Создать магазин"
+                                       FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryBrush}"
+                                       Margin="0,0,0,16"/>
+                            <TextBlock Text="Название магазина"
+                                       FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,6"/>
+                            <TextBox Style="{StaticResource SearchBox}"
+                                     Text="{Binding ShopFormName, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,14"/>
+                            <TextBlock Text="После создания магазин отправится на модерацию."
+                                       FontSize="12" Foreground="{StaticResource GlobalDarkBrush}"
+                                       Margin="0,0,0,14"/>
+                            <Button Content="Создать магазин"
+                                    Style="{StaticResource PrimaryButton}"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding SaveShopCommand}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Shop pending block -->
+                    <Border Grid.Row="1"
+                            Background="White"
+                            BorderBrush="{StaticResource BorderSoftBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24,56"
+                            Visibility="{Binding ShopPendingBlockVisibility}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="⏳" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                            <TextBlock Text="Магазин на модерации"
+                                       FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Пока администратор не одобрит магазин, редактирование недоступно."
+                                       Foreground="{StaticResource GlobalDarkBrush}" FontSize="14"
+                                       MaxWidth="460" TextWrapping="Wrap" TextAlignment="Center"
+                                       HorizontalAlignment="Center" LineHeight="22"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Shop blocked block -->
+                    <Border Grid.Row="1"
+                            Background="White"
+                            BorderBrush="{StaticResource BorderSoftBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24,56"
+                            Visibility="{Binding ShopBlockedBlockVisibility}">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="🚫" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                            <TextBlock Text="Магазин заблокирован"
+                                       FontSize="20" FontWeight="Bold"
+                                       Foreground="{StaticResource PrimaryBrush}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Обратитесь к администратору, чтобы восстановить доступ."
+                                       Foreground="{StaticResource GlobalDarkBrush}" FontSize="14"
+                                       MaxWidth="460" TextWrapping="Wrap" TextAlignment="Center"
+                                       HorizontalAlignment="Center" LineHeight="22"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Shop edit form -->
+                    <Border Grid.Row="1"
+                            Background="White"
+                            BorderBrush="{StaticResource BorderSoftBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="24"
+                            Visibility="{Binding ShopEditFormVisibility}">
+                        <StackPanel MaxWidth="480" HorizontalAlignment="Left">
+                            <TextBlock Text="Название магазина"
+                                       FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,6"/>
+                            <TextBox Style="{StaticResource SearchBox}"
+                                     Text="{Binding ShopFormName, UpdateSourceTrigger=PropertyChanged}"
+                                     Margin="0,0,0,14"/>
+                            <Button Content="Сохранить изменения"
+                                    Style="{StaticResource PrimaryButton}"
+                                    HorizontalAlignment="Left"
+                                    Command="{Binding SaveShopCommand}"/>
+                        </StackPanel>
                     </Border>
                 </Grid>
-
-                <!-- Shop create form -->
-                <Border Grid.Row="2"
-                        Background="White"
-                        BorderBrush="{StaticResource BorderSoftBrush}"
-                        BorderThickness="1"
-                        CornerRadius="16"
-                        Padding="24"
-                        Visibility="{Binding ShopCreateFormVisibility}">
-                    <StackPanel MaxWidth="480">
-                        <TextBlock Text="Создать магазин"
-                                   FontSize="20" FontWeight="Bold"
-                                   Foreground="{StaticResource PrimaryBrush}"
-                                   Margin="0,0,0,16"/>
-                        <TextBlock Text="Название магазина"
-                                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
-                                   Margin="0,0,0,6"/>
-                        <TextBox Style="{StaticResource SearchBox}"
-                                 Text="{Binding ShopFormName, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,0,0,14"/>
-                        <TextBlock Text="После создания магазин отправится на модерацию."
-                                   FontSize="12" Foreground="{StaticResource GlobalDarkBrush}"
-                                   Margin="0,0,0,14"/>
-                        <Button Content="Создать магазин"
-                                Style="{StaticResource PrimaryButton}"
-                                HorizontalAlignment="Left"
-                                Command="{Binding SaveShopCommand}"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Shop pending block -->
-                <Border Grid.Row="2"
-                        Background="White"
-                        BorderBrush="{StaticResource BorderSoftBrush}"
-                        BorderThickness="1"
-                        CornerRadius="16"
-                        Padding="24,56"
-                        Visibility="{Binding ShopPendingBlockVisibility}">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="⏳" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                        <TextBlock Text="Магазин на модерации"
-                                   FontSize="20" FontWeight="Bold"
-                                   Foreground="{StaticResource PrimaryBrush}"
-                                   HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                        <TextBlock Text="Пока администратор не одобрит магазин, редактирование недоступно."
-                                   Foreground="{StaticResource GlobalDarkBrush}" FontSize="14"
-                                   MaxWidth="460" TextWrapping="Wrap" TextAlignment="Center"
-                                   HorizontalAlignment="Center" LineHeight="22"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Shop blocked block -->
-                <Border Grid.Row="2"
-                        Background="White"
-                        BorderBrush="{StaticResource BorderSoftBrush}"
-                        BorderThickness="1"
-                        CornerRadius="16"
-                        Padding="24,56"
-                        Visibility="{Binding ShopBlockedBlockVisibility}">
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="🚫" FontSize="42" HorizontalAlignment="Center" Margin="0,0,0,14"/>
-                        <TextBlock Text="Магазин заблокирован"
-                                   FontSize="20" FontWeight="Bold"
-                                   Foreground="{StaticResource PrimaryBrush}"
-                                   HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                        <TextBlock Text="Обратитесь к администратору, чтобы восстановить доступ."
-                                   Foreground="{StaticResource GlobalDarkBrush}" FontSize="14"
-                                   MaxWidth="460" TextWrapping="Wrap" TextAlignment="Center"
-                                   HorizontalAlignment="Center" LineHeight="22"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Shop edit form -->
-                <Border Grid.Row="2"
-                        Background="White"
-                        BorderBrush="{StaticResource BorderSoftBrush}"
-                        BorderThickness="1"
-                        CornerRadius="16"
-                        Padding="24"
-                        Visibility="{Binding ShopEditFormVisibility}">
-                    <StackPanel MaxWidth="480">
-                        <TextBlock Text="Название магазина"
-                                   FontSize="13" Foreground="{StaticResource TextSecondaryBrush}"
-                                   Margin="0,0,0,6"/>
-                        <TextBox Style="{StaticResource SearchBox}"
-                                 Text="{Binding ShopFormName, UpdateSourceTrigger=PropertyChanged}"
-                                 Margin="0,0,0,14"/>
-                        <Button Content="Сохранить изменения"
-                                Style="{StaticResource PrimaryButton}"
-                                HorizontalAlignment="Left"
-                                Command="{Binding SaveShopCommand}"/>
-                    </StackPanel>
-                </Border>
 
                 <!-- Lock block (for products/orders when pending) -->
                 <Border Grid.Row="2"
@@ -337,50 +441,23 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Products filters + add button -->
-                <Grid Grid.Row="1" Margin="0,0,0,16" Visibility="{Binding ProductsSectionVisibility}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <Button Content="+ Добавить товар"
-                            Style="{StaticResource PrimaryButton}"
-                            HorizontalAlignment="Left"
-                            Margin="0,0,0,12"
-                            Command="{Binding AddProductCommand}"/>
-                    <WrapPanel Grid.Row="1" Visibility="{Binding ProductsFiltersVisibility}">
-                        <RadioButton GroupName="ProductStatusFilter"
-                                     Style="{StaticResource FilterRadio}"
-                                     IsChecked="True"
-                                     Command="{Binding ProductFilterCheck}" CommandParameter=""
-                                     Content="Все"/>
-                        <RadioButton GroupName="ProductStatusFilter"
-                                     Style="{StaticResource FilterRadio}"
-                                     Command="{Binding ProductFilterCheck}" CommandParameter="draft"
-                                     Content="Черновики"/>
-                        <RadioButton GroupName="ProductStatusFilter"
-                                     Style="{StaticResource FilterRadio}"
-                                     Command="{Binding ProductFilterCheck}" CommandParameter="pending"
-                                     Content="На проверке"/>
-                        <RadioButton GroupName="ProductStatusFilter"
-                                     Style="{StaticResource FilterRadio}"
-                                     Command="{Binding ProductFilterCheck}" CommandParameter="active"
-                                     Content="Активные"/>
-                        <RadioButton GroupName="ProductStatusFilter"
-                                     Style="{StaticResource FilterRadio}"
-                                     Command="{Binding ProductFilterCheck}" CommandParameter="archived"
-                                     Content="Архив"/>
-                    </WrapPanel>
-                </Grid>
-
                 <!-- Products table -->
                 <Border Grid.Row="2"
                         Background="White"
                         BorderBrush="{StaticResource BorderSoftBrush}"
                         BorderThickness="1"
                         CornerRadius="16"
-                        ClipToBounds="True"
-                        Visibility="{Binding ProductsSectionVisibility}">
+                        ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="{Binding ProductsSectionVisibility}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LockVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
                         <DataGrid ItemsSource="{Binding Products}"
                                   AutoGenerateColumns="False"
@@ -394,7 +471,8 @@
                                   Background="Transparent"
                                   BorderThickness="0"
                                   RowHeaderWidth="0"
-                                  RowHeight="58"
+                                  MinRowHeight="58"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto">
                             <DataGrid.Resources>
                                 <Style TargetType="DataGridColumnHeader">
@@ -526,7 +604,7 @@
                                 <DataGridTemplateColumn Header="Действия" Width="Auto">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6">
                                                 <Button Style="{StaticResource ActionButton}"
                                                         Content="Редактировать"
                                                         Background="{StaticResource InfoA15Brush}"
@@ -537,7 +615,7 @@
                                                 <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate>
-                                                            <WrapPanel/>
+                                                            <StackPanel Orientation="Horizontal"/>
                                                         </ItemsPanelTemplate>
                                                     </ItemsControl.ItemsPanel>
                                                     <ItemsControl.ItemTemplate>
@@ -545,6 +623,7 @@
                                                             <Button Style="{StaticResource ActionButton}"
                                                                     Content="{Binding Label}"
                                                                     Tag="{Binding}"
+                                                                    Margin="0,0,6,0"
                                                                     Background="{Binding BackgroundBrush}"
                                                                     Foreground="{Binding ForegroundBrush}"
                                                                     Command="{Binding DataContext.ProductActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -566,39 +645,23 @@
                     </Grid>
                 </Border>
 
-                <!-- Orders filters -->
-                <WrapPanel Grid.Row="1" Margin="0,0,0,16" Visibility="{Binding OrdersFiltersVisibility}">
-                    <RadioButton GroupName="OrderStatusFilter"
-                                 Style="{StaticResource FilterRadio}"
-                                 IsChecked="True"
-                                 Command="{Binding OrderFilterCheck}" CommandParameter="all"
-                                 Content="Все"/>
-                    <RadioButton GroupName="OrderStatusFilter"
-                                 Style="{StaticResource FilterRadio}"
-                                 Command="{Binding OrderFilterCheck}" CommandParameter="created"
-                                 Content="Новые"/>
-                    <RadioButton GroupName="OrderStatusFilter"
-                                 Style="{StaticResource FilterRadio}"
-                                 Command="{Binding OrderFilterCheck}" CommandParameter="sent"
-                                 Content="Отправленные"/>
-                    <RadioButton GroupName="OrderStatusFilter"
-                                 Style="{StaticResource FilterRadio}"
-                                 Command="{Binding OrderFilterCheck}" CommandParameter="delivered"
-                                 Content="Доставленные"/>
-                    <RadioButton GroupName="OrderStatusFilter"
-                                 Style="{StaticResource FilterRadio}"
-                                 Command="{Binding OrderFilterCheck}" CommandParameter="cancelled"
-                                 Content="Отменённые"/>
-                </WrapPanel>
-
                 <!-- Orders table -->
                 <Border Grid.Row="2"
                         Background="White"
                         BorderBrush="{StaticResource BorderSoftBrush}"
                         BorderThickness="1"
                         CornerRadius="16"
-                        ClipToBounds="True"
-                        Visibility="{Binding OrdersSectionVisibility}">
+                        ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Visibility" Value="{Binding OrdersSectionVisibility}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LockVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
                     <Grid>
                         <DataGrid ItemsSource="{Binding Orders}"
                                   AutoGenerateColumns="False"
@@ -612,7 +675,8 @@
                                   Background="Transparent"
                                   BorderThickness="0"
                                   RowHeaderWidth="0"
-                                  RowHeight="58"
+                                  MinRowHeight="58"
+                                  HorizontalScrollBarVisibility="Auto"
                                   VerticalScrollBarVisibility="Auto">
                             <DataGrid.Resources>
                                 <Style TargetType="DataGridColumnHeader">
@@ -767,10 +831,10 @@
                                 <DataGridTemplateColumn Header="Действия" Width="Auto">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center">
+                                            <ItemsControl ItemsSource="{Binding Actions}" VerticalAlignment="Center" Margin="4,6">
                                                 <ItemsControl.ItemsPanel>
                                                     <ItemsPanelTemplate>
-                                                        <WrapPanel/>
+                                                        <StackPanel Orientation="Horizontal"/>
                                                     </ItemsPanelTemplate>
                                                 </ItemsControl.ItemsPanel>
                                                 <ItemsControl.ItemTemplate>
@@ -778,6 +842,7 @@
                                                         <Button Style="{StaticResource ActionButton}"
                                                                 Content="{Binding Label}"
                                                                 Tag="{Binding}"
+                                                                Margin="0,0,6,0"
                                                                 Background="{Binding BackgroundBrush}"
                                                                 Foreground="{Binding ForegroundBrush}"
                                                                 Command="{Binding DataContext.OrderActionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -801,8 +866,23 @@
                 <!-- Footer -->
                 <StackPanel Grid.Row="3"
                             Margin="0,18,0,0"
-                            HorizontalAlignment="Center"
-                            Visibility="{Binding ProductsSectionVisibility}">
+                            HorizontalAlignment="Center">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ProductsSectionVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding OrdersSectionVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LockVisibility}" Value="Visible">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <TextBlock Text="{Binding StatusText}"
                                Foreground="{StaticResource GlobalDarkBrush}"
                                FontSize="13"
@@ -810,26 +890,19 @@
                                Margin="0,0,0,8"/>
                     <Button Content="Показать ещё"
                             Style="{StaticResource SecondaryButton}"
+                            HorizontalAlignment="Center"
                             Command="{Binding LoadMoreProducts}"
                             Visibility="{Binding ProductsLoadMoreVisibility}"/>
-                </StackPanel>
-                <StackPanel Grid.Row="3"
-                            Margin="0,18,0,0"
-                            HorizontalAlignment="Center"
-                            Visibility="{Binding OrdersSectionVisibility}">
-                    <TextBlock Text="{Binding StatusText}"
-                               Foreground="{StaticResource GlobalDarkBrush}"
-                               FontSize="13"
-                               HorizontalAlignment="Center"
-                               Margin="0,0,0,8"/>
                     <Button Content="Показать ещё"
                             Style="{StaticResource SecondaryButton}"
+                            HorizontalAlignment="Center"
+                            Margin="0,8,0,0"
                             Command="{Binding LoadMoreOrders}"
                             Visibility="{Binding OrdersLoadMoreVisibility}"/>
                 </StackPanel>
 
                 <!-- Product modal -->
-                <Border Grid.Row="0" Grid.RowSpan="4" Grid.ColumnSpan="2"
+                <Border Grid.Row="0" Grid.RowSpan="4"
                         Background="#66000000"
                         Visibility="{Binding ProductModalVisibility}">
                     <Border Width="560"
@@ -845,11 +918,18 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <Grid Grid.Row="0" Margin="0,0,0,18">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
                                 <TextBlock Text="{Binding ProductModalTitle}"
                                            FontSize="20" FontWeight="Bold"
                                            Foreground="{StaticResource PrimaryBrush}"
-                                           VerticalAlignment="Center"/>
-                                <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Margin="0,0,12,0"/>
+                                <Button Grid.Column="1"
+                                        VerticalAlignment="Center"
                                         Width="34" Height="34"
                                         Style="{StaticResource ActionButton}"
                                         Background="{StaticResource SurfaceMutedBrush}"
@@ -921,7 +1001,7 @@
                                                                    Stretch="UniformToFill"/>
                                                             <Button HorizontalAlignment="Right" VerticalAlignment="Top"
                                                                     Width="20" Height="20"
-                                                                    Margin="0,-6,-6,0"
+                                                                    Margin="0,2,2,0"
                                                                     Style="{StaticResource ActionButton}"
                                                                     Background="{StaticResource DangerBrush}"
                                                                     Foreground="White"

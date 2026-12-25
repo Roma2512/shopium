@@ -8,7 +8,7 @@ public static class Api
 {
     private static readonly HttpClient _client = new()
     {
-        BaseAddress = new Uri("http://192.168.0.102:5000/api")
+        BaseAddress = new Uri("https://shopium.vanilaworld.ru/api")
     };
     public static async Task<JsonElement> PostAsync(string mode, object extra = null)
     {

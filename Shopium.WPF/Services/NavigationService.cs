@@ -19,8 +19,15 @@ namespace Shopium.WPF.Services
                 };
                 mainWindow.MinWidth = page switch
                 {
-                    Admin_MainPage => 980,
+                    Admin_MainPage => 985,
+                    Seller_MainPage => 1100,
                     _ => 932
+                };
+                mainWindow.MinHeight = page switch
+                {
+                    Admin_MainPage => 550,
+                    Seller_MainPage => 600,
+                    _ => 500
                 };
             }
         }
